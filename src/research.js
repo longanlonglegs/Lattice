@@ -1,7 +1,7 @@
 import { $, escapeHtml } from "./util.js";
 import { currentProject } from "./state.js";
 import { icon } from "./icons.js";
-import { recommendationContext, rankRecommendations, normalizedDoi } from "./research-recommendations.js";
+import { recommendationContext, rankRecommendations, normalizedDoi, researchTerms } from "./research-recommendations.js";
 import { openDrawer } from "./project-shell.js";
 
 let projectId;
@@ -17,7 +17,7 @@ const recommendationCache = new Map();
 function updateResearchHeading() {
   $("#research-return").classList.toggle("hidden", personalized || !context?.plans.length);
   $("#research-list-title").textContent = personalized ? "For your project" : "Search results";
-  $("#research-context").textContent = context?.plans.length
+  $("#research-context").textContent = !personalized ? "Papers for your selected research focus" : context?.plans.length
     ? `${context.hypothesis ? "Based on your hypothesis" : "Based on your question and reading"}${context.sources.length ? ` · ${context.sources.length} saved ${context.sources.length === 1 ? "paper" : "papers"}` : ""}`
     : "Add papers or a hypothesis to get a reading list tailored to your project.";
 }
@@ -67,6 +67,7 @@ export function renderResearch() {
     projectId = project?.id || null;
     revision = next.key;
     personalized = true;
+    $("#research-focus-label").classList.add("hidden");
     papers = [];
     $("#research-query").value = "";
     $("#research-status").textContent = "";
@@ -81,6 +82,7 @@ export function renderResearch() {
 async function loadRecommendations() {
   if (!context?.plans.length) return;
   personalized = true;
+  $("#research-focus-label").classList.add("hidden");
   request?.abort();
   const controller = new AbortController();
   request = controller;
@@ -152,6 +154,26 @@ async function searchPapers() {
     $("#research-results").innerHTML = '<div class="research-empty"><h3>Try another way in.</h3><p>Search again, or open one of the indexes under Look further.</p></div>';
   } finally {
     if (request === controller) $("#research-results").removeAttribute("aria-busy");
+  }
+}
+
+export function searchResearchFocus(text, from) {
+  const query = researchTerms(text).join(" ").slice(0, 300);
+  $("#research-query").value = query;
+  const label = $("#research-focus-label");
+  label.textContent = `From ${from} · ${text.slice(0, 100)}${text.length > 100 ? "…" : ""}`;
+  label.classList.remove("hidden");
+  if (query.length >= 3) searchPapers();
+  else {
+    request?.abort();
+    personalized = false;
+    papers = [];
+    $("#research-results").removeAttribute("aria-busy");
+    $("#research-results").innerHTML = '<div class="research-empty">Add a more specific topic to find papers.</div>';
+    $("#research-status").textContent = "Enter at least 3 characters.";
+    updateResearchHeading();
+    renderDirections();
+    $("#research-query").focus();
   }
 }
 

@@ -1,5 +1,5 @@
 // Entry point: wires up events and opens the first view.
-import { initResearch } from "./research.js";
+import { initResearch, searchResearchFocus } from "./research.js";
 import { $ } from "./util.js";
 import { initWorkspace, currentProject, saveWorkspace } from "./state.js";
 import { renderProjectsGrid, openProject } from "./projects.js";
@@ -20,6 +20,18 @@ import { addLocalFile, addPastedText, addUrlSource, receiveBrowserCapture } from
 
 await initWorkspace();
 initResearch();
+document.addEventListener("click", event => {
+  const back = event.target.closest("[data-research-back]");
+  if (back) { showTab(back.dataset.researchBack); showView("workspace"); return; }
+  const link = event.target.closest("[data-research-focus], [data-research-query]");
+  if (!link) return;
+  const project = currentProject();
+  if (!project) return;
+  const focus = link.dataset.researchFocus;
+  const text = link.dataset.researchQuery || (focus === "question" ? project.question : project.hypothesis) || project.question || project.hypothesis || "";
+  showView("research");
+  searchResearchFocus(text, link.dataset.researchFrom || focus || "your project");
+});
 
 let activeTab = "link";
 

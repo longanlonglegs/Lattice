@@ -91,20 +91,24 @@
   --scrim-light: rgba(0, 0, 0, .32);
   --scrim: rgba(0, 0, 0, .5);
 
-  /* ---------- Type scale (px), sized to read on a projector. Nothing smaller than --fs-label. ---------- */
-  --fs-label: 12px;      /* mono labels, counts, metadata */
-  --fs-small: 13px;      /* buttons, secondary copy */
-  --fs-body: 14px;       /* interface copy, card text */
-  --fs-ui: 15px;         /* navigation, emphasised interface text */
-  --fs-lead: 16px;       /* panel titles, lead text */
-  --fs-claim: 18px;      /* claims and hub guesses */
-  --fs-title-s: 20px;
-  --fs-title: 24px;      /* section headings */
-  --fs-title-l: 28px;    /* panel headings */
-  --fs-heading: 32px;
-  --fs-headline: 34px;   /* page titles */
-  --fs-display: 44px;
-  --fs-display-xl: 56px;
+  /* One shared type scale. Legacy names alias the same four roles. */
+  --type-caption: 12px;
+  --type-body: 14px;
+  --type-heading: 16px;
+  --type-page: 28px;
+  --fs-label: var(--type-caption);
+  --fs-small: var(--type-body);
+  --fs-body: var(--type-body);
+  --fs-ui: var(--type-body);
+  --fs-lead: var(--type-heading);
+  --fs-claim: var(--type-heading);
+  --fs-title-s: var(--type-heading);
+  --fs-title: var(--type-page);
+  --fs-title-l: var(--type-page);
+  --fs-heading: var(--type-page);
+  --fs-headline: var(--type-page);
+  --fs-display: var(--type-page);
+  --fs-display-xl: var(--type-page);
 
   /* ---------- Corners ---------- */
   --radius-xs: 4px;

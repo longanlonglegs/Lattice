@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="workspace-polish.css" />
+    <link rel="stylesheet" href="typography.css" />
   </head>
   <body>
     <div class="app-shell">
@@ -170,6 +171,7 @@
                 <textarea id="research-question" class="brief-input" rows="2" placeholder="What are you trying to find out?"></textarea>
                 <label class="field-label" for="working-hypothesis">Working hypothesis <span>optional</span></label>
                 <textarea id="working-hypothesis" class="brief-input small" rows="2" placeholder="What do you currently expect to be true?"></textarea>
+                <div class="research-bridge"><span>Explore the evidence</span><button class="ins-link" type="button" data-research-focus="question">Find papers →</button><button class="ins-link" type="button" data-research-focus="hypothesis">Explore hypothesis →</button></div>
                 <section class="record-version" aria-label="Record this version">
                   <label class="field-label" for="version-note">What changed, and why? <span>optional</span></label>
                   <input class="ob-input" id="version-note" maxlength="300" placeholder="What changed your thinking?" />
@@ -189,13 +191,14 @@
               <section class="step-panel hidden insights-panel" data-panel="insights" aria-labelledby="judge-title">
                 <div class="panel-heading"><div><div class="heading-row"><h2 id="judge-title">Insights</h2><span class="help-tip"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-4">?</button><span class="help-tip-text" role="tooltip" id="tip-4">How each part of your hypothesis is holding up, where your sources clash, and what to research next. Open any card to see the quote it rests on.</span></span></div></div><button class="ghost-button ai-open" id="ai-open" type="button" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v3M8 11v3M2 8h3M11 8h3M4 4l2 2M10 10l2 2M12 4l-2 2M6 10l-2 2"/></svg><span id="ai-open-label">Run AI read</span></button></div>
                 <div class="ins-setup hidden" id="ins-setup"></div>
+                <section class="ins-section ins-next hidden" id="ins-next" aria-label="Your next step"></section>
                 <section class="ins-section ins-section-first" aria-labelledby="ins-overview-title">
                   <h3 class="ins-title" id="ins-overview-title">Overview</h3>
                   <div class="ins-overview" id="ins-overview"></div>
                 </section>
                 <section class="ins-section" aria-labelledby="ins-guesses-title">
                   <h3 class="ins-title" id="ins-guesses-title">Hypothesis</h3>
-                  <details class="ins-key"><summary>Key</summary><p class="ins-legend" id="ins-guesses-legend"><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-supports)" stroke-width="2" stroke-linecap="round"/></svg>supports</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-contradicts)" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"/></svg>contradicts</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-refines)" stroke-width="2" stroke-linecap="round"/></svg>adds a condition</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-explains)" stroke-width="2" stroke-linecap="round"/></svg>explains</span><span class="help-tip end"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-9">?</button><span class="help-tip-text" role="tooltip" id="tip-9">Open a part to see its evidence; open a card to see its quote.</span></span></p></details>
+                  <details class="ins-key"><summary>What the relationship symbols mean</summary><p class="ins-legend" id="ins-guesses-legend"><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-supports)" stroke-width="2" stroke-linecap="round"/></svg>supports</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-contradicts)" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"/></svg>contradicts</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-refines)" stroke-width="2" stroke-linecap="round"/></svg>adds a condition</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-explains)" stroke-width="2" stroke-linecap="round"/></svg>explains</span><span class="help-tip end"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-9">?</button><span class="help-tip-text" role="tooltip" id="tip-9">Open a part to see its evidence; open a card to see its quote.</span></span></p></details>
                   <div class="ins-guesses" id="ins-guesses"></div>
                 </section>
                 <section class="ins-section" aria-labelledby="ins-issues-title">
@@ -203,7 +206,6 @@
                   <div class="ins-review-grid"><div class="ins-contradictions" id="ins-contradictions"></div>
                   <div class="ins-gaps" id="ins-gaps"></div></div>
                 </section>
-                <section class="ins-section ins-next hidden" id="ins-next" aria-label="Your next step"></section>
                 <dialog class="ins-ai ai-dialog" id="ai-dialog" aria-labelledby="ins-ai-title">
                   <button class="ai-dialog-close" id="ai-dialog-close" type="button" aria-label="Close"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
                   <div class="ins-ai-text">
@@ -221,13 +223,13 @@
 
         </section>
         <section class="research-view hidden" id="research-view" aria-labelledby="research-title">
-          <header class="research-heading"><p class="eyebrow">RESEARCH</p><h1 id="research-title">Your next read.</h1><p id="research-context">A reading list shaped by your hypothesis and papers.</p></header>
+          <nav class="research-workspace-links" aria-label="Research workspace"><button class="ins-link" type="button" data-research-back="history">← Question</button><button class="ins-link" type="button" data-research-back="insights">Insights →</button></nav><p id="research-focus-label" class="research-focus-label hidden"></p><header class="research-heading"><p class="eyebrow">RESEARCH</p><h1 id="research-title">Your next read.</h1><p id="research-context">A reading list shaped by your hypothesis and papers.</p></header>
           <form id="research-form" class="research-search" role="search">
             <label class="sr-only" for="research-query">Research topic or question</label>
             <input id="research-query" type="search" required minlength="3" maxlength="300" placeholder="Search another topic…" aria-describedby="research-privacy" />
             <button class="primary" type="submit" id="research-submit" aria-label="Find papers" title="Find papers"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM10.5 10.5l3 3"/></svg></button>
           </form>
-          <p class="research-caption" id="research-privacy">Search terms from your hypothesis and paper titles go to Crossref. Your files stay here.</p>
+          <p class="research-caption" id="research-privacy">Search terms from your selected topic go to Crossref. Your files stay here.</p>
           <div class="research-layout">
             <div>
               <div class="research-results-heading"><h2 id="research-list-title">For your project</h2><button class="research-return hidden" id="research-return" type="button">For you</button><label class="sr-only" for="research-period">Publication period</label><select id="research-period"><option value="all">Any time</option><option value="recent">Past 3 years</option></select></div>

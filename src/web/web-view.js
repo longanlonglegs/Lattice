@@ -11,7 +11,7 @@ import { pendingCards, requestReview } from "../review.js";
 import { icon } from "../icons.js";
 
 const d3 = window.d3;
-const SIZE = { hub: [390, 195], card: [273, 120] }; // fallback sizes until a card has been measured
+const SIZE = { hub: [300, 140], card: [240, 110] }; // fallback sizes until a card has been measured
 const hidden = { origins: new Set(), relations: new Set() };
 let web = null; // { projectId, simulation, nodes: Map, links: [], zoom, selectedId, signature, fitted }
 let searchTerm = "";
@@ -395,13 +395,11 @@ function cardHtml(node) {
       else if (link.edge.relation === "supports" || link.edge.relation === "same") tally.for += 1;
     });
     return `<p class="wc-kicker">My hypothesis · ${escapeHtml(card.quotes?.[0]?.location?.replace(/^Hypothesis /, "") || "")}${noteIcon(card)}</p>
-      <p class="wc-text">${escapeHtml(card.claim)}</p>
+      <p class="wc-text">${escapeHtml(shortText(card.short?.trim() || card.claim, 80))}</p>
       <p class="wc-tally"><span class="for">${tally.for} for</span><span class="against">${tally.against} against</span></p>`;
   }
-  const source = currentProject().sources.find(item => item.id === card.sourceId);
-  const citation = shortCitation(source?.meta) || shortText(source?.meta?.title || source?.title || "", 28);
-  return `<p class="wc-kicker"><span class="wc-dot"></span>${escapeHtml(originOf(card.origin).short)}${citation ? ` · ${escapeHtml(citation)}` : ""}${noteIcon(card)}</p>
-    <p class="wc-text">${escapeHtml(card.short || shortText(card.claim, 95))}</p>`;
+  return `<p class="wc-kicker"><span class="wc-dot"></span>${escapeHtml(originOf(card.origin).short)}${noteIcon(card)}</p>
+    <p class="wc-text">${escapeHtml(shortText(card.short?.trim() || card.claim, 72))}</p>`;
 }
 
 // How much an idea matters to the web: the confidence-weighted count of its connections (all of them, not only the
@@ -431,7 +429,11 @@ function drawCards() {
     .style("--origin", node => originOf(node.card.origin).colour)
     .style("--d", node => `${diameter(node)}px`)
     .classed("key", node => (score.get(node.id) || 0) >= keyLine && (score.get(node.id) || 0) > 0)
-    .attr("title", node => node.card.claim)
+    .attr("role", "button")
+    .attr("tabindex", 0)
+    .attr("aria-controls", "web-side")
+    .attr("aria-label", node => `${shortText(node.card.short?.trim() || node.card.claim, 80)}. Read full idea`)
+    .attr("title", "Click to read full idea")
     .each(function (node) {
       const html = cardHtml(node);
       if (this.dataset.html !== html) { this.innerHTML = html; this.dataset.html = html; }
@@ -467,6 +469,12 @@ function bindCard(element, node) {
       savePositions(); renderSide();
     }));
   element.addEventListener("click", event => { event.stopPropagation(); select(node.id); });
+  element.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    event.stopPropagation();
+    select(node.id);
+  });
   element.addEventListener("dblclick", event => {
     event.stopPropagation();
     node.pinned = false;
@@ -591,7 +599,7 @@ function highlight(id) {
   const near = id ? neighbours(id) : null;
   if (id && web.pair?.[0] === id) web.pair.forEach(pairId => near.add(pairId));
   d3.select("#web-canvas").classed("focused", Boolean(id));
-  d3.select("#web-cards").selectAll("div.web-card").classed("near", node => Boolean(near?.has(node.id))).classed("selected", node => node.id === web.selectedId);
+  d3.select("#web-cards").selectAll("div.web-card").classed("near", node => Boolean(near?.has(node.id))).classed("selected", node => node.id === web.selectedId).attr("aria-expanded", node => String(node.id === web.selectedId));
   d3.select("#web-svg").selectAll("g.web-link").classed("near", link => Boolean(id) && (link.from === id || link.to === id));
 }
 
@@ -674,23 +682,27 @@ function renderSide() {
   const citation = shortCitation(source?.meta);
   // Every relation, including ones the web doesn't draw.
   const drawn = new Set(web.links.map(link => link.edge.id));
-  const relations = projectEdges(project).filter(edge => edge.a === card.id || edge.b === card.id)
+  const connected = projectEdges(project).filter(edge => edge.a === card.id || edge.b === card.id);
+  const relations = connected
     .sort((p, q) => drawn.has(q.id) - drawn.has(p.id) || q.confidence - p.confidence)
     .map(edge => {
       const { label, otherId } = describeRelation(edge, card.id);
       const other = web.nodes.get(otherId)?.card;
-      return other ? `<li class="${drawn.has(edge.id) ? "" : "undrawn"}"><button type="button" data-web-goto="${escapeHtml(otherId)}"><span class="rel-dot" style="--rel:${relationTypes[edge.relation].colour}"></span><span><b>${escapeHtml(label)}</b> · ${escapeHtml(originOf(other.origin).label)}: ${escapeHtml(other.short || shortText(other.claim, 90))}</span></button><p>${escapeHtml(edge.rationale)} <small>${Math.round(edge.confidence * 100)}% sure${drawn.has(edge.id) ? "" : " · not drawn"}</small></p></li>` : "";
+      return other ? `<li class="${drawn.has(edge.id) ? "" : "undrawn"}"><button type="button" data-web-goto="${escapeHtml(otherId)}"><span class="rel-dot" style="--rel:${relationTypes[edge.relation].colour}"></span><span class="connection-copy"><span class="connection-heading"><b>${escapeHtml(label)}</b><small>${escapeHtml(originOf(other.origin).label)}</small></span><span class="connection-preview">${escapeHtml(shortText(other.short || other.claim, 100))}</span></span></button><details class="idea-disclosure connection-explanation"><summary>Why linked?</summary><p>${escapeHtml(edge.rationale)}</p><label class="relation-confidence">AI confidence <meter min="0" max="100" value="${Math.round(edge.confidence * 100)}"></meter><small>${Math.round(edge.confidence * 100)}%</small></label></details></li>` : "";
     }).join("");
   side.innerHTML = `
     <button class="drawer-close web-side-close" type="button" aria-label="Close" data-web-close>${icon("close")}</button>
     <div class="web-side-meta"><span class="origin-badge" style="--origin:${originOf(card.origin).colour}">${escapeHtml(originOf(card.origin).label)}</span>${citation ? `<span class="card-cite">${escapeHtml(citation)}</span>` : ""}</div>
-    <h3>${escapeHtml(card.claim)}</h3>
-    ${card.quotes.map(quote => `<blockquote>“${escapeHtml(quote.text)}”</blockquote><p class="web-side-location">${escapeHtml(quote.location)}</p>`).join("")}
-    <p class="rail-label">Your note</p>
-    <textarea class="web-note" id="web-note" placeholder="Add your own note on this idea…">${escapeHtml(card.note || "")}</textarea>
-    <p class="rail-label">Relations</p>
-    ${relations ? `<ul class="web-relations">${relations}</ul>` : `<p class="version-muted">No relations found yet.</p>`}
-    <p class="web-side-hint">${node.pinned ? "Pinned where you dropped it. Double-click the card to unpin it." : "Drag the card to pin it in place."}</p>`;
+    <h3>${escapeHtml(shortText(card.short?.trim() || card.claim, 110))}</h3>
+    ${(card.short?.trim() || card.claim) !== card.claim || card.claim.length > 110 ? `<details class="idea-disclosure"><summary>Full idea</summary><p>${escapeHtml(card.claim)}</p></details>` : ""}
+    <div class="idea-stats" aria-label="Connection counts">${Object.entries(relationTypes).map(([key, type]) => {
+      const count = connected.filter(edge => edge.relation === key).length;
+      return count ? `<div style="--rel:${type.colour}"><b>${count}</b><span>${escapeHtml(type.label)}</span><span class="idea-stat-track"><i style="width:${count / connected.length * 100}%"></i></span></div>` : "";
+    }).join("") || '<span class="version-muted">0 connections</span>'}</div>
+    ${card.quotes.length ? `<details class="idea-disclosure"><summary>${icon("library")} Sources <span>${card.quotes.length}</span></summary>${card.quotes.map(quote => `<blockquote>“${escapeHtml(quote.text)}”</blockquote><p class="web-side-location">${escapeHtml(quote.location)}</p>`).join("")}</details>` : ""}
+    ${relations ? `<details class="idea-disclosure"><summary>${icon("web")} Connections <span>${connected.length}</span></summary><ul class="web-relations">${relations}</ul></details>` : ""}
+    <details class="idea-disclosure"><summary>${icon("note")} Note${card.note?.trim() ? " · saved" : ""}</summary><textarea aria-label="Your note" class="web-note" id="web-note" placeholder="Add a note…">${escapeHtml(card.note || "")}</textarea></details>
+    <button class="ins-link idea-research" type="button" data-research-query="${escapeHtml(card.claim)}" data-research-from="idea">Find related papers →</button>`;
   side.querySelector("[data-web-close]").addEventListener("click", () => select(null));
   side.querySelector("#web-note").addEventListener("input", event => { card.note = event.target.value; persist(); drawCards(); });
   side.querySelectorAll("[data-web-goto]").forEach(button => button.addEventListener("click", () => select(Number(button.dataset.webGoto), true)));

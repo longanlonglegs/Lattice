@@ -2,6 +2,7 @@
 // evidence around it, and the contradictions and gaps that call for more research, ending on one next step. Every
 // section works from the web's cards and relations alone; the optional AI read adds written summaries that cite the
 // cards they rest on. Every card on the page opens in place to show its quote and why it sits where it does.
+import { evidenceCitations } from "./evidence-citations.js";
 import { $, escapeHtml, plural, relativeTime } from "./util.js";
 import { currentProject, saveWorkspace, recordActivity } from "./state.js";
 import { renderActivityList } from "./workspace.js";
@@ -132,8 +133,8 @@ function countGaps(web, project) {
     const { backing, sourceIds, ownOnly, source } = basisOf(item, project);
     if (!backing.length) continue;
     const cards = [item.guess, ...backing.map(({ card }) => card)];
-    if (ownOnly) gaps.push({ kind: "Only your own work", guessId: item.guess.id, title: "Tested only by your own work", explanation: `Everything for or against “${shortText(item.guess.claim, 80)}” comes from your own experiments.`, research: "Check whether published work agrees with your results.", cards });
-    else if (sourceIds.size === 1) gaps.push({ kind: "Single source", guessId: item.guess.id, title: "Rests on a single source", explanation: `Everything that bears on “${shortText(item.guess.claim, 80)}” comes from ${source ? shortCitation(source.meta) || source.title : "one source"}.`, research: "Look for an independent source or a replication.", cards });
+    if (ownOnly) gaps.push({ kind: "Only your own work", guessId: item.guess.id, title: `Needs published evidence: ${shortText(item.guess.short || item.guess.claim, 100)}`, explanation: `Everything for or against “${shortText(item.guess.claim, 80)}” comes from your own experiments.`, research: "Check whether published work agrees with your results.", cards });
+    else if (sourceIds.size === 1) gaps.push({ kind: "Single source", guessId: item.guess.id, title: `Needs a second source: ${shortText(item.guess.short || item.guess.claim, 100)}`, explanation: `Everything that bears on “${shortText(item.guess.claim, 80)}” comes from ${source ? shortCitation(source.meta) || source.title : "one source"}.`, research: "Look for an independent source or a replication.", cards });
   }
   return gaps;
 }
@@ -172,7 +173,7 @@ function sourceLabel(card, project) {
 }
 
 // An evidence card as it looks in the web. Clicking it opens, in place, why it sits here and the quote it rests on.
-function ideaCard(card, project, { edge = null, context = "" } = {}) {
+function ideaCard(card, project, { edge = null, context = "", fullTitle = false } = {}) {
   const key = `${context}:${card.id}`;
   const open = openWhy.has(key);
   const id = `ins-why-${context.replace(/[^a-z0-9]/gi, "-")}-${card.id}`;
@@ -181,14 +182,15 @@ function ideaCard(card, project, { edge = null, context = "" } = {}) {
   const where = [quote?.location, shortCitation(source?.meta) || source?.title].filter(Boolean).join(" · ");
   const relation = edge ? describeRelation(edge, card.id) : null;
   const why = `<div class="ins-why" id="${id}"${open ? "" : " hidden"}>
-      ${edge ? `<p class="ins-why-rel">${lineGlyph(edge.relation)}<span><b>${escapeHtml(relation.label)}</b>${edge.rationale ? ` ${escapeHtml(edge.rationale)}` : ""}</span></p>` : ""}
-      ${quote ? `<blockquote class="ins-why-quote"><p>${escapeHtml(shortText(quote.text, 360))}</p>${where ? `<cite>${escapeHtml(where)}</cite>` : ""}${quote.missing ? `<span class="quote-badge">Quote not found in source</span>` : ""}</blockquote>` : `<p class="ins-why-none">No quote is saved for this card.</p>`}
-      <button class="ins-link" type="button" data-web-card="${card.id}" data-key="web:${key}">Show in the web →</button>
+      
+      ${edge && !fullTitle ? `<p class="ins-why-rel">${lineGlyph(edge.relation)}<span><b>${escapeHtml(relation.label)}</b>${edge.rationale ? ` ${escapeHtml(edge.rationale)}` : ""}</span></p>` : ""}
+      ${quote ? `<blockquote class="ins-why-quote"><p>${escapeHtml(fullTitle ? quote.text : shortText(quote.text, 360))}</p>${where ? `<cite>${escapeHtml(where)}</cite>` : ""}${quote.missing ? `<span class="quote-badge">Quote not found in source</span>` : ""}</blockquote>` : `<p class="ins-why-none">No quote is saved for this card.</p>`}
+      ${fullTitle ? `<details class="ins-original-claim"><summary>Full claim</summary><p>${escapeHtml(card.claim)}</p></details>` : `<button class="ins-link" type="button" data-web-card="${card.id}" data-key="web:${key}">Show in the web →</button>`}
     </div>`;
   return `<div class="ins-card"${edge ? ` data-rel="${edge.relation}"` : ""} style="--origin:${originOf(card.origin).colour}">
     <button class="ins-card-face" type="button" aria-expanded="${open}" aria-controls="${id}" data-why="${escapeHtml(key)}" data-key="why:${escapeHtml(key)}">
-      <span class="ins-card-kicker"><i></i>${escapeHtml(sourceLabel(card, project))}</span>
-      <span class="ins-card-text">${escapeHtml(card.short || shortText(card.claim, 95))}</span>
+      <span class="ins-card-kicker"><i></i>${escapeHtml(fullTitle ? originOf(card.origin).label : sourceLabel(card, project))}</span>
+      <span class="ins-card-text">${escapeHtml(fullTitle ? shortText(card.short?.trim() || card.claim, 105) : card.short || shortText(card.claim, 95))}</span>${fullTitle ? `<span class="ins-card-read">${open ? "Hide quote ↑" : "Read quote ↓"}</span>` : ""}
     </button>${why}</div>`;
 }
 
@@ -202,12 +204,19 @@ function sideColumn(key, list, project, guess) {
   </div>`;
 }
 
-// Card chips under an AI summary: the cards it says it rests on. A chip opens that card in this part's map when it is
-// drawn there, and in the web otherwise.
-function citeChips(ids, web, guess) {
-  const cards = (ids || []).map(id => web.byId.get(Number(id))).filter(Boolean);
-  if (!cards.length) return "";
-  return `<p class="ins-cites"><span>Based on</span>${cards.map(card => `<button class="ins-chip" type="button" data-cite="${card.id}" data-guess="${guess.id}" data-key="cite:${guess.id}:${card.id}" style="--origin:${originOf(card.origin).colour}"><i></i>${escapeHtml(shortText(card.short || card.claim, 46))}</button>`).join("")}</p>`;
+// Numbered citations open the exact saved passages beside the summary.
+function citedSummary(text, ids, web, guess, tone, project) {
+  const citations = evidenceCitations(text, ids, web.byId);
+  const target = number => `evidence-${guess.id}-${tone}-${number}`;
+  const prose = citations.parts.map(part => part.id
+    ? `<button type="button" class="inline-citation" data-evidence-target="${target(part.number)}" aria-label="Read evidence ${part.number}" aria-controls="${target(part.number)}">[${part.number}]</button>`
+    : escapeHtml(part.text)).join("");
+  const sources = citations.cards.map((card, index) => {
+    const source = sourceOf(card, project);
+    const title = source?.meta?.title || source?.title || originOf(card.origin).label;
+    return `<details class="evidence-reference" id="${target(index + 1)}" data-detail="${target(index + 1)}"><summary><b>[${index + 1}]</b> ${escapeHtml(shortText(card.short || card.claim, 90))}</summary><p class="evidence-source">${escapeHtml(title)}</p>${card.quotes?.length ? card.quotes.map(quote => `<blockquote>${escapeHtml(quote.text)}<cite>${escapeHtml(quote.location || "Location not recorded")}${quote.missing ? " · Passage no longer matches saved source" : ""}</cite></blockquote>`).join("") : '<p>No saved passage available for this card.</p>'}<button class="ins-link" type="button" data-web-card="${card.id}">View idea in map →</button></details>`;
+  }).join("");
+  return `<p>${prose}</p>${sources || '<p class="ins-none">No linked evidence supplied for this summary.</p>'}`;
 }
 
 // The line under a part's header that says where its verdict comes from.
@@ -228,7 +237,7 @@ function partHtml(item, index, web, ai, aiGuess, project) {
   const verdictKey = aiGuess?.verdict || countVerdict(item);
   const open = openParts.get(project.id)?.has(guess.id);
   const total = item.for.length + item.against.length;
-  const prose = (label, text, ids, tone, empty) => `<div class="ins-prose ${tone}${text ? "" : " muted"}"><p class="ins-label">${lineGlyph(tone === "agree" ? "supports" : "contradicts")}${label}</p><p>${escapeHtml(text || empty)}</p>${text ? citeChips(ids, web, guess) : ""}</div>`;
+  const prose = (label, text, ids, tone, empty) => `<div class="ins-prose ${tone}${text ? "" : " muted"}"><p class="ins-label">${lineGlyph(tone === "agree" ? "supports" : "contradicts")}${label}</p>${text ? citedSummary(text, ids, web, guess, tone, project) : `<p>${escapeHtml(empty)}</p>`}</div>`;
   const analysis = aiGuess
     ? `<div class="ins-prose-grid">${prose("Supporting evidence", aiGuess.agreement, aiGuess.agreement_ids, "agree", "No evidence backs this part yet.")}${prose("Opposing evidence", aiGuess.disagreement, aiGuess.disagreement_ids, "disagree", "No evidence argues against it yet.")}</div>
       ${aiGuess.revision ? `<div class="ins-revision"><div><p class="ins-label">Suggested revision</p><p class="ins-revision-text">${escapeHtml(aiGuess.revision)}</p></div><button class="ghost-button" type="button" data-tab="history" data-key="reword:${guess.id}">Edit hypothesis</button></div>` : ""}
@@ -277,25 +286,28 @@ function contradictions(web, ai) {
 
 function clashHtml(item, project) {
   const context = `c${item.a.id}-${item.b.id}`;
+  const savedTitle = item.ai?.title?.trim();
+  const title = savedTitle && !/^(conflicting claims|contradiction|conflict|sources disagree)[.!]?$/i.test(savedTitle)
+    ? savedTitle
+    : `${shortText(item.a.short?.trim() || item.a.claim, 72)} vs ${shortText(item.b.short?.trim() || item.b.claim, 72)}`;
   return `<details class="ins-clash ins-detail" data-detail="clash:${item.a.id}:${item.b.id}">
-    <summary class="ins-clash-title">${escapeHtml(item.ai?.title || "Conflicting claims")}${item.aiOnly ? ` <span class="ins-ai-tag">Found by AI</span>` : ""}</summary>
-    ${item.ai?.explanation || item.edge?.rationale ? `<p class="ins-clash-text">${escapeHtml(item.ai?.explanation || item.edge.rationale)}</p>` : ""}
+    <summary class="ins-clash-title"><span class="ins-review-title">${escapeHtml(title)}</span>${item.aiOnly ? ` <span class="ins-ai-tag" title="Found by AI">AI</span>` : ""}</summary>
+    ${item.ai?.explanation || item.edge?.rationale ? `<details class="ins-conflict-context"><summary>Why they differ</summary><p class="ins-clash-text">${escapeHtml(item.ai?.explanation || item.edge.rationale)}</p></details>` : ""}
     <div class="ins-clash-pair">
-      ${ideaCard(item.a, project, { edge: item.edge, context })}
-      <div class="ins-clash-link"><span>${lineGlyph("contradicts")}contradicts</span></div>
-      ${ideaCard(item.b, project, { edge: item.edge, context })}
+      <div class="ins-finding"><p class="ins-finding-label">Finding A</p>${ideaCard(item.a, project, { edge: item.edge, context, fullTitle: true })}</div>
+      <div class="ins-finding"><p class="ins-finding-label">Finding B</p>${ideaCard(item.b, project, { edge: item.edge, context, fullTitle: true })}</div>
     </div>
-    ${item.ai?.resolve ? `<p class="ins-resolve"><b>What could explain it</b> ${escapeHtml(item.ai.resolve)}</p>` : ""}
+    ${item.ai?.resolve ? `<div class="ins-resolution"><p class="ins-finding-label">Possible explanation</p><p>${escapeHtml(shortText(item.ai.resolve, 160))}</p>${item.ai.resolve.length > 160 ? `<details><summary>Read explanation & next checks</summary><p>${escapeHtml(item.ai.resolve)}</p></details>` : ""}</div>` : ""}
     <button class="ins-link" type="button" data-web-pair="${item.a.id}|${item.b.id}" data-key="pair:${item.a.id}|${item.b.id}">View pair →</button>
   </details>`;
 }
 
 function gapHtml(gap, index) {
   const chips = gap.cards.slice(0, 4).map(card => `<button class="ins-chip" type="button" data-web-card="${card.id}" data-key="gap:${index}:${card.id}" style="--origin:${originOf(card.origin).colour}"><i></i>${escapeHtml(shortText(card.short || card.claim, 46))}</button>`).join("");
-  return `<li class="ins-gap"><details class="ins-detail" data-detail="gap:${escapeHtml(gap.title)}">
-    <summary class="ins-gap-title">${escapeHtml(gap.title)} <span class="${gap.ai ? "ins-ai-tag" : "ins-gap-kind"}">${escapeHtml(gap.kind)}</span></summary>
+  return `<li class="ins-gap"><details class="ins-detail" data-detail="gap:${escapeHtml(gap.guessId || gap.title)}">
+    <summary class="ins-gap-title"><span class="ins-review-title">${escapeHtml(gap.title)}</span><span class="${gap.ai ? "ins-ai-tag" : "ins-gap-kind"}" title="${escapeHtml(gap.kind)}">${gap.ai ? "AI" : gap.kind === "Only your own work" ? "Self" : escapeHtml(gap.kind)}</span></summary>
     <p>${escapeHtml(gap.explanation)}</p>
-    <p class="ins-gap-research"><b>Research next:</b> ${escapeHtml(gap.research)}</p>
+    <p class="ins-gap-research">${escapeHtml(gap.research)}</p><button class="ins-link" type="button" data-research-query="${escapeHtml(gap.research || gap.title)}" data-research-from="insights">Find papers for this gap →</button>
     ${chips ? `<p class="ins-cites">${chips}</p>` : ""}
   </details></li>`;
 }
@@ -350,11 +362,11 @@ export function renderInsights({ tabs = true } = {}) {
   $("#ins-overview").classList.remove("has-chart");
   $("#ins-overview").innerHTML = `
     <div class="ins-overview-text">
-      ${ai ? `<p class="ins-overview-prose">${escapeHtml(totals)}</p><p class="ins-overview-note">${aiTag} ${escapeHtml(ai.confidence || "unknown")} confidence · Saved cards only${stale ? " · Out of date" : ""}</p><details class="ins-detail" data-detail="overview"><summary>AI summary</summary><p>${escapeHtml(ai.overview)}</p></details>`
+      ${ai ? `<p class="ins-overview-prose">${escapeHtml(totals)}</p><p class="ins-overview-note">${aiTag} ${escapeHtml(ai.confidence || "unknown")} confidence · Saved cards only${stale ? " · Out of date" : ""}</p><details class="ins-detail" data-detail="overview"><summary>What the evidence says about your hypothesis</summary><p>${escapeHtml(ai.overview)}</p></details>`
         : web.around.length ? `<p class="ins-overview-prose">${escapeHtml(totals)}.</p><p class="ins-overview-note">Connection counts, not evidence quality.</p>`
         : `<p class="ins-overview-prose">${escapeHtml(countOverview(web, sourceCount))}</p>`}
     </div>
-    ${web.around.length ? `<details class="ins-detail ins-balance" data-detail="balance"><summary>Evidence balance</summary>${standChart(web, aiGuesses)}</details>` : ""}`;
+    ${web.around.length ? `<details class="ins-detail ins-balance" data-detail="balance"><summary>Supporting and opposing evidence by hypothesis</summary>${standChart(web, aiGuesses)}</details>` : ""}`;
 
   // How each part is holding up
   $("#ins-guesses-legend").classList.toggle("hidden", !web.around.length);
@@ -373,7 +385,7 @@ export function renderInsights({ tabs = true } = {}) {
   // Your next step
   lastNextStep = lastSteps.length ? null : nextStep(web, ai, aiGuesses, clashes, gaps);
   $("#ins-next").classList.toggle("hidden", !lastNextStep);
-  $("#ins-next").innerHTML = lastNextStep ? `<h3 class="ins-title">Next step</h3><div class="ins-next-body"><div><p class="ins-next-action">${escapeHtml(lastNextStep.action)}</p><details class="ins-detail" data-detail="next"><summary>Why this?</summary><p class="ins-next-reason">${escapeHtml(lastNextStep.reason)}</p></details></div>${lastNextStep.button ? `<button class="primary" type="button" data-next data-key="next">${escapeHtml(lastNextStep.button)}</button>` : ""}</div>` : "";
+  $("#ins-next").innerHTML = lastNextStep ? `<h3 class="ins-title">Next step <span class="ins-next-priority">Recommended</span></h3><div class="ins-next-body"><div><p class="ins-next-action">${escapeHtml(lastNextStep.action)}</p><details class="ins-detail" data-detail="next"><summary>Why this is the recommended next step</summary><p class="ins-next-reason">${escapeHtml(lastNextStep.reason)}</p></details></div><div class="ins-next-actions">${lastNextStep.button ? `<button class="primary" type="button" data-next data-key="next">${escapeHtml(lastNextStep.button)} <span aria-hidden="true">→</span></button>` : ""}<button class="ins-link" type="button" data-research-query="${escapeHtml([project.hypothesis || project.question, lastNextStep.action].filter(Boolean).join(" "))}" data-research-from="insights">Find relevant papers →</button></div></div>` : "";
 
   expandedDetails.forEach(key => panel.querySelector(`details[data-detail="${CSS.escape(key)}"]`)?.setAttribute("open", ""));
   renderAiStatus(web);
@@ -424,7 +436,14 @@ function bindOnce() {
     if (!button) return;
     const data = button.dataset;
     const project = currentProject();
-    if (data.step !== undefined) {
+    if (data.evidenceTarget) {
+      const reference = document.getElementById(data.evidenceTarget);
+      if (reference) {
+        reference.open = true;
+        reference.scrollIntoView({ block: "nearest", behavior: "auto" });
+        reference.querySelector("summary")?.focus({ preventScroll: true });
+      }
+    } else if (data.step !== undefined) {
       const target = lastSteps[+data.step]?.[2];
       if (target === "evidence") openDrawer(); else if (target === "review") requestReview(); else if (target) showTab(target);
     } else if (data.tab) showTab(data.tab);

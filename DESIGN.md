@@ -1,3 +1,9 @@
+> Typography implementation: `tokens.css` and the shared role rules in `typography.css`
+> are authoritative across the app and landing page: 28px page titles, 16px section
+> headings and claims, 14px body text and controls, 12px metadata; Inter throughout.
+> Text uses a 1.5 line height (page titles: 1.25). Historical size examples below
+> are superseded by these four roles. Use layout and colour for emphasis.
+
 ---
 name: Lattice
 description: A canvas-first research workspace where evidence cards gather around your hypothesis on an infinite canvas.
