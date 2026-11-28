@@ -1,3 +1,4 @@
+import { projectResearchNeeds } from "./insights.js";
 import { $, escapeHtml } from "./util.js";
 import { currentProject } from "./state.js";
 import { icon } from "./icons.js";
@@ -57,7 +58,22 @@ function renderPapers() {
   }).join("");
 }
 
+export function renderResearchNeeds() {
+  const needs = projectResearchNeeds(currentProject());
+  const signature = JSON.stringify([currentProject()?.id, needs]);
+  if ($("#research-needs-list").dataset.signature === signature) return;
+  $("#research-needs-list").dataset.signature = signature;
+  $("#research-needs-count").textContent = needs.length;
+  const card = need => {
+    const title = need.title.replace(/^(Needs published evidence|Needs a second source|Find evidence):\s*/i, "");
+    const category = need.ai ? "Evidence gap" : need.kind === "Untested" ? "Untested hypothesis" : "Independent evidence";
+    return `<article class="research-topic"><span class="research-topic-kind">${category}</span><h3 title="${escapeHtml(title)}">${escapeHtml(title)}</h3><button class="ins-link" type="button" data-research-query="${escapeHtml(`${title} ${need.research || ""}`)}" data-research-from="project needs">Find papers →</button><details class="research-topic-details"><summary>Why explore this?</summary><p>${escapeHtml(need.explanation)}</p><h5>Investigate</h5><p>${escapeHtml(need.research)}</p></details></article>`;
+  };
+  $("#research-needs-list").innerHTML = needs.length ? `<div class="research-topics">${needs.slice(0, 3).map(card).join("")}</div>${needs.length > 3 ? `<details class="research-more-topics"><summary>Show ${needs.length - 3} more topics</summary><div class="research-topics">${needs.slice(3).map(card).join("")}</div></details>` : ""}` : '<p class="research-caption">Your research topics will appear here as you add evidence.</p>';
+}
+
 export function renderResearch() {
+  renderResearchNeeds();
   const project = currentProject();
   const next = recommendationContext(project);
   const changed = revision !== next.key;

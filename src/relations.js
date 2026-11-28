@@ -4,11 +4,11 @@
 // How each relation reads and looks. `from`/`to` label a directed relation from each end.
 // Colours mirror --relation-* in tokens.css (test/tokens.test.js keeps them in step).
 export const relationTypes = {
-  supports: { label: "Supports", from: "Supports", to: "Supported by", colour: "#14ae5c", dash: "", arrow: true, distance: 95, strength: 0.5 },
-  contradicts: { label: "Contradicts", from: "Contradicts", to: "Contradicts", colour: "#f24822", dash: "6 4", arrow: false, distance: 200, strength: 0.15 },
-  refines: { label: "Refines", from: "Refines", to: "Refined by", colour: "#8f8f8f", dash: "", arrow: true, distance: 125, strength: 0.3 },
-  same: { label: "Same claim", from: "Same claim as", to: "Same claim as", colour: "#9747ff", dash: "", arrow: false, double: true, distance: 60, strength: 0.8 },
-  explains: { label: "Explains", from: "Explains", to: "Explained by", colour: "#0f9fa8", dash: "", arrow: true, distance: 125, strength: 0.3 }
+  supports: { label: "Supports", from: "Supports", to: "Supported by", colour: "#3974ca", dash: "", arrow: true, distance: 95, strength: 0.5 },
+  contradicts: { label: "Contradicts", from: "Contradicts", to: "Contradicts", colour: "#203b61", dash: "6 4", arrow: false, distance: 200, strength: 0.15 },
+  refines: { label: "Refines", from: "Refines", to: "Refined by", colour: "#8295ad", dash: "2 4", arrow: true, distance: 125, strength: 0.3 },
+  same: { label: "Same claim", from: "Same claim as", to: "Same claim as", colour: "#285eaa", dash: "", arrow: false, double: true, distance: 60, strength: 0.8 },
+  explains: { label: "Explains", from: "Explains", to: "Explained by", colour: "#6385ad", dash: "8 3 2 3", arrow: true, distance: 125, strength: 0.3 }
 };
 
 export const shortText = (text, limit) => {

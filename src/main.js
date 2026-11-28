@@ -1,5 +1,5 @@
 // Entry point: wires up events and opens the first view.
-import { initResearch, searchResearchFocus } from "./research.js";
+import { initResearch, searchResearchFocus, renderResearchNeeds } from "./research.js";
 import { $ } from "./util.js";
 import { initWorkspace, currentProject, saveWorkspace } from "./state.js";
 import { renderProjectsGrid, openProject } from "./projects.js";
@@ -102,6 +102,7 @@ $("#pipeline-status").addEventListener("click", () => schedulePipeline(0));
 onPipelineChange(() => {
   if (!currentProject()) return;
   renderPipelineStatus(); renderWeb(); renderInsights({ tabs: false });
+  if (currentView === "research") renderResearchNeeds();
   if (!document.activeElement?.closest("#cards-grid")) renderCards();
 });
 $("#version-link-list").addEventListener("change", () => { $("#version-link-count").textContent = `(${document.querySelectorAll("#version-link-list input:checked").length} selected)`; });

@@ -708,7 +708,7 @@ function renderSide() {
   side.querySelectorAll("[data-web-goto]").forEach(button => button.addEventListener("click", () => select(Number(button.dataset.webGoto), true)));
 }
 
-const lineSwatch = type => `<svg viewBox="0 0 26 10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="${type.colour}" stroke-width="${type.double ? 4 : 2}" stroke-dasharray="${type.dash || ""}"/>${type.double ? `<line x1="1" y1="5" x2="25" y2="5" stroke="#fffefa" stroke-width="1.2"/>` : ""}</svg>`;
+const lineSwatch = type => `<svg viewBox="0 0 26 10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="${type.colour}" stroke-width="${type.double ? 4 : 2}" stroke-dasharray="${type.dash || ""}"/>${type.double ? `<line x1="1" y1="5" x2="25" y2="5" stroke="#ffffff" stroke-width="1.2"/>` : ""}</svg>`;
 
 function renderLegend() {
   const nodes = [...web.nodes.values()];
@@ -792,7 +792,7 @@ const stickyColours = { yellow: "#ffef9f", pink: "#ffc9e0", green: "#c5f2d4", bl
 
 function addSticky(x, y) {
   const project = currentProject();
-  const sticky = { id: crypto.randomUUID(), x: Math.round(x), y: Math.round(y), text: "", colour: "yellow", createdAt: new Date().toISOString() };
+  const sticky = { id: crypto.randomUUID(), x: Math.round(x), y: Math.round(y), text: "", colour: "blue", createdAt: new Date().toISOString() };
   project.stickies = [...(project.stickies || []), sticky];
   persist();
   renderStickies();

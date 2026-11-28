@@ -139,6 +139,25 @@ function countGaps(web, project) {
   return gaps;
 }
 
+function projectGaps(web, ai, project) {
+  const aiGaps = (ai?.gaps || []).map(gap => ({ kind: "Found by AI", ai: true, title: gap.title, explanation: gap.explanation, research: gap.research, related: gap.related_ids.map(String), cards: gap.related_ids.map(id => web.byId.get(Number(id))).filter(Boolean) }));
+  // Where the AI read describes a gap around the same guess, its version replaces the counted one.
+  const gaps = [...countGaps(web, project).filter(gap => !gap.guessId || !aiGaps.some(item => item.related.includes(String(gap.guessId)))), ...aiGaps];
+  return gaps;
+}
+
+export function projectResearchNeeds(project) {
+  if (!project) return [];
+  const web = readWeb(project);
+  const gaps = projectGaps(web, currentRead(project), project);
+  const untested = web.attention.unsupportedGuesses.map(card => ({
+    title: `Find evidence: ${shortText(card.short || card.claim, 100)}`,
+    explanation: "No linked evidence tests this hypothesis yet.",
+    research: card.claim, cards: [card], kind: "Untested"
+  }));
+  return [...gaps, ...untested];
+}
+
 // ---------- Small pieces ----------
 
 // A short sample of a relation's line, drawn the way the web and the maps draw it.
@@ -146,7 +165,7 @@ function lineGlyph(key) {
   const type = relationTypes[key];
   if (!type) return "";
   const lines = type.double ? `<line x1="1" y1="3" x2="19" y2="3"/><line x1="1" y1="7" x2="19" y2="7"/>` : `<line x1="1" y1="5" x2="19" y2="5"/>`;
-  return `<svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><g stroke="${type.colour}" stroke-width="2" stroke-linecap="round"${type.dash ? ` stroke-dasharray="4 3"` : ""}>${lines}</g></svg>`;
+  return `<svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><g stroke="${type.colour}" stroke-width="2" stroke-linecap="round"${type.dash ? ` stroke-dasharray="${type.dash}"` : ""}>${lines}</g></svg>`;
 }
 const chevron = `<svg class="ins-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const aiTag = `<span class="ins-ai-tag">AI</span>`;
@@ -182,7 +201,7 @@ function ideaCard(card, project, { edge = null, context = "", fullTitle = false 
   const where = [quote?.location, shortCitation(source?.meta) || source?.title].filter(Boolean).join(" · ");
   const relation = edge ? describeRelation(edge, card.id) : null;
   const why = `<div class="ins-why" id="${id}"${open ? "" : " hidden"}>
-      
+
       ${edge && !fullTitle ? `<p class="ins-why-rel">${lineGlyph(edge.relation)}<span><b>${escapeHtml(relation.label)}</b>${edge.rationale ? ` ${escapeHtml(edge.rationale)}` : ""}</span></p>` : ""}
       ${quote ? `<blockquote class="ins-why-quote"><p>${escapeHtml(fullTitle ? quote.text : shortText(quote.text, 360))}</p>${where ? `<cite>${escapeHtml(where)}</cite>` : ""}${quote.missing ? `<span class="quote-badge">Quote not found in source</span>` : ""}</blockquote>` : `<p class="ins-why-none">No quote is saved for this card.</p>`}
       ${fullTitle ? `<details class="ins-original-claim"><summary>Full claim</summary><p>${escapeHtml(card.claim)}</p></details>` : `<button class="ins-link" type="button" data-web-card="${card.id}" data-key="web:${key}">Show in the web →</button>`}
@@ -306,9 +325,9 @@ function gapHtml(gap, index) {
   const chips = gap.cards.slice(0, 4).map(card => `<button class="ins-chip" type="button" data-web-card="${card.id}" data-key="gap:${index}:${card.id}" style="--origin:${originOf(card.origin).colour}"><i></i>${escapeHtml(shortText(card.short || card.claim, 46))}</button>`).join("");
   return `<li class="ins-gap"><details class="ins-detail" data-detail="gap:${escapeHtml(gap.guessId || gap.title)}">
     <summary class="ins-gap-title"><span class="ins-review-title">${escapeHtml(gap.title)}</span><span class="${gap.ai ? "ins-ai-tag" : "ins-gap-kind"}" title="${escapeHtml(gap.kind)}">${gap.ai ? "AI" : gap.kind === "Only your own work" ? "Self" : escapeHtml(gap.kind)}</span></summary>
-    <p>${escapeHtml(gap.explanation)}</p>
-    <p class="ins-gap-research">${escapeHtml(gap.research)}</p><button class="ins-link" type="button" data-research-query="${escapeHtml(gap.research || gap.title)}" data-research-from="insights">Find papers for this gap →</button>
-    ${chips ? `<p class="ins-cites">${chips}</p>` : ""}
+    <div class="gap-body"><div><h5>What’s missing</h5><p>${escapeHtml(gap.explanation)}</p></div>
+    <div class="gap-investigate"><h5>What to investigate</h5><p>${escapeHtml(gap.research)}</p><button class="ins-link" type="button" data-research-query="${escapeHtml(`${gap.title} ${gap.research || ""}`)}" data-research-from="insights">Find papers →</button></div>
+    ${chips ? `<div class="gap-evidence"><h5>Related ideas</h5><div class="ins-cites">${chips}</div></div>` : ""}</div>
   </details></li>`;
 }
 
@@ -376,9 +395,7 @@ export function renderInsights({ tabs = true } = {}) {
 
   // Contradictions and gaps
   const clashes = contradictions(web, ai);
-  const aiGaps = (ai?.gaps || []).map(gap => ({ kind: "Found by AI", ai: true, title: gap.title, explanation: gap.explanation, research: gap.research, related: gap.related_ids.map(String), cards: gap.related_ids.map(id => web.byId.get(Number(id))).filter(Boolean) }));
-  // Where the AI read describes a gap around the same guess, its version replaces the counted one.
-  const gaps = [...countGaps(web, project).filter(gap => !gap.guessId || !aiGaps.some(item => item.related.includes(String(gap.guessId)))), ...aiGaps];
+  const gaps = projectGaps(web, ai, project);
   $("#ins-contradictions").innerHTML = `<h4 class="ins-sub">Contradictions <b>${clashes.length}</b></h4>${clashes.length ? clashes.map(item => clashHtml(item, project)).join("") : `<p class="ins-none">No conflicts detected in saved evidence.</p>`}`;
   $("#ins-gaps").innerHTML = `<h4 class="ins-sub">Evidence gaps <b>${gaps.length}</b></h4>${gaps.length ? `<ul class="ins-gap-list">${gaps.map(gapHtml).join("")}</ul>` : `<p class="ins-none">${web.cards.length ? "No gaps flagged in saved evidence." : "Add evidence to find gaps."}</p>`}`;
 

@@ -1,3 +1,9 @@
+> Colour implementation: shared UI uses a blue tonal palette in `tokens.css`,
+> from pale blue surfaces to navy text. Origins also have distinct shapes;
+> relationships have labels and distinct line patterns. Project and sticky-note
+> colour choices remain user-controlled. Historical multicolour examples below
+> are superseded by this palette.
+
 > Typography implementation: `tokens.css` and the shared role rules in `typography.css`
 > are authoritative across the app and landing page: 28px page titles, 16px section
 > headings and claims, 14px body text and controls, 12px metadata; Inter throughout.

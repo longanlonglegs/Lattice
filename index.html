@@ -121,7 +121,7 @@
         <section class="workspace" id="workspace" data-active-tab="web">
           <header class="ws-header">
             <div class="ws-title"><p class="eyebrow"><i class="color-dot" id="ws-colour-dot"></i>Research project</p><label class="sr-only" for="project-title">Project name</label><input id="project-title" class="project-title" value="Untitled project" /></div>
-            <div class="ws-header-actions"><button class="pipeline-chip" id="pipeline-status" type="button" title="Lattice finds how your ideas relate in the background">Connecting ideas…</button><span class="saved-label" id="save-status">Saved locally</span><button class="icon-control ghost-button has-tip" id="project-settings" type="button" aria-label="Project settings" title="Project settings" data-tip="Project settings: name, colour, and privacy"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.77 2.86L9.63 1.71L11.3 2.4L11.09 3.82L12.18 4.91L13.6 4.7L14.29 6.37L13.14 7.23L13.14 8.77L14.29 9.63L13.6 11.3L12.18 11.09L11.09 12.18L11.3 13.6L9.63 14.29L8.77 13.14L7.23 13.14L6.37 14.29L4.7 13.6L4.91 12.18L3.82 11.09L2.4 11.3L1.71 9.63L2.86 8.77L2.86 7.23L1.71 6.37L2.4 4.7L3.82 4.91L4.91 3.82L4.7 2.4L6.37 1.71L7.23 2.86ZM8 10.1a2.1 2.1 0 1 0 0-4.2 2.1 2.1 0 0 0 0 4.2Z"/></svg></button><button class="icon-control ghost-button has-tip" id="markdown-export" type="button" aria-label="Export Markdown" title="Export Markdown" data-tip="Download this project as a Markdown file: question, hypothesis versions, sources, evidence with quotes and connections, notes, and sticky notes"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button><button class="primary add-evidence" data-add-evidence type="button">+ Add evidence</button></div>
+            <div class="ws-header-actions"><button class="pipeline-chip" id="pipeline-status" type="button" title="Lattice finds how your ideas relate in the background">Connecting ideas…</button><span class="saved-label" id="save-status">Saved locally</span><button class="icon-control ghost-button has-tip" id="project-settings" type="button" aria-label="Project settings" title="Project settings" data-tip="Project settings: name, colour, and privacy"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.77 2.86L9.63 1.71L11.3 2.4L11.09 3.82L12.18 4.91L13.6 4.7L14.29 6.37L13.14 7.23L13.14 8.77L14.29 9.63L13.6 11.3L12.18 11.09L11.09 12.18L11.3 13.6L9.63 14.29L8.77 13.14L7.23 13.14L6.37 14.29L4.7 13.6L4.91 12.18L3.82 11.09L2.4 11.3L1.71 9.63L2.86 8.77L2.86 7.23L1.71 6.37L2.4 4.7L3.82 4.91L4.91 3.82L4.7 2.4L6.37 1.71L7.23 2.86ZM8 10.1a2.1 2.1 0 1 0 0-4.2 2.1 2.1 0 0 0 0 4.2Z"/></svg></button><button class="icon-control ghost-button has-tip" id="markdown-export" type="button" aria-label="Export Markdown" title="Export Markdown" data-tip="Download this project as a Markdown file: question, hypothesis versions, sources, evidence with quotes and connections, notes, and sticky notes"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button><button class="primary add-evidence" data-add-evidence type="button">+ Add evidence</button><button class="icon-control quickstart-help" data-view="how" type="button" aria-label="How to use Lattice: quick start guide" title="Quick start guide"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M6.2 6a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.7.6-.7 1.3M8 11.5v.1"/></svg></button></div>
           </header>
 
           <nav class="stepper project-tabs" aria-label="Project views">
@@ -130,6 +130,7 @@
             <button class="step" data-project-tab="sources" title="Sources" type="button" aria-keyshortcuts="3"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5v11M6.5 2.5v11M10 3l3 10.3"/></svg><div><strong>Sources</strong><small id="tab-sources-status">0 sources</small></div><kbd class="tab-key" aria-hidden="true">3</kbd></button>
             <button class="step" data-project-tab="history" title="Question, hypothesis & history" type="button" aria-keyshortcuts="4"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM8 4.5V8l2.2 1.4"/></svg><div><strong>Question</strong><small id="tab-history-status">Not started</small></div><kbd class="tab-key" aria-hidden="true">4</kbd></button>
             <button class="step" data-project-tab="insights" title="Insights" type="button" aria-keyshortcuts="5"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V7.5M8 11V4M11.5 11V8.5"/></svg><div><strong>Insights</strong><small id="tab-insights-status">0 saved</small></div><kbd class="tab-key" aria-hidden="true">5</kbd></button>
+            <button class="step" data-view="research" title="Find research papers" type="button"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM10.5 10.5l3 3"/></svg><div><strong>Research</strong><small>Find papers</small></div></button>
           </nav>
 
           <div class="ws-body">
@@ -198,7 +199,7 @@
                 </section>
                 <section class="ins-section" aria-labelledby="ins-guesses-title">
                   <h3 class="ins-title" id="ins-guesses-title">Hypothesis</h3>
-                  <details class="ins-key"><summary>What the relationship symbols mean</summary><p class="ins-legend" id="ins-guesses-legend"><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-supports)" stroke-width="2" stroke-linecap="round"/></svg>supports</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-contradicts)" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"/></svg>contradicts</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-refines)" stroke-width="2" stroke-linecap="round"/></svg>adds a condition</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-explains)" stroke-width="2" stroke-linecap="round"/></svg>explains</span><span class="help-tip end"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-9">?</button><span class="help-tip-text" role="tooltip" id="tip-9">Open a part to see its evidence; open a card to see its quote.</span></span></p></details>
+                  <details class="ins-key"><summary>What the relationship symbols mean</summary><p class="ins-legend" id="ins-guesses-legend"><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-supports)" stroke-width="2" stroke-linecap="round"/></svg>supports</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-contradicts)" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"/></svg>contradicts</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-refines)" stroke-dasharray="2 4" stroke-width="2" stroke-linecap="round"/></svg>adds a condition</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-explains)" stroke-dasharray="8 3 2 3" stroke-width="2" stroke-linecap="round"/></svg>explains</span><span class="help-tip end"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-9">?</button><span class="help-tip-text" role="tooltip" id="tip-9">Open a part to see its evidence; open a card to see its quote.</span></span></p></details>
                   <div class="ins-guesses" id="ins-guesses"></div>
                 </section>
                 <section class="ins-section" aria-labelledby="ins-issues-title">
@@ -224,12 +225,14 @@
         </section>
         <section class="research-view hidden" id="research-view" aria-labelledby="research-title">
           <nav class="research-workspace-links" aria-label="Research workspace"><button class="ins-link" type="button" data-research-back="history">← Question</button><button class="ins-link" type="button" data-research-back="insights">Insights →</button></nav><p id="research-focus-label" class="research-focus-label hidden"></p><header class="research-heading"><p class="eyebrow">RESEARCH</p><h1 id="research-title">Your next read.</h1><p id="research-context">A reading list shaped by your hypothesis and papers.</p></header>
+
           <form id="research-form" class="research-search" role="search">
             <label class="sr-only" for="research-query">Research topic or question</label>
             <input id="research-query" type="search" required minlength="3" maxlength="300" placeholder="Search another topic…" aria-describedby="research-privacy" />
             <button class="primary" type="submit" id="research-submit" aria-label="Find papers" title="Find papers"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM10.5 10.5l3 3"/></svg></button>
           </form>
           <p class="research-caption" id="research-privacy">Search terms from your selected topic go to Crossref. Your files stay here.</p>
+          <section class="research-needs" aria-labelledby="research-needs-title"><h2 id="research-needs-title">Explore your project <span id="research-needs-count"></span></h2><p class="research-caption">Topics from your evidence gaps and hypotheses.</p><div id="research-needs-list"></div></section>
           <div class="research-layout">
             <div>
               <div class="research-results-heading"><h2 id="research-list-title">For your project</h2><button class="research-return hidden" id="research-return" type="button">For you</button><label class="sr-only" for="research-period">Publication period</label><select id="research-period"><option value="all">Any time</option><option value="recent">Past 3 years</option></select></div>
@@ -249,8 +252,20 @@
           <div class="source-library-list" id="source-library-list"></div>
         </section>
         <section class="how-view hidden" id="how-view" aria-labelledby="how-view-title">
-          <div class="how-heading"><p class="eyebrow">How Lattice works</p><h1 id="how-view-title">From a pile of reading<br><i>to a map of your thinking.</i></h1><p>What happens to a source from the moment you add it, where your data goes, and how Lattice decides which ideas are connected.</p></div>
-
+          <div class="how-heading"><p class="eyebrow">Help &amp; guide</p><h1 id="how-view-title">Start your research with Lattice</h1><p>Turn a question and a few sources into a map of the evidence.</p></div>
+          <section class="quickstart" aria-labelledby="quickstart-title">
+            <h2 id="quickstart-title">Quick start</h2>
+            <ol class="quickstart-steps">
+              <li><h3>Set your question</h3><p>In <b>Question</b>, write what you want to find out. Add a working hypothesis if you have one.</p></li>
+              <li><h3>Add your first source</h3><p>Use <b>Add evidence</b> to upload a PDF, paste text, or add a link. Choose a paper or your own experiment.</p></li>
+              <li><h3>Check the idea cards</h3><p>Read each claim and its source quote. Accept useful cards and reject inaccurate ones.</p></li>
+              <li><h3>Explore the idea map</h3><p>Click an idea to read its evidence. Open <b>Attention</b> to compare conflicting findings or find hypotheses that need testing.</p></li>
+              <li><h3>Choose your next step</h3><p>Open <b>Insights</b> for gaps and suggested actions. Use <b>Find papers</b> to explore related research, then update your hypothesis.</p></li>
+            </ol>
+            <div class="quickstart-tip"><b>Seeing “AI not configured”?</b><p>AI extraction and connections need an OpenAI key configured on the local server. You can still organise existing work and search for papers.</p></div>
+            <button class="primary" data-view="workspace" type="button">Back to workspace →</button>
+          </section>
+          <details class="guide-more"><summary>How processing, privacy, and evidence checks work</summary>
           <section class="how-section" aria-labelledby="how-journey-title">
             <p class="eyebrow">1 · THE JOURNEY OF A SOURCE</p>
             <h2 id="how-journey-title">Six steps from a paper to your web</h2>
@@ -327,6 +342,7 @@
             </div>
             <div class="how-cta"><button class="primary" data-view="workspace" type="button">Back to your project →</button><button class="ghost-button" data-view="privacy" type="button">Privacy &amp; data</button></div>
           </section>
+          </details>
         </section>
         <section class="privacy-view hidden" id="privacy-view" aria-labelledby="privacy-view-title">
           <div class="privacy-page-heading"><p class="eyebrow">Private beta controls</p><h1 id="privacy-view-title">Your research<br><i>stays in your hands.</i></h1><p>Lattice stores projects in this browser’s storage (IndexedDB). When the local server has an OpenAI API key, the text of each source you add is sent to OpenAI to extract cards, and each card’s claim is sent to find how ideas relate. The AI stress-test in the Insights tab still asks before it runs. Research mode automatically sends search terms drawn from your hypothesis, question, and paper titles to Crossref to suggest further reading. It does not send your source files.</p></div>
