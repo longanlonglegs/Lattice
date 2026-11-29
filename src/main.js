@@ -76,7 +76,7 @@ document.addEventListener("click", event => { if (document.body.classList.contai
 document.querySelector(".sidebar").addEventListener("click", event => { if (event.target.closest("button, a")) setMenu(false); });
 $("#brand-home").addEventListener("click", event => { event.preventDefault(); showView("workspace"); });
 $("#how-it-works").addEventListener("click", () => showView("how"));
-document.querySelectorAll("[data-project-tab]").forEach(button => button.addEventListener("click", () => showTab(button.dataset.projectTab)));
+document.querySelectorAll("[data-project-tab]").forEach(button => button.addEventListener("click", () => { showTab(button.dataset.projectTab); if (currentView !== "workspace") showView("workspace"); }));
 document.querySelectorAll("[data-goto]").forEach(button => button.addEventListener("click", () => showTab(button.dataset.goto)));
 document.querySelectorAll("[data-add-evidence]").forEach(button => button.addEventListener("click", openDrawer));
 $("#drawer-close").addEventListener("click", closeDrawer);
@@ -116,7 +116,7 @@ $("#text-button").addEventListener("click", addPastedText);
 // The hash remembers the view and, for a project, its tab: #workspace/cards
 const [hashView, hashTab] = (window.location.hash.slice(1) || (window.location.pathname.replace(/\/$/, "") === "/research" ? "research" : "")).split("/");
 renderProject();
-if (currentProject()) showTab(projectTabs.includes(hashTab) ? hashTab : "web");
+if (currentProject()) showTab(hashTab === "sources" ? "cards" : projectTabs.includes(hashTab) ? hashTab : "web");
 showView(Object.keys(viewSections).filter(view => view !== "onboarding").includes(hashView) ? hashView : "workspace");
 requestReview(); // cards left waiting in an earlier session
 

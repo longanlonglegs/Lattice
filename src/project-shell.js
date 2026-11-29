@@ -6,10 +6,11 @@ import { hasUnrecordedChanges, latestVersion } from "./history.js";
 import { pipelineStatus, schedulePipeline } from "./pipeline.js";
 import { renderWeb, webShown } from "./web/web-view.js";
 
-export const projectTabs = ["web", "cards", "sources", "history", "insights"];
+export const projectTabs = ["web", "cards", "history", "insights"];
 export let currentTab = "web";
 
 export function showTab(tab) {
+  if (tab === "sources") tab = "cards";
   currentTab = projectTabs.includes(tab) ? tab : "web";
   $("#workspace").dataset.activeTab = currentTab;
   document.querySelectorAll("[data-panel]").forEach(panel => panel.classList.toggle("hidden", panel.dataset.panel !== currentTab));
@@ -22,7 +23,7 @@ export function showTab(tab) {
   if ($(".project-tabs").getBoundingClientRect().top < 0) $(".project-tabs").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-// Number keys 1–5 switch project tabs, except while typing, with a modifier held, or when a dialog or drawer is open.
+// Number keys 1–4 switch project tabs, except while typing, with a modifier held, or when a dialog or drawer is open.
 export function initTabHotkeys() {
   document.addEventListener("keydown", event => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
@@ -47,7 +48,6 @@ export function renderTabs() {
   const hypothesis = project.hypothesis.trim();
   $("#tab-web-status").textContent = cards.length ? plural(cards.length, "idea") : "Empty";
   $("#tab-cards-status").textContent = `${plural(accepted, "card")}${waiting ? ` · ${waiting} to review` : ""}`;
-  $("#tab-sources-status").textContent = plural(project.sources.length, "source");
   const latest = latestVersion(project);
   $("#tab-history-status").textContent = !question ? "Not started" : !latest ? (hypothesis ? "Question + hypothesis" : "Question set") : `Version ${latest.number}${hasUnrecordedChanges(project) ? " · edited" : ""}`;
   $("#tab-insights-status").textContent = project.aiAnalysis?.overview ? "AI read ready" : "Summary & gaps";

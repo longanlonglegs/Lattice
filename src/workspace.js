@@ -1,6 +1,6 @@
 // The project workspace: sources (with their details), activity trail, rendering, and Markdown export.
 import { $, escapeHtml, toast, plural, relativeTime } from "./util.js";
-import { currentProject, saveWorkspace, persist, sourceCode, sourceKind, isOwnWork } from "./state.js";
+import { currentProject, saveWorkspace, persist, sourceKind, isOwnWork } from "./state.js";
 import { renderProjectNav } from "./projects.js";
 import { renderInsights } from "./insights.js";
 import { renderCards, updateProgress } from "./cards.js";
@@ -57,11 +57,12 @@ export function renderSourceList() {
   const project = currentProject();
   const sources = project.sources;
   $("#source-count").textContent = plural(sources.length, "source");
-  $("#source-list").innerHTML = sources.length ? sources.slice().reverse().map(source => {
+  document.querySelectorAll("[data-source-details]").forEach(slot => {
+    const source = sources.find(item => item.id === slot.dataset.sourceDetails);
+    if (!source) return;
     const byline = sourceByline(source);
-    const row = `<div class="source-chip ${isOwnWork(source) ? "own-work" : ""}"><span>${sourceCode(source)}</span><div><strong>${escapeHtml(sourceTitle(source))}</strong>${byline ? `<span class="source-cite">${escapeHtml(byline)}</span>` : ""}<small>${escapeHtml(source.detail || "Saved locally")}</small></div><div class="source-actions">${isOwnWork(source) ? "" : `<button data-edit-source="${escapeHtml(source.id)}" type="button">Edit details</button>`}<button data-remove-source="${escapeHtml(source.id)}" type="button" aria-label="Remove ${escapeHtml(source.title)}">×</button></div></div>`;
-    return row + (source.id === editingSourceId ? metaFormHtml(source) : "");
-  }).join("") : `<p class="source-empty">No sources yet. Use + Add evidence to add a link, a file, or pasted text.</p>`;
+    slot.innerHTML = `<details class="source-details" ${source.id === editingSourceId ? "open" : ""}><summary>Source details</summary><div class="source-detail-body">${byline ? `<p>${escapeHtml(byline)}</p>` : ""}${source.detail ? `<p>${escapeHtml(source.detail)}</p>` : ""}<div class="source-actions">${isOwnWork(source) ? "" : `<button data-edit-source="${escapeHtml(source.id)}" type="button">Edit details</button>`}<button data-remove-source="${escapeHtml(source.id)}" type="button">Remove source</button></div>${source.id === editingSourceId ? metaFormHtml(source) : ""}</div></details>`;
+  });
   $("#source-list").querySelectorAll("[data-remove-source]").forEach(button => button.addEventListener("click", () => {
     const linked = project.cards.filter(item => item.sourceId === button.dataset.removeSource).length;
     if (linked && !window.confirm(`Remove this source and its ${plural(linked, "card")}?`)) return;
@@ -112,7 +113,7 @@ export function renderProject() {
   $("#research-question").value = project.question;
   $("#working-hypothesis").value = project.hypothesis;
   $("#card-count").textContent = project.cards.length;
-  renderProjectNav(); renderSourceList(); renderActivityList(); renderInsights(); renderCards(); updateProgress(); renderSourceLibrary(); renderHistory(); renderTabs();
+  renderProjectNav(); renderActivityList(); renderInsights(); renderCards(); updateProgress(); renderSourceLibrary(); renderHistory(); renderTabs();
 }
 export function exportMarkdown() {
   const project = currentProject();

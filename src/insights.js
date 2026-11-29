@@ -133,8 +133,8 @@ function countGaps(web, project) {
     const { backing, sourceIds, ownOnly, source } = basisOf(item, project);
     if (!backing.length) continue;
     const cards = [item.guess, ...backing.map(({ card }) => card)];
-    if (ownOnly) gaps.push({ kind: "Only your own work", guessId: item.guess.id, title: `Needs published evidence: ${shortText(item.guess.short || item.guess.claim, 100)}`, explanation: `Everything for or against “${shortText(item.guess.claim, 80)}” comes from your own experiments.`, research: "Check whether published work agrees with your results.", cards });
-    else if (sourceIds.size === 1) gaps.push({ kind: "Single source", guessId: item.guess.id, title: `Needs a second source: ${shortText(item.guess.short || item.guess.claim, 100)}`, explanation: `Everything that bears on “${shortText(item.guess.claim, 80)}” comes from ${source ? shortCitation(source.meta) || source.title : "one source"}.`, research: "Look for an independent source or a replication.", cards });
+    if (ownOnly) gaps.push({ kind: "Only your own work", guessId: item.guess.id, title: `Needs published evidence: ${(item.guess.short || item.guess.claim)}`, explanation: `Everything for or against “${shortText(item.guess.claim, 80)}” comes from your own experiments.`, research: "Check whether published work agrees with your results.", cards });
+    else if (sourceIds.size === 1) gaps.push({ kind: "Single source", guessId: item.guess.id, title: `Needs a second source: ${(item.guess.short || item.guess.claim)}`, explanation: `Everything that bears on “${shortText(item.guess.claim, 80)}” comes from ${source ? shortCitation(source.meta) || source.title : "one source"}.`, research: "Look for an independent source or a replication.", cards });
   }
   return gaps;
 }
@@ -151,7 +151,7 @@ export function projectResearchNeeds(project) {
   const web = readWeb(project);
   const gaps = projectGaps(web, currentRead(project), project);
   const untested = web.attention.unsupportedGuesses.map(card => ({
-    title: `Find evidence: ${shortText(card.short || card.claim, 100)}`,
+    title: `Find evidence: ${(card.short || card.claim)}`,
     explanation: "No linked evidence tests this hypothesis yet.",
     research: card.claim, cards: [card], kind: "Untested"
   }));
@@ -316,7 +316,7 @@ function clashHtml(item, project) {
       <div class="ins-finding"><p class="ins-finding-label">Finding A</p>${ideaCard(item.a, project, { edge: item.edge, context, fullTitle: true })}</div>
       <div class="ins-finding"><p class="ins-finding-label">Finding B</p>${ideaCard(item.b, project, { edge: item.edge, context, fullTitle: true })}</div>
     </div>
-    ${item.ai?.resolve ? `<div class="ins-resolution"><p class="ins-finding-label">Possible explanation</p><p>${escapeHtml(shortText(item.ai.resolve, 160))}</p>${item.ai.resolve.length > 160 ? `<details><summary>Read explanation & next checks</summary><p>${escapeHtml(item.ai.resolve)}</p></details>` : ""}</div>` : ""}
+    ${item.ai?.resolve ? `<div class="ins-resolution"><p class="ins-finding-label">Possible explanation</p><p>${escapeHtml(shortText(item.ai.resolve, 160))}</p>${item.ai.resolve.length > 160 ? `<details><summary>Details & checks</summary><p>${escapeHtml(item.ai.resolve)}</p></details>` : ""}</div>` : ""}
     <button class="ins-link" type="button" data-web-pair="${item.a.id}|${item.b.id}" data-key="pair:${item.a.id}|${item.b.id}">View pair →</button>
   </details>`;
 }
@@ -325,8 +325,8 @@ function gapHtml(gap, index) {
   const chips = gap.cards.slice(0, 4).map(card => `<button class="ins-chip" type="button" data-web-card="${card.id}" data-key="gap:${index}:${card.id}" style="--origin:${originOf(card.origin).colour}"><i></i>${escapeHtml(shortText(card.short || card.claim, 46))}</button>`).join("");
   return `<li class="ins-gap"><details class="ins-detail" data-detail="gap:${escapeHtml(gap.guessId || gap.title)}">
     <summary class="ins-gap-title"><span class="ins-review-title">${escapeHtml(gap.title)}</span><span class="${gap.ai ? "ins-ai-tag" : "ins-gap-kind"}" title="${escapeHtml(gap.kind)}">${gap.ai ? "AI" : gap.kind === "Only your own work" ? "Self" : escapeHtml(gap.kind)}</span></summary>
-    <div class="gap-body"><div><h5>What’s missing</h5><p>${escapeHtml(gap.explanation)}</p></div>
-    <div class="gap-investigate"><h5>What to investigate</h5><p>${escapeHtml(gap.research)}</p><button class="ins-link" type="button" data-research-query="${escapeHtml(`${gap.title} ${gap.research || ""}`)}" data-research-from="insights">Find papers →</button></div>
+    <div class="gap-body"><div><p>${escapeHtml(gap.explanation)}</p></div>
+    <div class="gap-investigate"><h5>Investigate</h5><p>${escapeHtml(gap.research)}</p><button class="ins-link" type="button" data-research-query="${escapeHtml(`${gap.title} ${gap.research || ""}`)}" data-research-from="insights">Find papers →</button></div>
     ${chips ? `<div class="gap-evidence"><h5>Related ideas</h5><div class="ins-cites">${chips}</div></div>` : ""}</div>
   </details></li>`;
 }
@@ -371,7 +371,7 @@ export function renderInsights({ tabs = true } = {}) {
 
   lastSteps = setupSteps(project);
   $("#ins-setup").classList.toggle("hidden", !lastSteps.length);
-  $("#ins-setup").innerHTML = lastSteps.length ? `<p>Get started</p>${lastSteps.map((step, index) => `<button type="button" data-step="${index}" data-key="step:${index}"><strong>${escapeHtml(step[0])}</strong><span aria-hidden="true">→</span></button>`).join("")}` : "";
+  $("#ins-setup").innerHTML = lastSteps.length ? `${lastSteps.map((step, index) => `<button type="button" data-step="${index}" data-key="step:${index}"><strong>${escapeHtml(step[0])}</strong><span aria-hidden="true">→</span></button>`).join("")}` : "";
 
   // Where the sources stand
   const sourceCount = new Set(web.cards.filter(card => card.origin !== "hypothesis").map(card => card.sourceId)).size;
@@ -381,11 +381,11 @@ export function renderInsights({ tabs = true } = {}) {
   $("#ins-overview").classList.remove("has-chart");
   $("#ins-overview").innerHTML = `
     <div class="ins-overview-text">
-      ${ai ? `<p class="ins-overview-prose">${escapeHtml(totals)}</p><p class="ins-overview-note">${aiTag} ${escapeHtml(ai.confidence || "unknown")} confidence · Saved cards only${stale ? " · Out of date" : ""}</p><details class="ins-detail" data-detail="overview"><summary>What the evidence says about your hypothesis</summary><p>${escapeHtml(ai.overview)}</p></details>`
-        : web.around.length ? `<p class="ins-overview-prose">${escapeHtml(totals)}.</p><p class="ins-overview-note">Connection counts, not evidence quality.</p>`
+      ${ai ? `<p class="ins-overview-prose">${escapeHtml(totals)}</p><p class="ins-overview-note">${aiTag} ${escapeHtml(ai.confidence || "unknown")} confidence${stale ? " · Out of date" : ""}</p><details class="ins-detail" data-detail="overview"><summary>Evidence summary</summary><p>${escapeHtml(ai.overview)}</p></details>`
+        : web.around.length ? `<p class="ins-overview-prose">${escapeHtml(totals)}.</p><p class="ins-overview-note">Counts show connections, not evidence quality.</p>`
         : `<p class="ins-overview-prose">${escapeHtml(countOverview(web, sourceCount))}</p>`}
     </div>
-    ${web.around.length ? `<details class="ins-detail ins-balance" data-detail="balance"><summary>Supporting and opposing evidence by hypothesis</summary>${standChart(web, aiGuesses)}</details>` : ""}`;
+    ${web.around.length ? `<details class="ins-detail ins-balance" data-detail="balance"><summary>Evidence balance</summary>${standChart(web, aiGuesses)}</details>` : ""}`;
 
   // How each part is holding up
   $("#ins-guesses-legend").classList.toggle("hidden", !web.around.length);
@@ -396,13 +396,13 @@ export function renderInsights({ tabs = true } = {}) {
   // Contradictions and gaps
   const clashes = contradictions(web, ai);
   const gaps = projectGaps(web, ai, project);
-  $("#ins-contradictions").innerHTML = `<h4 class="ins-sub">Contradictions <b>${clashes.length}</b></h4>${clashes.length ? clashes.map(item => clashHtml(item, project)).join("") : `<p class="ins-none">No conflicts detected in saved evidence.</p>`}`;
-  $("#ins-gaps").innerHTML = `<h4 class="ins-sub">Evidence gaps <b>${gaps.length}</b></h4>${gaps.length ? `<ul class="ins-gap-list">${gaps.map(gapHtml).join("")}</ul>` : `<p class="ins-none">${web.cards.length ? "No gaps flagged in saved evidence." : "Add evidence to find gaps."}</p>`}`;
+  $("#ins-contradictions").innerHTML = `<h4 class="ins-sub">Contradictions <b>${clashes.length}</b></h4>${clashes.length ? clashes.map(item => clashHtml(item, project)).join("") : `<p class="ins-none">No conflicts detected.</p>`}`;
+  $("#ins-gaps").innerHTML = `<h4 class="ins-sub">Evidence gaps <b>${gaps.length}</b></h4>${gaps.length ? `<ul class="ins-gap-list">${gaps.map(gapHtml).join("")}</ul>` : `<p class="ins-none">${web.cards.length ? "No gaps flagged." : "Add evidence to find gaps."}</p>`}`;
 
   // Your next step
   lastNextStep = lastSteps.length ? null : nextStep(web, ai, aiGuesses, clashes, gaps);
   $("#ins-next").classList.toggle("hidden", !lastNextStep);
-  $("#ins-next").innerHTML = lastNextStep ? `<h3 class="ins-title">Next step <span class="ins-next-priority">Recommended</span></h3><div class="ins-next-body"><div><p class="ins-next-action">${escapeHtml(lastNextStep.action)}</p><details class="ins-detail" data-detail="next"><summary>Why this is the recommended next step</summary><p class="ins-next-reason">${escapeHtml(lastNextStep.reason)}</p></details></div><div class="ins-next-actions">${lastNextStep.button ? `<button class="primary" type="button" data-next data-key="next">${escapeHtml(lastNextStep.button)} <span aria-hidden="true">→</span></button>` : ""}<button class="ins-link" type="button" data-research-query="${escapeHtml([project.hypothesis || project.question, lastNextStep.action].filter(Boolean).join(" "))}" data-research-from="insights">Find relevant papers →</button></div></div>` : "";
+  $("#ins-next").innerHTML = lastNextStep ? `<h3 class="ins-title">Next step</h3><div class="ins-next-body"><div><p class="ins-next-action">${escapeHtml(lastNextStep.action)}</p><details class="ins-detail" data-detail="next"><summary>Why this step?</summary><p class="ins-next-reason">${escapeHtml(lastNextStep.reason)}</p></details></div><div class="ins-next-actions">${lastNextStep.button ? `<button class="primary" type="button" data-next data-key="next">${escapeHtml(lastNextStep.button)} <span aria-hidden="true">→</span></button>` : ""}<button class="ins-link" type="button" data-research-query="${escapeHtml([project.hypothesis || project.question, lastNextStep.action].filter(Boolean).join(" "))}" data-research-from="insights">Find papers →</button></div></div>` : "";
 
   expandedDetails.forEach(key => panel.querySelector(`details[data-detail="${CSS.escape(key)}"]`)?.setAttribute("open", ""));
   renderAiStatus(web);

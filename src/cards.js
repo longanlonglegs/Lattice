@@ -1,14 +1,14 @@
 // The Cards tab: accepted cards by source, a banner for cards waiting in the review deck, and the rejected ones at the bottom.
 import { $, escapeHtml, plural } from "./util.js";
 import { currentProject, persist, saveWorkspace, sourceCode, isOwnWork, recordActivity } from "./state.js";
-import { renderActivityList } from "./workspace.js";
+import { renderActivityList, renderSourceList } from "./workspace.js";
 import { renderInsights } from "./insights.js";
 import { pendingCards } from "./review.js";
 import { originOf } from "./origins.js";
 import { getText } from "./db.js";
 import { cardLocation, quoteInPages, shortCitation } from "./records.js";
 import { projectEdges } from "./pipeline.js";
-import { relationTypes, describeRelation, shortText } from "./relations.js";
+import { relationTypes, describeRelation } from "./relations.js";
 import { icon } from "./icons.js";
 
 // Which source groups and cards are open. Kept across re-renders; everything starts closed.
@@ -17,14 +17,16 @@ const openCards = new Set();
 
 export const originBadge = origin => `<span class="origin-badge" style="--origin:${originOf(origin).colour}">${escapeHtml(originOf(origin).label)}</span>`;
 
-// "Contradicts · My experiment: …" lines under a card, strongest first.
+// Connections keep the complete idea visible, with its reasoning and source passages on demand.
 function relationsHtml(item, edges, cardById) {
   const lines = edges.filter(edge => edge.a === item.id || edge.b === item.id).sort((p, q) => q.confidence - p.confidence).map(edge => {
     const { label, otherId } = describeRelation(edge, item.id);
     const other = cardById.get(otherId);
-    return other ? `<li title="${escapeHtml(edge.rationale)}"><span class="rel-dot" style="--rel:${relationTypes[edge.relation].colour}"></span><span><b>${escapeHtml(label)}</b> · ${escapeHtml(originOf(other.origin).label)}: ${escapeHtml(shortText(other.claim, 80))}</span></li>` : "";
+    if (!other) return "";
+    const title = other.short || other.claim;
+    return `<li class="card-connection"><div class="card-connection-label"><span class="rel-dot" style="--rel:${relationTypes[edge.relation].colour}"></span><b>${escapeHtml(label)}</b><span>${escapeHtml(originOf(other.origin).label)}</span></div><p>${escapeHtml(title)}</p><details><summary>Reason & source</summary>${title !== other.claim ? `<p>${escapeHtml(other.claim)}</p>` : ""}${edge.rationale ? `<p>${escapeHtml(edge.rationale)}</p>` : "<p>No explanation recorded for this connection.</p>"}${(other.quotes || []).map(quote => `<blockquote>${escapeHtml(quote.text)}<cite>${escapeHtml(quote.location || "Location not recorded")}</cite></blockquote>`).join("")}</details></li>`;
   }).filter(Boolean);
-  return lines.length ? `<ul class="card-relations">${lines.slice(0, 6).join("")}${lines.length > 6 ? `<li>and ${lines.length - 6} more (see the Web tab)</li>` : ""}</ul>` : "";
+  return lines.length ? `<ul class="card-relations">${lines.join("")}</ul>` : "";
 }
 
 // Two fixed columns, filled alternately so cards still read left to right. Unlike CSS columns, opening or closing a
@@ -76,23 +78,23 @@ function groupsHtml(groups, edges, cardById) {
     const open = openGroups.has(key) || groupCards.some(item => item.editing);
     return `
     <section class="card-group ${open ? "open" : ""}" data-group="${escapeHtml(key)}">
-      <h3 class="card-group-title"><button class="card-group-head" type="button" data-group-toggle aria-expanded="${open}" aria-controls="card-group-${number}"><span class="kind-chip ${isOwnWork(source) ? "own-work" : ""}">${source.kind === "other" ? "—" : sourceCode(source)}</span><span class="card-group-name">${escapeHtml(source.title)}</span><small>${plural(groupCards.length, "card")}</small><svg class="icon chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button></h3>
-      <div class="card-group-body" id="card-group-${number}"><div class="card-group-inner">${cardColumns(groupCards.map((item, index) => cardHtml(item, index, shortCitation(source.meta), relationsHtml(item, edges, cardById))))}</div></div>
+      <h3 class="card-group-title"><button class="card-group-head" type="button" data-group-toggle aria-expanded="${open}" aria-controls="card-group-${number}"><span class="kind-chip ${isOwnWork(source) ? "own-work" : ""}">${source.kind === "other" ? "—" : sourceCode(source)}</span><span class="card-group-name">${escapeHtml(source.meta?.title || source.title)}</span><small>${plural(groupCards.length, "card")}</small><svg class="icon chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button></h3>
+      <div class="card-group-body" id="card-group-${number}"><div class="card-group-inner">${source.id ? `<div data-source-details="${escapeHtml(source.id)}"></div>` : ""}${groupCards.length ? cardColumns(groupCards.map((item, index) => cardHtml(item, index, shortCitation(source.meta), relationsHtml(item, edges, cardById)))) : `<p class="source-empty">No accepted cards${pendingCards(currentProject()).some(card => card.sourceId === source.id) ? " · awaiting review" : " yet"}.</p>`}</div></div>
     </section>`;
   }).join("");
 }
 
 // Cards by source; hypothesis guesses first, superseded guesses last.
 function groupBySource(project, cards) {
-  const groups = project.sources.slice().reverse().map(source => ({ source, cards: cards.filter(item => item.sourceId === source.id) })).filter(group => group.cards.length);
+  const groups = project.sources.slice().reverse().map(source => ({ source, cards: cards.filter(item => item.sourceId === source.id) })).filter(group => group.cards.length || $("#cards-origin-filter").value === "all");
   const known = new Set(project.sources.map(source => source.id));
   const loose = cards.filter(item => !known.has(item.sourceId) && item.origin !== "hypothesis");
   if (loose.length) groups.push({ source: { title: "Other cards", kind: "other" }, cards: loose });
   const guesses = cards.filter(item => item.origin === "hypothesis");
   const current = guesses.filter(item => !item.superseded);
   const earlier = guesses.filter(item => item.superseded);
-  if (current.length) groups.unshift({ source: { title: "My hypothesis: current guesses", kind: "hypothesis", origin: "hypothesis" }, cards: current });
-  if (earlier.length) groups.push({ source: { title: "Earlier hypothesis guesses (superseded)", kind: "hypothesis", origin: "hypothesis" }, cards: earlier });
+  if (current.length) groups.unshift({ source: { title: "Hypothesis", kind: "hypothesis", origin: "hypothesis" }, cards: current });
+  if (earlier.length) groups.push({ source: { title: "Earlier hypotheses", kind: "hypothesis", origin: "hypothesis" }, cards: earlier });
   return groups;
 }
 
@@ -113,7 +115,8 @@ export function renderCards() {
   const rejectedHtml = rejected.length
     ? `<details class="rejected-section"><summary>Rejected cards · ${rejected.length}<small>Not in the web, relations, Insights, or exports. Restore one to bring it back.</small></summary>${cardColumns(rejected.map((item, index) => cardHtml(item, index, shortCitation(project.sources.find(source => source.id === item.sourceId)?.meta))))}</details>`
     : "";
-  $("#cards-grid").innerHTML = (accepted.length ? groupsHtml(groupBySource(project, accepted), edges, cardById) : `<div class="empty-cards">${empty}</div>`) + rejectedHtml;
+  $("#cards-grid").innerHTML = (accepted.length || (project.sources.length && filter === "all") ? groupsHtml(groupBySource(project, accepted), edges, cardById) : `<div class="empty-cards">${empty}</div>`) + rejectedHtml;
+  renderSourceList();
   const findCard = node => cards.find(candidate => candidate.id === +node.closest("article").dataset.id);
   // Toggles flip in place (no re-render), so the open and close animations play.
   const toggle = (button, element, set, key) => {
@@ -159,5 +162,5 @@ export function renderCards() {
   }));
 }
 export function updateProgress() {
-  $("#card-count").textContent = currentProject().cards.filter(item => item.state === "approved").length;
+  $("#card-count").textContent = plural(currentProject().cards.filter(item => item.state === "approved").length, "card");
 }

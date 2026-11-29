@@ -126,10 +126,9 @@
 
           <nav class="stepper project-tabs" aria-label="Project views">
             <button class="step" data-project-tab="web" title="Idea map" type="button" aria-keyshortcuts="1"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.2 4 11.5h8ZM8 4.2v0M4 11.5v0M12 11.5v0"/></svg><div><strong>Idea map</strong><small id="tab-web-status">Coming soon</small></div><kbd class="tab-key" aria-hidden="true">1</kbd></button>
-            <button class="step" data-project-tab="cards" title="Evidence cards" type="button" aria-keyshortcuts="2"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h7v9.5h-7ZM11.5 2.5h2v9.5"/></svg><div><strong>Cards</strong><small id="tab-cards-status">0 cards</small></div><kbd class="tab-key" aria-hidden="true">2</kbd></button>
-            <button class="step" data-project-tab="sources" title="Sources" type="button" aria-keyshortcuts="3"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5v11M6.5 2.5v11M10 3l3 10.3"/></svg><div><strong>Sources</strong><small id="tab-sources-status">0 sources</small></div><kbd class="tab-key" aria-hidden="true">3</kbd></button>
-            <button class="step" data-project-tab="history" title="Question, hypothesis & history" type="button" aria-keyshortcuts="4"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM8 4.5V8l2.2 1.4"/></svg><div><strong>Question</strong><small id="tab-history-status">Not started</small></div><kbd class="tab-key" aria-hidden="true">4</kbd></button>
-            <button class="step" data-project-tab="insights" title="Insights" type="button" aria-keyshortcuts="5"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V7.5M8 11V4M11.5 11V8.5"/></svg><div><strong>Insights</strong><small id="tab-insights-status">0 saved</small></div><kbd class="tab-key" aria-hidden="true">5</kbd></button>
+            <button class="step" data-project-tab="cards" title="Sources and evidence cards" type="button" aria-keyshortcuts="2"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h7v9.5h-7ZM11.5 2.5h2v9.5"/></svg><div><strong>Evidence</strong><small id="tab-cards-status">0 cards</small></div><kbd class="tab-key" aria-hidden="true">2</kbd></button>
+            <button class="step" data-project-tab="history" title="Question, hypothesis & history" type="button" aria-keyshortcuts="3"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM8 4.5V8l2.2 1.4"/></svg><div><strong>Question</strong><small id="tab-history-status">Not started</small></div><kbd class="tab-key" aria-hidden="true">3</kbd></button>
+            <button class="step" data-project-tab="insights" title="Insights" type="button" aria-keyshortcuts="4"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V7.5M8 11V4M11.5 11V8.5"/></svg><div><strong>Insights</strong><small id="tab-insights-status">0 saved</small></div><kbd class="tab-key" aria-hidden="true">4</kbd></button>
             <button class="step" data-view="research" title="Find research papers" type="button"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM10.5 10.5l3 3"/></svg><div><strong>Research</strong><small>Find papers</small></div></button>
           </nav>
 
@@ -154,15 +153,10 @@
               </section>
 
               <section class="step-panel hidden" data-panel="cards" aria-labelledby="review-title">
-                <div class="panel-heading"><div><div class="heading-row"><h2 id="review-title">Evidence cards <span id="card-count">0</span></h2><span class="help-tip"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-1">?</button><span class="help-tip-text" role="tooltip" id="tip-1">The cards you accepted: each one is a main conclusion with the exact quotes it rests on. Edit anything that’s off, or reject a card to take it out of your web.</span></span></div></div></div>
-                <div class="review-banner hidden" id="cards-review-banner"><span><b id="cards-review-count">0 new cards</b> waiting for review. They join your web once you accept them.</span><button class="primary" id="cards-review-button" type="button">Review now</button></div>
+                <div class="panel-heading"><div><div class="heading-row"><h2 id="review-title">Evidence</h2><span class="evidence-count"><span id="source-count">0 sources</span> · <span id="card-count">0 cards</span></span><span class="help-tip"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-1">?</button><span class="help-tip-text" role="tooltip" id="tip-1">Your sources and their idea cards. Open a source to review its ideas, quotes, and details.</span></span></div></div></div>
+                <div class="review-banner hidden" id="cards-review-banner"><span><b id="cards-review-count">0 new cards</b> to review.</span><button class="primary" id="cards-review-button" type="button">Review now</button></div>
                 <label class="origin-picker cards-filter" for="cards-origin-filter"><span>Showing</span><select id="cards-origin-filter"><option value="all">All origins</option><option value="external">External source</option><option value="experiment">My experiment</option><option value="hypothesis">My hypothesis</option></select></label>
-                <div class="cards-groups" id="cards-grid"></div>
-              </section>
-
-              <section class="step-panel hidden" data-panel="sources" aria-labelledby="sources-title">
-                <div class="panel-heading"><div><div class="heading-row"><h2 id="sources-title">Sources</h2><span class="help-tip"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-2">?</button><span class="help-tip-text" role="tooltip" id="tip-2">Everything you’ve added to this project. Fix a source’s details if Lattice got them wrong.</span></span></div></div><span class="supported" id="source-count">0 sources</span></div>
-                <div class="source-list" id="source-list" aria-live="polite"></div>
+                <div id="source-list"><div class="cards-groups" id="cards-grid"></div></div>
               </section>
 
               <section class="step-panel hidden" data-panel="history" aria-labelledby="frame-title">
@@ -199,11 +193,11 @@
                 </section>
                 <section class="ins-section" aria-labelledby="ins-guesses-title">
                   <h3 class="ins-title" id="ins-guesses-title">Hypothesis</h3>
-                  <details class="ins-key"><summary>What the relationship symbols mean</summary><p class="ins-legend" id="ins-guesses-legend"><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-supports)" stroke-width="2" stroke-linecap="round"/></svg>supports</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-contradicts)" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"/></svg>contradicts</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-refines)" stroke-dasharray="2 4" stroke-width="2" stroke-linecap="round"/></svg>adds a condition</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-explains)" stroke-dasharray="8 3 2 3" stroke-width="2" stroke-linecap="round"/></svg>explains</span><span class="help-tip end"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-9">?</button><span class="help-tip-text" role="tooltip" id="tip-9">Open a part to see its evidence; open a card to see its quote.</span></span></p></details>
+                  <details class="ins-key"><summary>Relationship key</summary><p class="ins-legend" id="ins-guesses-legend"><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-supports)" stroke-width="2" stroke-linecap="round"/></svg>supports</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-contradicts)" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"/></svg>contradicts</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-refines)" stroke-dasharray="2 4" stroke-width="2" stroke-linecap="round"/></svg>adds a condition</span><span><svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><line x1="1" y1="5" x2="19" y2="5" style="stroke:var(--relation-explains)" stroke-dasharray="8 3 2 3" stroke-width="2" stroke-linecap="round"/></svg>explains</span><span class="help-tip end"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-9">?</button><span class="help-tip-text" role="tooltip" id="tip-9">Open a part to see its evidence; open a card to see its quote.</span></span></p></details>
                   <div class="ins-guesses" id="ins-guesses"></div>
                 </section>
                 <section class="ins-section" aria-labelledby="ins-issues-title">
-                  <h3 class="ins-title" id="ins-issues-title">Review</h3>
+                  <h3 class="sr-only" id="ins-issues-title">Contradictions and evidence gaps</h3>
                   <div class="ins-review-grid"><div class="ins-contradictions" id="ins-contradictions"></div>
                   <div class="ins-gaps" id="ins-gaps"></div></div>
                 </section>
@@ -224,15 +218,17 @@
 
         </section>
         <section class="research-view hidden" id="research-view" aria-labelledby="research-title">
-          <nav class="research-workspace-links" aria-label="Research workspace"><button class="ins-link" type="button" data-research-back="history">← Question</button><button class="ins-link" type="button" data-research-back="insights">Insights →</button></nav><p id="research-focus-label" class="research-focus-label hidden"></p><header class="research-heading"><p class="eyebrow">RESEARCH</p><h1 id="research-title">Your next read.</h1><p id="research-context">A reading list shaped by your hypothesis and papers.</p></header>
+          <div class="step-panel research-panel">
+          <header class="panel-heading research-heading"><h2 id="research-title">Research</h2></header>
+          <p id="research-focus-label" class="research-focus-label hidden"></p>
 
           <form id="research-form" class="research-search" role="search">
             <label class="sr-only" for="research-query">Research topic or question</label>
-            <input id="research-query" type="search" required minlength="3" maxlength="300" placeholder="Search another topic…" aria-describedby="research-privacy" />
+            <input id="research-query" type="search" required minlength="3" maxlength="300" placeholder="Search papers…" />
             <button class="primary" type="submit" id="research-submit" aria-label="Find papers" title="Find papers"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM10.5 10.5l3 3"/></svg></button>
           </form>
-          <p class="research-caption" id="research-privacy">Search terms from your selected topic go to Crossref. Your files stay here.</p>
-          <section class="research-needs" aria-labelledby="research-needs-title"><h2 id="research-needs-title">Explore your project <span id="research-needs-count"></span></h2><p class="research-caption">Topics from your evidence gaps and hypotheses.</p><div id="research-needs-list"></div></section>
+
+          <section class="research-needs" aria-labelledby="research-needs-title"><h2 id="research-needs-title">Research topics <span id="research-needs-count"></span></h2><div id="research-needs-list"></div></section>
           <div class="research-layout">
             <div>
               <div class="research-results-heading"><h2 id="research-list-title">For your project</h2><button class="research-return hidden" id="research-return" type="button">For you</button><label class="sr-only" for="research-period">Publication period</label><select id="research-period"><option value="all">Any time</option><option value="recent">Past 3 years</option></select></div>
@@ -240,9 +236,11 @@
               <div id="research-results"><div class="research-empty"><span aria-hidden="true">↗</span><h3>Start with a question.</h3><p>Find papers connected to your topic, then bring useful ones into your project.</p></div></div>
             </div>
             <aside class="research-aside" aria-label="Research directions">
-              <h2>Ways to explore</h2><div id="research-directions"></div>
-              <h2>Look further</h2><div id="research-places"></div>
+              <h2>Explore</h2><div id="research-directions"></div>
+              <h2>Search elsewhere</h2><div id="research-places"></div>
+              <details class="research-info"><summary>About these results</summary><p>Search terms go to Crossref; your files stay here. Papers are matched by topic, not evidence quality.</p></details>
             </aside>
+          </div>
           </div>
         </section>
 

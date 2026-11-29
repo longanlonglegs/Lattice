@@ -17,10 +17,8 @@ const recommendationCache = new Map();
 
 function updateResearchHeading() {
   $("#research-return").classList.toggle("hidden", personalized || !context?.plans.length);
-  $("#research-list-title").textContent = personalized ? "For your project" : "Search results";
-  $("#research-context").textContent = !personalized ? "Papers for your selected research focus" : context?.plans.length
-    ? `${context.hypothesis ? "Based on your hypothesis" : "Based on your question and reading"}${context.sources.length ? ` · ${context.sources.length} saved ${context.sources.length === 1 ? "paper" : "papers"}` : ""}`
-    : "Add papers or a hypothesis to get a reading list tailored to your project.";
+  $("#research-list-title").textContent = personalized ? "Recommended papers" : "Search results";
+
 }
 const external = (url, label) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)} ${icon("external")}</a>`;
 
@@ -28,7 +26,7 @@ function renderDirections() {
   const query = $("#research-query").value.trim();
   topic = query;
   if (personalized && context?.plans.length) {
-    $("#research-directions").innerHTML = context.plans.map((plan, index) => `<button type="button" class="research-direction" data-plan="${index}"><span><strong>${escapeHtml(plan.label)}</strong><small>${escapeHtml(plan.detail.slice(0, 120))}${plan.detail.length > 120 ? "…" : ""}</small></span>${icon("external")}</button>`).join("");
+    $("#research-directions").innerHTML = context.plans.map((plan, index) => `<button type="button" class="research-direction" data-plan="${index}"><span><strong>${escapeHtml(plan.label)}</strong><small>${escapeHtml(plan.detail)}</small></span>${icon("external")}</button>`).join("");
   } else {
   const directions = [
     ["review", "Get the overview", "Look for reviews and broader context.", "review"],
@@ -111,12 +109,12 @@ async function loadRecommendations() {
   const cached = recommendationCache.get(key);
   if (cached && Date.now() - cached.time < 10 * 60 * 1000) {
     papers = cached.papers;
-    $("#research-status").textContent = `${papers.length} new papers · Topic matches, not verdicts on your hypothesis.`;
+    $("#research-status").textContent = `${papers.length} papers`;
     renderPapers();
     return;
   }
   papers = [];
-  $("#research-status").textContent = "Finding your next reads…";
+  $("#research-status").textContent = "Finding papers…";
   $("#research-results").setAttribute("aria-busy", "true");
   $("#research-results").innerHTML = '<div class="research-empty">Following the topics in your hypothesis and reading…</div>';
   const results = await Promise.allSettled(snapshot.plans.map(async plan => {
@@ -139,7 +137,7 @@ async function loadRecommendations() {
     if (recommendationCache.size >= 20) recommendationCache.delete(recommendationCache.keys().next().value);
     recommendationCache.set(key, { papers, time: Date.now() });
   }
-  $("#research-status").textContent = `${papers.length} new papers · ${successful.length < results.length ? "Some searches were unavailable. " : ""}Topic matches, not verdicts on your hypothesis.`;
+  $("#research-status").textContent = `${papers.length} papers${successful.length < results.length ? " · Some searches unavailable" : ""}`;
   renderPapers();
 }
 
@@ -162,7 +160,7 @@ async function searchPapers() {
     if (!response.ok) throw new Error(data.error || "Paper search is unavailable.");
     if (request !== controller) return;
     papers = data.papers;
-    $("#research-status").textContent = `${papers.length} matches for “${query}” · Ranked by Crossref relevance, not evidence quality.`;
+    $("#research-status").textContent = `${papers.length} matches for “${query}”`;
     renderPapers();
   } catch (error) {
     if (controller.signal.aborted) return;
