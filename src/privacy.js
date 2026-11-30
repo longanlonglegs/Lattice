@@ -1,7 +1,7 @@
 // Privacy & data: local backup, restore, and delete.
 import { $, toast, plural, escapeHtml } from "./util.js";
 import { storageKey, workspace, setWorkspace, persist, saveNow, flushSaves, nextCardId, recordActivity, projectsByRecent } from "./state.js";
-import { allStores, workspaceStores, readStores, replaceStores, clearAll, readProjectRecords, putRecords } from "./db.js";
+import { accountId, allStores, workspaceStores, readStores, replaceStores, clearAll, readProjectRecords, putRecords } from "./db.js";
 import { isProjectBundle, migrateWorkspace, remapProjectBundle } from "./records.js";
 import { openProject } from "./projects.js";
 
@@ -13,10 +13,11 @@ import { resetPipeline } from "./pipeline.js";
 import { resetWeb } from "./web/web-view.js";
 
 export function renderPrivacy() {
+  $("#delete-workspace").textContent = accountId ? "Delete account projects" : "Delete local data";
   const projects = workspace.projects.length;
   const sources = workspace.projects.reduce((total, project) => total + project.sources.length, 0);
   const cards = workspace.projects.reduce((total, project) => total + project.cards.length, 0);
-  $("#local-data-summary").textContent = `${plural(projects, "project")}, ${plural(sources, "source")}, and ${plural(cards, "research card")} are stored only in this browser profile.`;
+  $("#local-data-summary").textContent = `${plural(projects, "project")}, ${plural(sources, "source")}, and ${plural(cards, "research card")} ${accountId ? "are saved for this account, with cloud syncing." : "are stored only in this browser profile."}`;
   const select = $("#export-project-select");
   const previous = select.value;
   select.innerHTML = projectsByRecent().map(project => `<option value="${escapeHtml(project.id)}">${escapeHtml(project.title)}</option>`).join("");
@@ -78,7 +79,7 @@ export async function restoreBackup(file) {
     const backup = JSON.parse(await file.text());
     const restored = backup?.workspace;
     if (!restored || !Array.isArray(restored.projects) || !restored.projects.every(project => typeof project.id === "string" && typeof project.title === "string" && Array.isArray(project.cards) && Array.isArray(project.sources))) throw new Error("Invalid backup");
-    if (!window.confirm("Restore this backup? It will replace the local Lattice workspace in this browser.")) return;
+    if (!window.confirm(accountId ? "Restore this backup? It will replace this account’s projects and sync that replacement to the cloud." : "Restore this backup? It will replace the local Lattice workspace in this browser.")) return;
     await flushSaves();
     await replaceStores(Object.fromEntries(extraStores.map(name => [name, Array.isArray(backup.stores?.[name]) ? backup.stores[name] : []])));
     setWorkspace(restored);
@@ -89,11 +90,10 @@ export async function restoreBackup(file) {
   $("#restore-input").value = "";
 }
 export async function deleteWorkspace() {
-  if (!window.confirm("Delete every local Lattice project, source, card, and activity record from this browser? This cannot be undone unless you have a backup.")) return;
+  if (!window.confirm(accountId ? "Delete every project, source, card, and activity in this account? This deletion will sync to the cloud. Download a backup first." : "Delete every local Lattice project, source, card, and activity record from this browser? This cannot be undone unless you have a backup.")) return;
   await flushSaves();
   await clearAll();
-  localStorage.removeItem(storageKey);
-  localStorage.removeItem("lattice-phase-zero-session");
+  if (!accountId) { localStorage.removeItem(storageKey); localStorage.removeItem("lattice-phase-zero-session"); }
   setWorkspace({ activeId: null, projects: [] });
   resetPipeline(); resetWeb();
   persist(); renderProject(); showView("projects"); toast("Local workspace deleted.");

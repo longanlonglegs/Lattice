@@ -1,7 +1,38 @@
 // Small IndexedDB wrapper. The workspace lives in projects/sources/cards/meta; full source
 // text lives in `texts` (keyed by sourceId) so it is written once, not on every save.
 // embeddings, edges, annotations, and versions are created now and filled by later parts.
-const DB_NAME = "lattice";
+let DB_NAME = "lattice";
+export let accountId = null;
+export function configureAccount(id) {
+  if (opening) throw new Error("Choose the account before opening storage");
+  accountId = id || null;
+  DB_NAME = id ? `lattice-account-${id}` : "lattice";
+}
+export function markChange(tx) {
+  if (!accountId) return;
+  const store = tx.objectStore("meta");
+  const request = store.get("cloud-sync");
+  request.onsuccess = () => { const old = request.result || { key: "cloud-sync", generation: "0", seq: 0 }; store.put({ ...old, dirty: true, seq: old.seq + 1 }); };
+}
+export async function syncInfo(update) {
+  const db = await open();
+  const tx = db.transaction("meta", update ? "readwrite" : "readonly");
+  const store = tx.objectStore("meta");
+  const old = await result(store.get("cloud-sync")) || { key: "cloud-sync", generation: "0", seq: 0, dirty: false };
+  if (!update) return old;
+  store.put({ ...old, ...update(old), key: "cloud-sync" });
+  await done(tx);
+}
+export async function readGuestStores() {
+  if (indexedDB.databases && !(await indexedDB.databases()).some(db => db.name === "lattice")) return null;
+  const db = await new Promise((resolve, reject) => { const request = indexedDB.open("lattice"); request.onupgradeneeded = () => { request.transaction.abort(); resolve(null); }; request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+  if (!db) return null;
+  try {
+    if (!allStores.every(name => db.objectStoreNames.contains(name))) return null;
+    const tx = db.transaction(allStores, "readonly");
+    return Object.fromEntries(await Promise.all(allStores.map(async name => [name, await result(tx.objectStore(name).getAll())])));
+  } finally { db.close(); }
+}
 const DB_VERSION = 1;
 export const workspaceStores = ["projects", "sources", "cards", "meta"];
 export const allStores = [...workspaceStores, "texts", "embeddings", "edges", "annotations", "versions"];
@@ -26,7 +57,7 @@ function open() {
 }
 
 const done = tx => new Promise((resolve, reject) => {
-  tx.oncomplete = () => resolve();
+  tx.oncomplete = () => { if (tx.mode === "readwrite") window.dispatchEvent(new Event("lattice:storage-changed")); resolve(); };
   tx.onerror = () => reject(tx.error);
   tx.onabort = () => reject(tx.error || new DOMException("Transaction aborted", "AbortError"));
 });
@@ -44,14 +75,19 @@ export async function readStores(names) {
 }
 
 // Replaces the contents of the given stores in one transaction.
-export async function replaceStores(records) {
+export async function replaceStores(records, changed = true) {
   const db = await open();
-  const names = Object.keys(records);
+  const names = [...new Set([...Object.keys(records), "meta"])];
   const tx = db.transaction(names, "readwrite");
-  for (const name of names) {
+  const priorSync = changed ? await result(tx.objectStore("meta").get("cloud-sync")) : null;
+  for (const name of Object.keys(records)) {
     const store = tx.objectStore(name);
     store.clear();
     for (const record of records[name]) store.put(record);
+  }
+  if (changed) {
+    if (priorSync) tx.objectStore("meta").put(priorSync);
+    markChange(tx);
   }
   return done(tx);
 }
@@ -60,11 +96,14 @@ export async function replaceStores(records) {
 export async function saveWorkspaceRecords(records) {
   const db = await open();
   const tx = db.transaction([...workspaceStores, "texts"], "readwrite");
+  const priorSync = await result(tx.objectStore("meta").get("cloud-sync"));
   for (const name of workspaceStores) {
     const store = tx.objectStore(name);
     store.clear();
     for (const record of records[name]) store.put(record);
   }
+  if (priorSync) tx.objectStore("meta").put(priorSync);
+  markChange(tx);
   const live = new Set(records.sources.map(source => source.id));
   const texts = tx.objectStore("texts");
   texts.getAllKeys().onsuccess = event => event.target.result.forEach(key => { if (!live.has(key)) texts.delete(key); });
@@ -73,8 +112,9 @@ export async function saveWorkspaceRecords(records) {
 
 export async function putText(sourceId, pages) {
   const db = await open();
-  const tx = db.transaction("texts", "readwrite");
+  const tx = db.transaction(["texts", "meta"], "readwrite");
   tx.objectStore("texts").put({ sourceId, pages: pages.map(({ label, text }) => ({ label, text: String(text) })) });
+  markChange(tx);
   return done(tx);
 }
 
@@ -97,15 +137,17 @@ export async function readProjectRecords(name, projectId) {
 export async function putRecords(name, records) {
   if (!records.length) return;
   const db = await open();
-  const tx = db.transaction(name, "readwrite");
+  const tx = db.transaction([...new Set([name, "meta"])], "readwrite");
   for (const record of records) tx.objectStore(name).put(record);
+  markChange(tx);
   return done(tx);
 }
 
 export async function deleteRecords(name, ids) {
   if (!ids.length) return;
   const db = await open();
-  const tx = db.transaction(name, "readwrite");
+  const tx = db.transaction([...new Set([name, "meta"])], "readwrite");
   for (const id of ids) tx.objectStore(name).delete(id);
+  markChange(tx);
   return done(tx);
 }

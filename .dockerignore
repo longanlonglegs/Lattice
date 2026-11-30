@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!server/
+!server/**
+!src/
+!src/**
+!docs/
+!docs/images/
+!docs/images/**
+!index.html
+!landing.html
+!favicon.svg
+!*.css
+
+!privacy.html

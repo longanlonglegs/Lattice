@@ -11,7 +11,7 @@ const clip = (value, limit) => String(value || "").replace(/\s+/g, " ").trim().s
 
 function noKey(res) {
   if (process.env.OPENAI_API_KEY) return false;
-  sendJson(res, 503, { error: "AI is not configured on the local server" });
+  sendJson(res, 503, { error: "Lattice’s server AI is temporarily unavailable. Please try again later." });
   return true;
 }
 

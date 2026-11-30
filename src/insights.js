@@ -599,7 +599,7 @@ function setReading(value, inputs) {
   clearInterval(loadingTimer);
   if (!value) return;
   const what = `${plural(inputs.evidence.length, "card")} and ${plural(inputs.relations.length, "connection")}`;
-  $("#ins-loading-step").textContent = `Sent ${what} to OpenAI. Waiting for its read${inputs.guesses.length ? ` of ${plural(inputs.guesses.length, "part")} of your hypothesis` : ""}…`;
+  $("#ins-loading-step").textContent = `Lattice’s server sent ${what} to OpenAI. Waiting for its read${inputs.guesses.length ? ` of ${plural(inputs.guesses.length, "part")} of your hypothesis` : ""}…`;
   const started = Date.now();
   const tick = () => {
     const seconds = Math.floor((Date.now() - started) / 1000);
@@ -618,7 +618,7 @@ function renderAiStatus(web) {
   const ai = currentRead(project);
   const keyMissing = noKey || pipelineStatus().state === "no-key";
   let blocked = "";
-  if (keyMissing) blocked = "AI isn’t set up on this computer. Start Lattice with an OpenAI key (<code>OPENAI_API_KEY</code>) to use it. Everything else on this page works without it.";
+  if (keyMissing) blocked = "Lattice’s server AI is temporarily unavailable. No key is needed from you. Please try again later.";
   else if (!project.question.trim()) blocked = "Add a research question first, in Question &amp; history.";
   else if (!inputs.evidence.length) blocked = "Add a source Lattice can read (a link, file, pasted text, or capture). Links that couldn’t be fetched aren’t sent.";
   if (blocked) status.innerHTML = ai ? `Last read ${escapeHtml(relativeTime(ai.generatedAt))}, from ${plural(ai.evidenceCount, "card")}. ${blocked}` : blocked;
@@ -626,7 +626,7 @@ function renderAiStatus(web) {
     const stale = isStale(ai, project);
     status.innerHTML = `Last read ${escapeHtml(relativeTime(ai.generatedAt))}, from ${plural(ai.evidenceCount, "card")}.${stale ? ` <b>Out of date: ${escapeHtml(changesSince(ai, project, inputs) || "your web has changed")} since. Run it again to catch up.</b>` : ""}`;
   } else if (project.aiAnalysis) status.innerHTML = "<b>Your saved AI read is in an older format.</b> Run it again to fill in this page.";
-  else status.textContent = `Reads ${plural(inputs.evidence.length, "card")}${web.guesses.length ? ` against ${plural(inputs.guesses.length, "part")} of your hypothesis` : ""}, using only your cards and the connections Lattice found. Nothing is sent until you run it.`;
+  else status.textContent = `Reads ${plural(inputs.evidence.length, "card")}${web.guesses.length ? ` against ${plural(inputs.guesses.length, "part")} of your hypothesis` : ""}, using only your cards and the connections Lattice found. Lattice’s server uses OpenAI. Nothing is sent until you run it.`;
   // Written only when it changes, so screen readers announce it once rather than on every re-render.
   const message = aiMessage?.projectId === project.id ? aiMessage : null;
   const box = $("#ins-ai-message");

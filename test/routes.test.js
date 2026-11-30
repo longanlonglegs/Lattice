@@ -62,7 +62,7 @@ test("extract-cards returns 503 without an API key and never calls OpenAI", asyn
   withoutKey(t);
   const { status, body } = await callRoute(extractCards, request());
   assert.equal(status, 503);
-  assert.match(body.error, /not configured/);
+  assert.match(body.error, /server AI is temporarily unavailable/);
 });
 
 test("extract-cards returns 400 when no page has text", async t => {

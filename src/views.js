@@ -1,4 +1,5 @@
 // Switching between the top-level views and the top bar that labels them.
+import { accountId } from "./db.js";
 import { renderResearch } from "./research.js";
 import { $ } from "./util.js";
 import { renderProjectsGrid } from "./projects.js";
@@ -42,6 +43,6 @@ export function updateViewContext(view) {
   const isWorkspace = view === "workspace" || (view === "research" && Boolean(currentProject()));
   $("#project-context").classList.toggle("hidden", !isWorkspace);
   $("#topbar-divider").classList.toggle("hidden", !isWorkspace);
-  $("#topbar-status").parentElement.classList.toggle("hidden", view === "research");
+  $("#topbar-status").parentElement.classList.toggle("hidden", (view === "research" || Boolean(accountId)));
   $("#topbar-status").textContent = { research: "Paper discovery", workspace: "Saved locally", projects: "Most recent first", library: "All saved sources", how: "Guide", privacy: "Local controls", onboarding: "Not saved until you finish" }[view] || "Saved locally";
 }

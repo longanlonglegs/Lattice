@@ -1,3 +1,4 @@
+import { initAccount } from "./account.js";
 // Entry point: wires up events and opens the first view.
 import { initResearch, searchResearchFocus, renderResearchNeeds } from "./research.js";
 import { $ } from "./util.js";
@@ -18,6 +19,13 @@ import { downloadBackup, restoreBackup, deleteWorkspace, exportProject, importPr
 import { ob, renderOnboarding, openOnboarding, validateObStep, addObText, addObFiles, saveSettings, createProject, deleteProject, focusObStep, clearObError } from "./onboarding.js";
 import { addLocalFile, addPastedText, addUrlSource, receiveBrowserCapture } from "./ingest.js";
 
+await initAccount().catch(error => {
+  const blocker = document.querySelector("#account-blocker");
+  blocker.hidden = false;
+  blocker.querySelector("p").textContent = error.message;
+  blocker.querySelector("button").addEventListener("click", () => location.reload());
+  return new Promise(() => {});
+});
 await initWorkspace();
 initResearch();
 document.addEventListener("click", event => {

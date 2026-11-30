@@ -1,7 +1,7 @@
 // The workspace (all projects), its storage in IndexedDB, and project-level helpers.
 import { $, toast } from "./util.js";
 import { renderProjectNav } from "./projects.js";
-import { readStores, saveWorkspaceRecords, workspaceStores } from "./db.js";
+import { readStores, saveWorkspaceRecords, workspaceStores, accountId } from "./db.js";
 import { joinWorkspace, migrateWorkspace, splitWorkspace } from "./records.js";
 import { originOf } from "./origins.js";
 
@@ -29,7 +29,7 @@ async function loadWorkspace() {
   const stored = await readStores(workspaceStores);
   let ready = false;
   try { ready = localStorage.getItem(migratedKey) === "1"; } catch { /* storage blocked: treat as not migrated */ }
-  if (stored.projects.length || ready) return { workspace: joinWorkspace(stored) };
+  if (accountId || stored.projects.length || ready) return { workspace: joinWorkspace(stored) };
   let saved = null;
   let legacy = null;
   try { saved = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch { /* unreadable: ignore */ }
@@ -50,7 +50,7 @@ export async function initWorkspace() {
   const before = workspace.projects.length;
   workspace.projects = workspace.projects.filter(project => !isPristinePlaceholder(normalizeProject(project)));
   if (loaded.migrated || workspace.projects.length !== before) await saveNow();
-  try { localStorage.setItem(migratedKey, "1"); } catch { /* storage blocked */ }
+  try { if (!accountId) localStorage.setItem(migratedKey, "1"); } catch { /* storage blocked */ }
 }
 
 export function normalizeProject(project) {

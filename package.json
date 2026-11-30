@@ -8,12 +8,15 @@
     "lint": "eslint src server test extension demo eslint.config.js"
   },
   "dependencies": {
+    "@google-cloud/storage": "^9.0.0",
     "d3": "^7.9.0",
+    "google-auth-library": "^11.3.4",
     "pdfjs-dist": "^5.4.149"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "eslint": "^9.39.5",
+    "fake-indexeddb": "^6.2.8",
     "globals": "^17.13.0"
   }
 }

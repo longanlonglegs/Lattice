@@ -17,7 +17,7 @@ function cleanGuesses(guesses, hypothesis) {
 
 async function splitHypothesis(req, res) {
   if (!process.env.OPENAI_API_KEY) {
-    sendJson(res, 503, { error: "AI is not configured on the local server" });
+    sendJson(res, 503, { error: "Lattice’s server AI is temporarily unavailable. Please try again later." });
     return;
   }
   try {

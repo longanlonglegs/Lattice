@@ -1,0 +1,22 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+require("fake-indexeddb/auto");
+global.window = new EventTarget();
+test("account databases isolate projects, preserve sync generations on edits and deletion, and retain unsent changes", async () => {
+  const a = await import("../src/db.js?account-a"); a.configureAccount("a");
+  const b = await import("../src/db.js?account-b"); b.configureAccount("b");
+  const records = { projects: [{ id: "p", title: "Private" }], sources: [], cards: [], meta: [] };
+  await a.saveWorkspaceRecords(records);
+  assert.equal((await a.syncInfo()).dirty, true);
+  assert.equal((await b.readStores(["projects"])).projects.length, 0);
+  const seq = (await a.syncInfo()).seq;
+  await a.syncInfo(() => ({ generation: "123", dirty: false }));
+  await a.putText("source", [{ label: "1", text: "Research" }]);
+  await a.syncInfo(current => ({ generation: "124", dirty: current.seq !== seq }));
+  assert.equal((await a.syncInfo()).dirty, true);
+  await a.saveWorkspaceRecords(records); assert.equal((await a.syncInfo()).generation, "124");
+  await a.clearAll(); assert.equal((await a.syncInfo()).generation, "124"); assert.equal((await a.syncInfo()).dirty, true);
+  assert.equal((await a.readStores(["projects"])).projects.length, 0);
+  assert.equal(await a.readGuestStores(), null);
+  const guest = await import("../src/db.js?guest"); await guest.saveWorkspaceRecords(records); assert.equal((await guest.readStores(["projects"])).projects.length, 1);
+});

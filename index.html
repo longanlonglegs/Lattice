@@ -13,6 +13,18 @@
     <link rel="stylesheet" href="typography.css" />
   </head>
   <body>
+    <section id="account-blocker" hidden><h1>Open your workspace</h1><p></p><button class="primary" type="button">Reload</button></section>
+    <dialog id="account-dialog" aria-labelledby="account-name">
+      <div class="account-heading"><h2 id="account-name">Your research, across devices</h2><button id="account-close" class="ghost-button" type="button" aria-label="Close account">×</button></div>
+      <p id="account-email"></p>
+      <div id="google-signin"></div>
+      <p id="account-local-note"></p>
+      <div id="signed-in-actions" hidden>
+        <p id="account-sync" role="status"></p>
+        <div class="account-actions"><button class="ghost-button" id="account-retry" type="button">Sync now</button><button class="ghost-button" id="account-backup" type="button">Download backup</button><button class="ghost-button" id="account-load" type="button">Load cloud version</button><button class="ghost-button" id="account-import" type="button" hidden>Copy browser projects to account</button><button class="ghost-button" id="account-signout" type="button">Sign out</button></div>
+      </div>
+      <p id="account-message" role="alert"></p>
+    </dialog>
     <div class="app-shell">
       <button class="brand-peek" id="brand-peek" type="button" aria-label="Show navigation" aria-controls="sidebar"><span class="brand-mark"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M11 7.5V24h12"/><path d="M11 15.5 21.5 10" opacity=".55"/></g><g fill="currentColor"><circle cx="11" cy="7.5" r="2.4"/><circle cx="11" cy="15.5" r="2.2"/><circle cx="11" cy="24" r="2.4"/><circle cx="23" cy="24" r="2.4"/></g><circle cx="21.5" cy="10" r="2.9" fill="#2e9bf0"/></svg></span></button>
       <aside class="sidebar" id="sidebar">
@@ -37,7 +49,7 @@
       <main>
         <header class="topbar">
           <button class="menu-button" id="menu-button" type="button" aria-label="Open menu" aria-expanded="false"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button><div class="breadcrumb"><span id="topbar-view">Workspace</span><em id="topbar-divider">/</em><div id="project-context"><button class="project-chip" id="project-chip" type="button" title="Switch project"><i class="color-dot" id="project-chip-dot"></i><span id="project-chip-title">Project</span><b>⌄</b></button></div></div>
-          <div class="top-actions"><span class="status-dot"></span><span id="topbar-status">Saved locally</span></div>
+          <div class="top-actions"><span id="cloud-status" role="status"></span><button class="ghost-button" id="account-button" type="button">Sign in</button><span class="page-save-status"><span class="status-dot"></span><span id="topbar-status">Saved locally</span></span></div>
         </header>
 
         <section class="projects-view hidden" id="projects-view" aria-labelledby="projects-view-title">
@@ -90,12 +102,12 @@
 
             <section class="ob-section" data-ob-section="4">
               <h2 tabindex="-1">How Lattice handles your data</h2>
-              <p class="ob-help" id="ob-privacy-help">Please read this before you create the project.</p>
+              <p class="ob-help" id="ob-privacy-help">AI runs through Lattice’s server using OpenAI. You don’t need an API key. Shared usage limits apply.</p>
               <ul class="privacy-notice">
-                <li><strong>Stored in this browser.</strong> Projects, sources (including their full text), and cards live in this browser’s storage. There is no Lattice account or cloud database.</li>
-                <li><strong>Sent to OpenAI for card extraction.</strong> When AI is set up, the text of each source and piece of your own work you add, plus this project’s question and hypothesis, is sent to OpenAI to create evidence cards (up to about 60,000 characters per item).</li>
+                <li><strong>Saved on this device, and to your account when signed in.</strong> Projects, sources (including their full text), and cards live in this browser’s storage. When signed in, projects and source text also sync to your private account storage in Google Cloud. Browser-only projects stay separate until you copy them to your account.</li>
+                <li><strong>Sent to OpenAI for card extraction.</strong> The text of each source and piece of your own work you add, plus this project’s question and hypothesis, is sent to OpenAI to create evidence cards (up to about 60,000 characters per item).</li>
                 <li><strong>Sent to OpenAI to connect ideas.</strong> Each card’s claim (and the project’s question) is sent to OpenAI to find how your ideas relate: which support, contradict, refine, repeat, or explain each other.</li>
-                <li><strong>Links are fetched by your local server.</strong> Lattice downloads the pages and PDFs you link to.</li>
+                <li><strong>Links are fetched by Lattice’s server.</strong> Lattice downloads the pages and PDFs you link to.</li>
                 <li><strong>You stay in control.</strong> Back up or delete everything at any time from Privacy &amp; data.</li>
               </ul>
               <label class="ob-ack" for="ob-ack"><input id="ob-ack" type="checkbox" /><span>I understand how Lattice stores this project and that text I add to it is sent to OpenAI to extract evidence cards and to find how its ideas relate.</span></label>
@@ -260,7 +272,7 @@
               <li><h3>Explore the idea map</h3><p>Click an idea to read its evidence. Open <b>Attention</b> to compare conflicting findings or find hypotheses that need testing.</p></li>
               <li><h3>Choose your next step</h3><p>Open <b>Insights</b> for gaps and suggested actions. Use <b>Find papers</b> to explore related research, then update your hypothesis.</p></li>
             </ol>
-            <div class="quickstart-tip"><b>Seeing “AI not configured”?</b><p>AI extraction and connections need an OpenAI key configured on the local server. You can still organise existing work and search for papers.</p></div>
+            <div class="quickstart-tip"><b>AI is included</b><p>Lattice’s server handles AI extraction and connections using OpenAI. No personal API key is needed. If the shared allowance is reached, try again later.</p></div>
             <button class="primary" data-view="workspace" type="button">Back to workspace →</button>
           </section>
           <details class="guide-more"><summary>How processing, privacy, and evidence checks work</summary>
@@ -269,7 +281,7 @@
             <h2 id="how-journey-title">Six steps from a paper to your web</h2>
             <ol class="how-flow">
               <li><span class="how-step">1</span><b class="how-icon">＋</b><h3>Add evidence</h3><p>A link, arXiv paper, DOI, PDF, pasted text, or a passage captured in Chrome. You say whether it's an external source or your experiment.</p><em class="how-tag local">On your device</em></li>
-              <li><span class="how-step">2</span><b class="how-icon">▤</b><h3>Read the text</h3><p>PDFs and pasted text are read in your browser. Links are downloaded by Lattice's local server. The full text is stored in your browser.</p><em class="how-tag local">On your device</em></li>
+              <li><span class="how-step">2</span><b class="how-icon">▤</b><h3>Read the text</h3><p>PDFs and pasted text are read in your browser. Links are downloaded by Lattice’s server. The full text is stored in your browser.</p><em class="how-tag local">On your device</em></li>
               <li><span class="how-step">3</span><b class="how-icon">✦</b><h3>Find the main conclusions</h3><p>The text (up to about 60,000 characters) and your question and hypothesis go to OpenAI, which returns a few main conclusions, each with supporting quotes.</p><em class="how-tag cloud">Sent to OpenAI</em></li>
               <li><span class="how-step">4</span><b class="how-icon">✓</b><h3>Check every quote</h3><p>Each quote is checked word for word against the source text. Anything the AI paraphrased or invented is dropped before you see it.</p><em class="how-tag local">On your device</em></li>
               <li><span class="how-step">5</span><b class="how-icon">⇆</b><h3>You review</h3><p>New cards appear in a deck, one at a time. You accept or reject each one. Only accepted cards become part of your project.</p><em class="how-tag local">On your device</em></li>
@@ -281,9 +293,9 @@
             <p class="eyebrow">2 · WHERE YOUR DATA GOES</p>
             <h2 id="how-data-title">Stored with you; sent out only to do a job</h2>
             <div class="how-data">
-              <div class="how-box you"><p class="how-box-label">YOUR BROWSER</p><h3>Everything you keep</h3><ul><li>Projects, questions, and hypothesis versions</li><li>Sources and their full text</li><li>Cards, notes, and sticky notes</li><li>Relations between ideas and the web layout</li></ul><small>Stored in this browser (IndexedDB). There is no Lattice account or cloud database.</small></div>
+              <div class="how-box you"><p class="how-box-label">YOUR BROWSER</p><h3>Everything you keep</h3><ul><li>Projects, questions, and hypothesis versions</li><li>Sources and their full text</li><li>Cards, notes, and sticky notes</li><li>Relations between ideas and the web layout</li></ul><small>Stored in this browser (IndexedDB). When signed in, projects and source text also sync to your private account storage in Google Cloud. Browser-only projects stay separate until you copy them to your account.</small></div>
               <div class="how-arrow"><span>text to read · results back</span></div>
-              <div class="how-box server"><p class="how-box-label">LATTICE SERVER · ON YOUR COMPUTER</p><h3>The go-between</h3><ul><li>Downloads the links you add</li><li>Holds your OpenAI key, which never reaches the browser</li><li>Checks quotes against the source text</li></ul><small>Started with <code>npm start</code>; it listens only on your own computer.</small></div>
+              <div class="how-box server"><p class="how-box-label">LATTICE SERVER · GOOGLE CLOUD</p><h3>The go-between</h3><ul><li>Downloads the links you add</li><li>Keeps the shared AI key out of the browser</li><li>Checks quotes against the source text</li></ul><small>Handles AI requests and securely saves signed-in projects.</small></div>
               <div class="how-arrow"><span>only what each job needs</span></div>
               <div class="how-box outside"><p class="how-box-label">Outside services</p><h3>Called for specific tasks</h3><ul><li><b>OpenAI</b>: source text to find conclusions; claims to find relations; your hypothesis to split it into guesses</li><li><b>OpenAI, only if you opt in</b>: card excerpts, guesses, and relations for the stress-test</li><li><b>Crossref</b>: a DOI, to look up a paper's details</li><li><b>Websites</b>: the pages you link to</li></ul></div>
             </div>
@@ -336,14 +348,14 @@
               <div><b>You decide</b><p>Every card is reviewed before it counts. Reject it and it leaves the web, the AI analysis, and your exports.</p></div>
               <div><b>Opt-in analysis</b><p>The AI stress-test only runs after you tick its consent box, every time it is set up for a project.</p></div>
               <div><b>Take it with you</b><p>Back up everything, export one project to a file, or export a readable Markdown report.</p></div>
-              <div><b>Delete any time</b><p>Privacy &amp; data removes every project and its stored text from this browser.</p></div>
+              <div><b>Delete any time</b><p>Privacy &amp; data lets you delete projects. When signed in, deletions also sync to your account.</p></div>
             </div>
             <div class="how-cta"><button class="primary" data-view="workspace" type="button">Back to your project →</button><button class="ghost-button" data-view="privacy" type="button">Privacy &amp; data</button></div>
           </section>
           </details>
         </section>
         <section class="privacy-view hidden" id="privacy-view" aria-labelledby="privacy-view-title">
-          <div class="privacy-page-heading"><p class="eyebrow">Private beta controls</p><h1 id="privacy-view-title">Your research<br><i>stays in your hands.</i></h1><p>Lattice stores projects in this browser’s storage (IndexedDB). When the local server has an OpenAI API key, the text of each source you add is sent to OpenAI to extract cards, and each card’s claim is sent to find how ideas relate. The AI stress-test in the Insights tab still asks before it runs. Research mode automatically sends search terms drawn from your hypothesis, question, and paper titles to Crossref to suggest further reading. It does not send your source files.</p></div>
+          <div class="privacy-page-heading"><p class="eyebrow">Private beta controls</p><h1 id="privacy-view-title">Your research<br><i>stays in your hands.</i></h1><p>Lattice stores projects in this browser’s storage (IndexedDB). Google sign-in shares your name, email and account ID with Lattice. Signed-in projects, source text, notes and connections also sync to private Google Cloud storage associated with your account. Browser-only projects remain separate until you choose to copy them. Signing out ends your session but keeps this account’s local cache on this device. Through Lattice’s server, the text of each source you add is sent to OpenAI to extract cards, and each card’s claim is sent to find how ideas relate. The AI stress-test in the Insights tab still asks before it runs. Research mode automatically sends search terms drawn from your hypothesis, question, and paper titles to Crossref to suggest further reading. It does not send your source files.</p></div>
           <div class="privacy-grid">
             <section class="privacy-card"><span class="privacy-icon">⌁</span><div><h2>Stored on this device</h2><p id="local-data-summary">Loading local workspace…</p></div></section>
             <section class="privacy-card"><span class="privacy-icon"></span><div><h2>Browser capture</h2><p>The Chrome extension sends only your selected text, its page title, and URL to an open local Lattice tab.</p></div></section>

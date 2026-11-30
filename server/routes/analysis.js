@@ -51,7 +51,7 @@ function keepKnownIds(result, evidenceIds, guessIds) {
 
 async function analyzeEvidence(req, res) {
   if (!process.env.OPENAI_API_KEY) {
-    sendJson(res, 503, { error: "AI is not configured. Start Lattice with OPENAI_API_KEY set on the local server." });
+    sendJson(res, 503, { error: "Lattice’s server AI is temporarily unavailable. Please try again later." });
     return;
   }
 
@@ -76,7 +76,7 @@ async function analyzeEvidence(req, res) {
     );
     sendJson(res, 200, { analysis: keepKnownIds(result, new Set(evidence.map(item => item.id)), new Set(guesses.map(item => item.id))) });
   } catch (error) {
-    if (error.provider) sendJson(res, 502, { error: "The AI provider could not complete the analysis. Check the local API key and try again." });
+    if (error.provider) sendJson(res, 502, { error: "The AI provider could not complete the analysis. Please try again later." });
     else sendJson(res, 500, { error: "Lattice could not prepare that analysis. Check the evidence and try again." });
   }
 }
