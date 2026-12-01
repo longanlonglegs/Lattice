@@ -1,3 +1,4 @@
+import { accountId } from "./db.js";
 import { initAccount } from "./account.js";
 // Entry point: wires up events and opens the first view.
 import { initResearch, searchResearchFocus, renderResearchNeeds } from "./research.js";
@@ -27,6 +28,11 @@ await initAccount().catch(error => {
   return new Promise(() => {});
 });
 await initWorkspace();
+if (!location.hash && !accountId && !currentProject() && location.pathname === "/") {
+  let welcomed = false;
+  try { welcomed = localStorage.getItem("lattice-welcomed") === "1"; } catch { /* Show welcome when storage is unavailable. */ }
+  if (!welcomed) { location.replace("/landing.html"); await new Promise(() => {}); }
+}
 initResearch();
 document.addEventListener("click", event => {
   const back = event.target.closest("[data-research-back]");
