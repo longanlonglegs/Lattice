@@ -1,5 +1,5 @@
 // Question & history tab: recorded versions of the question and hypothesis, and the hypothesis guesses.
-import { $, escapeHtml, toast, relativeTime } from "./util.js";
+import { $, escapeHtml, toast } from "./util.js";
 import { card, currentProject, nextCardId, persist, recordActivity, saveWorkspace } from "./state.js";
 import { renderProject } from "./workspace.js";
 import { cardLocation, sentenceGuesses, wordDiff } from "./records.js";
@@ -51,23 +51,30 @@ export async function recordVersion(project, { note = "", linkedCardIds = [] } =
   return { version, guesses: result.guesses.length, method: result.method };
 }
 
+let recording = false;
 export async function recordFromForm() {
+  if (recording) return;
   const project = currentProject();
   saveWorkspace();
   if (!project.question) return toast("Add a research question first.");
   if (!hasUnrecordedChanges(project)) return toast(`Nothing has changed since version ${latestVersion(project).number}. Edit the question or hypothesis first.`);
-  const button = $("#record-version");
-  button.disabled = true; button.textContent = project.hypothesis ? "Recording and splitting…" : "Recording…";
+  recording = true;
+  renderVersionStatus();
   const note = $("#version-note").value.trim();
   const linkedCardIds = [...document.querySelectorAll("#version-link-list input:checked")].map(input => Number(input.value));
   try {
+    const result = await recordVersion(project, { note, linkedCardIds });
     $("#version-note").value = "";
     document.querySelectorAll("#version-link-list input:checked").forEach(input => { input.checked = false; });
-    const result = await recordVersion(project, { note, linkedCardIds });
+    $(".record-context").open = false;
+    $("#version-link-count").textContent = "(0 selected)";
     const split = result.guesses ? ` Your hypothesis was split into ${result.guesses} ${result.guesses === 1 ? "guess" : "guesses"}${result.method === "basic" ? " (one per sentence, without AI)" : ""}.` : "";
     toast(`Version ${result.version.number} recorded.${split}`);
+  } catch {
+    toast("Could not finish recording. Check your version history before trying again.");
   } finally {
-    button.disabled = false; button.textContent = "Record this version";
+    recording = false;
+    renderVersionStatus();
   }
 }
 
@@ -84,7 +91,12 @@ function fieldHtml(label, before, after, first) {
 export function renderVersionStatus() {
   const project = currentProject();
   const latest = latestVersion(project);
-  $("#version-status").textContent = !latest ? "No versions recorded yet." : hasUnrecordedChanges(project) ? `Edited since version ${latest.number}. Record a new version to keep this change in the history.` : `Matches version ${latest.number}.`;
+  const changed = hasUnrecordedChanges(project);
+  const button = $("#record-version");
+  button.disabled = recording || !project.question.trim() || !changed;
+  button.textContent = recording ? "Recording…" : !latest ? "Record first version" : changed ? `Record version ${latest.number + 1}` : "Version recorded";
+  $("#version-status").textContent = recording ? "Saving this version and preparing hypothesis cards…" : !project.question.trim() ? "Add your research question to begin." : !latest ? "Keep a snapshot of your starting point." : changed ? `Draft changes since version ${latest.number}.` : `Version ${latest.number} is up to date.`;
+
 }
 
 export function renderHistory() {
@@ -102,12 +114,12 @@ export function renderHistory() {
     const guesses = project.cards.filter(item => item.versionId === version.id);
     const linked = (version.linkedCardIds || []).map(id => cardById.get(id)).filter(Boolean);
     return `<li class="version-item">
-      <header><strong>Version ${version.number}</strong><small>${new Date(version.createdAt).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })} · ${relativeTime(version.createdAt)}</small></header>
+      <details><summary><strong>Version ${version.number}</strong><small>${new Date(version.createdAt).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</small><span class="version-summary">${escapeHtml(version.note || (previous ? "Question & hypothesis update" : "Starting point"))}</span></summary>
       ${version.note ? `<p class="version-note">${escapeHtml(version.note)}</p>` : ""}
       ${fieldHtml("Question", previous?.question, version.question, !previous)}
       ${fieldHtml("Hypothesis", previous?.hypothesis, version.hypothesis, !previous)}
       ${guesses.length ? `<p class="rail-label">Guesses</p><ul class="version-list">${guesses.map(item => `<li>${escapeHtml(item.claim)}${item.superseded ? ` <span class="superseded-tag">superseded</span>` : ""}</li>`).join("")}</ul>` : ""}
       ${linked.length ? `<p class="rail-label">Linked evidence</p><ul class="version-list">${linked.map(item => `<li>${escapeHtml(item.claim)} <small>${escapeHtml(cardLocation(item))}</small></li>`).join("")}</ul>` : ""}
-    </li>`;
-  }).join("") : `<li class="version-empty">No versions yet. Record one to start a history of how your question and hypothesis change.</li>`;
+    </details></li>`;
+  }).join("") : `<li class="version-empty">Your recorded versions will appear here.</li>`;
 }

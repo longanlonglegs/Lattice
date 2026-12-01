@@ -75,9 +75,14 @@ $("#ob-form").addEventListener("keydown", event => { if (event.key === "Enter" &
 $("#ob-delete").addEventListener("click", deleteProject);
 document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
 // Under 850 px the sidebar becomes a menu: the ☰ button opens it, and choosing anything (or the backdrop) closes it.
-const setMenu = open => { document.body.classList.toggle("nav-open", open); $("#menu-button").setAttribute("aria-expanded", String(open)); };
+const setMenu = open => { document.body.classList.toggle("nav-open", open); $("#menu-button").setAttribute("aria-expanded", String(open)); $("#menu-button").setAttribute("aria-label", open ? "Close menu" : "Open menu"); };
 $("#menu-button").addEventListener("click", () => setMenu(!document.body.classList.contains("nav-open")));
 $("#nav-backdrop").addEventListener("click", () => setMenu(false));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && document.body.classList.contains("nav-open")) {
+    setMenu(false); $("#menu-button").focus();
+  }
+});
 // On wide screens the sidebar opens on hovering the Lattice mark; a click toggles it too (for touch), and a click elsewhere closes it.
 $("#brand-peek").addEventListener("click", () => setMenu(!document.body.classList.contains("nav-open")));
 document.addEventListener("click", event => { if (document.body.classList.contains("nav-open") && !event.target.closest(".sidebar, #brand-peek, #menu-button")) setMenu(false); });
