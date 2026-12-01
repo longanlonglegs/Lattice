@@ -3,13 +3,23 @@
 
 // How each relation reads and looks. `from`/`to` label a directed relation from each end.
 // Colours mirror --relation-* in tokens.css (test/tokens.test.js keeps them in step).
+// `dash` is the line pattern in multiples of the line's width, [dash, gap, …], where a dash of 0 is a dot; see dashArray.
 export const relationTypes = {
-  supports: { label: "Supports", from: "Supports", to: "Supported by", colour: "#3974ca", dash: "", arrow: true, distance: 95, strength: 0.5 },
-  contradicts: { label: "Contradicts", from: "Contradicts", to: "Contradicts", colour: "#203b61", dash: "6 4", arrow: false, distance: 200, strength: 0.15 },
-  refines: { label: "Refines", from: "Refines", to: "Refined by", colour: "#8295ad", dash: "2 4", arrow: true, distance: 125, strength: 0.3 },
-  same: { label: "Same claim", from: "Same claim as", to: "Same claim as", colour: "#285eaa", dash: "", arrow: false, double: true, distance: 60, strength: 0.8 },
-  explains: { label: "Explains", from: "Explains", to: "Explained by", colour: "#6385ad", dash: "8 3 2 3", arrow: true, distance: 125, strength: 0.3 }
+  supports: { label: "Supports", from: "Supports", to: "Supported by", colour: "#14ae5c", dash: [], arrow: true, distance: 95, strength: 0.5 },
+  contradicts: { label: "Contradicts", from: "Contradicts", to: "Contradicts", colour: "#f24822", dash: [3.5, 1.25], arrow: false, distance: 200, strength: 0.15 },
+  refines: { label: "Refines", from: "Refines", to: "Refined by", colour: "#8f8f8f", dash: [0, 1.25], arrow: true, distance: 125, strength: 0.3 },
+  same: { label: "Same claim", from: "Same claim as", to: "Same claim as", colour: "#9747ff", dash: [], arrow: false, double: true, distance: 60, strength: 0.8 },
+  explains: { label: "Explains", from: "Explains", to: "Explained by", colour: "#0f9fa8", dash: [4.5, 1.25, 0, 1.25], arrow: true, distance: 125, strength: 0.3 }
 };
+
+// The stroke-dasharray that draws a relation's pattern on a line `width` thick, or null for a solid line. Patterns
+// scale with the width, so dashes and gaps stay clearly apart on thick lines. Lines must use round caps, which add
+// half the width to each end of every dash: that is taken off each dash and added to each gap here, so the visible
+// lengths match the pattern (and a dash of 0 becomes a round dot).
+export function dashArray(type, width) {
+  if (!type?.dash?.length) return null;
+  return type.dash.map((length, index) => +Math.max(0, (index % 2 ? length + 1 : length - 1) * width).toFixed(2)).join(" ");
+}
 
 export const shortText = (text, limit) => {
   const clean = String(text || "").replace(/\s+/g, " ").trim();

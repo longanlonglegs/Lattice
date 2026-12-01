@@ -9,7 +9,7 @@ import { renderActivityList } from "./workspace.js";
 import { renderTabs, showTab, openDrawer } from "./project-shell.js";
 import { originOf } from "./origins.js";
 import { projectEdges, webCards, pipelineStatus } from "./pipeline.js";
-import { relationTypes, needsAttention, edgeEnds, describeRelation, shortText } from "./relations.js";
+import { relationTypes, dashArray, needsAttention, edgeEnds, describeRelation, shortText } from "./relations.js";
 import { shortCitation } from "./records.js";
 import { pendingCards, requestReview } from "./review.js";
 import { select, focusPair } from "./web/web-view.js";
@@ -165,7 +165,7 @@ function lineGlyph(key) {
   const type = relationTypes[key];
   if (!type) return "";
   const lines = type.double ? `<line x1="1" y1="3" x2="19" y2="3"/><line x1="1" y1="7" x2="19" y2="7"/>` : `<line x1="1" y1="5" x2="19" y2="5"/>`;
-  return `<svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><g stroke="${type.colour}" stroke-width="2" stroke-linecap="round"${type.dash ? ` stroke-dasharray="${type.dash}"` : ""}>${lines}</g></svg>`;
+  return `<svg class="ins-glyph" viewBox="0 0 20 10" aria-hidden="true"><g stroke="${type.colour}" stroke-width="2" stroke-linecap="round"${dashArray(type, 2) ? ` stroke-dasharray="${dashArray(type, 2)}"` : ""}>${lines}</g></svg>`;
 }
 const chevron = `<svg class="ins-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const aiTag = `<span class="ins-ai-tag">AI</span>`;
@@ -522,7 +522,8 @@ function drawInsightLines() {
       if (c.right <= hb.left) path = `M${hb.left},${hb.cy} C${hb.left - 40},${hb.cy} ${c.right + 40},${c.cy} ${c.right},${c.cy}`;
       else if (c.left >= hb.right) path = `M${hb.right},${hb.cy} C${hb.right + 40},${hb.cy} ${c.left - 40},${c.cy} ${c.left},${c.cy}`;
       else path = `M${hb.cx},${hb.bottom} C${hb.cx},${hb.bottom + 30} ${c.cx},${c.top - 30} ${c.cx},${c.top}`;
-      return `<path d="${path}" stroke="${type.colour}"${type.dash ? ` stroke-dasharray="${type.dash}"` : ""} />`;
+      // 1.8 matches the stroke-width of .ins-lines path in styles.css.
+      return `<path d="${path}" stroke="${type.colour}"${dashArray(type, 1.8) ? ` stroke-dasharray="${dashArray(type, 1.8)}"` : ""} />`;
     }).join("");
   });
 }

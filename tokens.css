@@ -1,7 +1,7 @@
 /* Lattice design tokens: a canvas-first research tool at the craft level of Figma, Miro, and Obsidian's graph view
-   (see DESIGN.md and PRODUCT.md). Neutral cool chrome, one UI typeface, one blue for selection and action, and
-   a single blue tonal palette for origins, relationships, and interface states.
-   User-selected project and sticky-note colours remain customisable.
+   (see DESIGN.md and PRODUCT.md). Cool blue chrome, one UI typeface, one blue for selection and action, and
+   saturated colours that only ever mean something: where an idea came from (origin), how two ideas relate
+   (relation), for/against, notices, and progress. User-selected project and sticky-note colours remain customisable.
    The origin, relation, project, and sticky colours are mirrored as hex in src/origins.js, src/relations.js,
    src/state.js, and src/web/web-view.js (SVG attributes can't read CSS variables); test/tokens.test.js keeps
    them in step. */
@@ -28,7 +28,7 @@
   --sunken: #eaf0f8;        /* wells, count pills, segmented-control track */
   --selected: #e2ecfb;      /* selected rows and the active navigation item */
   --track: #dce5f1;         /* empty bars and meters */
-  --cream: #e2ecfb;         /* blue highlight (search matches) */
+  --cream: #fff4d6;         /* warm highlight (search matches) */
 
   /* ---------- Lines ---------- */
   --line-soft: #eaf0f8;     /* dividers inside a panel */
@@ -37,13 +37,13 @@
   --line-bold: #9aabc0;     /* hover borders, pinned outlines */
 
   /* ---------- Dark objects: hypothesis hub cards and the toast ---------- */
-  --hub-ink: #203b61;
-  --hub-ink-deep: #172b45;
+  --hub-ink: #262626;
+  --hub-ink-deep: #1a1a1a;
   --on-dark: #ffffff;
-  --on-dark-accent: #c8ddff;   /* hub kicker: the hypothesis colour, lightened for a dark ground */
-  --on-dark-for: #c8ddff;
-  --on-dark-against: #ffffff;
-  --on-dark-note: #c8ddff;
+  --on-dark-accent: #ff9ccb;   /* hub kicker: the hypothesis colour, lightened for a dark ground */
+  --on-dark-for: #6fdc9a;
+  --on-dark-against: #ff8f78;
+  --on-dark-note: #ffd166;
 
   /* ---------- Accent: blue, only for selection, focus, and primary actions ---------- */
   --accent: #3974ca;            /* focus rings, selection outlines, active markers */
@@ -58,28 +58,28 @@
   --accent-tint: #f0f5fc;
 
   /* ---------- Origins: where an idea came from ---------- */
-  --origin-external: #3974ca;
-  --origin-experiment: #6385ad;
-  --origin-hypothesis: #203b61;
-  --external-line: #c5d7ef;  --external-tint: #f0f5fc;
+  --origin-external: #6e56cf;
+  --origin-experiment: #14ae5c;
+  --origin-hypothesis: #e03e8c;
+  --external-line: #d5cdf5;  --external-tint: #f3f0fd;
 
 
-  /* ---------- Notices: blue for things that need the user's attention (search matches, banners, out-of-date reads) ---------- */
-  --notice: #3974ca;
-  --notice-text: #285eaa;  --notice-line: #c5d7ef;  --notice-tint: #f0f5fc;
+  /* ---------- Notices: amber for things that need the user's attention (search matches, banners, out-of-date reads) ---------- */
+  --notice: #f08c00;
+  --notice-text: #9a5b00;  --notice-line: #f7d6a6;  --notice-tint: #fff6e8;
 
   /* ---------- Relations: how two ideas relate (always paired with a line style) ---------- */
-  --relation-supports: #3974ca;
-  --relation-contradicts: #203b61;
-  --relation-refines: #8295ad;
-  --relation-same: #285eaa;
-  --relation-explains: #6385ad;
-  --for-text: #285eaa;  --for-line: #86ace0;  --for-line-soft: #d5e3f5;  --for-tint: #eaf2fd;  --for-wash: #f6f9fe;
-  --against-text: #203b61;  --against-line: #c5d2e3;  --against-tint: #edf1f7;
+  --relation-supports: #14ae5c;
+  --relation-contradicts: #f24822;
+  --relation-refines: #8f8f8f;
+  --relation-same: #9747ff;
+  --relation-explains: #0f9fa8;
+  --for-text: #0b7a3e;  --for-line: #7fd1a3;  --for-line-soft: #cdeedb;  --for-tint: #e6f7ed;  --for-wash: #f3fbf6;
+  --against-text: #c4320a;  --against-line: #f6c9bd;  --against-tint: #fdeeea;
 
   /* ---------- Progress and acceptance ---------- */
-  --sage: #285eaa;
-  --sage-bright: #3974ca;
+  --sage: #07703a;
+  --sage-bright: #14ae5c;
 
   /* ---------- Project colours (the tag a user picks for a project) ---------- */
   --project-terracotta: #e5533d;  --project-amber: #f08c00;  --project-olive: #7a9a01;  --project-sage: #14ae5c;

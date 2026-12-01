@@ -30,11 +30,15 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
 .web-side { bottom:auto; max-height:calc(100% - 32px); }
 .web-side blockquote { font: 400 var(--fs-body)/1.65 var(--font-ui); }
 .idea-stats { display:flex; flex-wrap:wrap; gap:18px; padding:18px 0; }
-.idea-stats > div { flex:1; min-width:70px; display:grid; gap:5px; }
+.idea-stats > div { flex:1; min-width:70px; display:grid; gap:5px; align-content:start; }
 .idea-stats b { font-size:var(--fs-title); font-weight:600; }
 .idea-stats span { font-size:var(--fs-label); color:var(--muted); }
-.idea-stat-track { height:4px; background:var(--line); border-radius:4px; overflow:hidden; }
+.idea-stat-track { display:flex; height:4px; background:var(--line); border-radius:4px; overflow:hidden; }
 .idea-stat-track i { display:block; height:100%; background:var(--rel); }
+.idea-stat-track i.undrawn { opacity:.3; }
+.idea-stats .idea-stat-drawn { font-size:var(--fs-label); color:var(--muted); font-variant-numeric:tabular-nums; }
+.connections-hint { margin:10px 0 0; color:var(--muted); font-size:var(--fs-label); line-height:1.5; }
+.connections-hint .ins-link { font-size:inherit !important; line-height:inherit !important; }
 .idea-disclosure { padding:12px 0; border-top:1px solid var(--line); }
 .idea-disclosure summary { cursor:pointer; color:var(--muted-strong); font-size:var(--fs-small); }
 .idea-disclosure summary .icon { vertical-align:middle; margin:0 5px; }
@@ -44,7 +48,8 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
 .relation-confidence meter { width:70px; }
 .web-relations { margin-top:12px; gap:10px; }
 .web-relations > li { padding:12px; border:1px solid var(--line); border-radius:var(--radius-md); background:var(--raised); }
-.web-relations li.undrawn { opacity:1; }
+.web-relations li.undrawn { opacity:1; border-style:dashed; }
+.connection-undrawn { font-style:italic; }
 .web-relations button { gap:8px; align-items:flex-start; border-radius:var(--radius-xs); }
 .web-relations button:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
 .web-relations .rel-dot { flex:none; margin-top:5px; }
@@ -120,7 +125,7 @@ button, .button, summary, .nav-item, .source-tab, .step strong, .ins-link {
   font-style:normal !important;
 }
 h1, h2, h3, h4, h5, h6, .subhead, .ins-title, .ins-sub,
-.card-group-name, .project-card-title, .web-side h3, .peek-claim {
+.card-group-name, .project-card-title, .web-side h3 {
   font-size:var(--type-heading) !important;
   font-weight:600 !important;
   line-height:1.5 !important;

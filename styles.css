@@ -643,7 +643,7 @@ body{caret-color:transparent}input,textarea,select,[contenteditable]:not([conten
 .ins-reassure{color:var(--ink-soft)}
 .ins-map{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,280px) minmax(0,1fr);grid-template-areas:"for hub against" "extra extra extra";align-items:center;column-gap:56px;row-gap:30px;padding:4px 0}
 .ins-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.ins-lines path{fill:none;stroke-width:1.8;opacity:.75}
+.ins-lines path{fill:none;stroke-width:1.8;stroke-linecap:round;opacity:.75}
 .ins-side{position:relative;display:grid;gap:8px;align-content:center}
 .ins-side-for{grid-area:for}
 .ins-side-against{grid-area:against}
@@ -1288,27 +1288,7 @@ kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 
 
 .legend-shape[data-origin="hypothesis"]{width:10px;height:10px;margin:1px 3px 1px 1px;border:2px solid var(--origin-hypothesis);border-radius:2px;background:var(--hub-ink);transform:rotate(45deg)}
 
-/* ---------- Nodes view: hovering a node shows its card on the right ---------- */
-.web-peek{position:absolute;z-index:7;top:16px;right:108px;width:min(340px,calc(100% - 32px));padding:16px 18px;border-radius:var(--radius-lg);background:var(--card);box-shadow:var(--shadow-float);pointer-events:none;animation:peek-in .18s cubic-bezier(.16,1,.3,1) both}
-.web-peek.hidden{display:none}
-.web-peek.hub{background:var(--hub-ink);color:var(--on-dark);box-shadow:var(--shadow-hub),0 0 0 2px var(--origin-hypothesis)}
-.web-stage:has(.web-side:not(.hidden)) .web-peek{right:484px}
-@keyframes peek-in{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
-.peek-kicker{display:flex;align-items:center;gap:6px;margin:0 0 8px;color:var(--muted-strong);font:600 var(--fs-label) var(--font-ui)}
-.web-peek.hub .peek-kicker{color:var(--on-dark-accent)}
-.peek-claim{margin:0;font:600 var(--fs-lead)/1.4 var(--font-ui)}
-.peek-quote{margin:12px 0 0;padding:10px 12px;border-radius:var(--radius-sm);background:var(--raised);color:var(--ink-body);font:italic 400 var(--fs-small)/1.5 var(--font-ui)}
-.peek-quote cite{display:block;margin-top:6px;color:var(--muted);font:normal 500 var(--fs-label) var(--font-ui)}
-.peek-links{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;color:var(--ink-soft);font:500 var(--fs-label) var(--font-ui)}
-.peek-links span{display:inline-flex;align-items:center;gap:6px}
-.peek-links svg{width:20px;height:8px}
-.web-peek.hub .peek-links{color:rgba(255,255,255,.82)}
-.peek-hint{margin:12px 0 0;color:var(--muted);font-size:var(--fs-label)}
-.web-peek.hub .peek-hint{color:rgba(255,255,255,.6)}
-@media(max-width:900px){.web-peek{top:auto;right:12px;bottom:12px;left:12px;width:auto}}
-@media(prefers-reduced-motion:reduce){.web-peek{animation:peek-fade .15s ease both}}
-@keyframes peek-fade{from{opacity:0}to{opacity:1}}
-/* Neighbours light up but keep their labels hidden; the preview card on the right carries the detail. */
+/* Neighbours light up but keep their labels hidden; the side panel on the right carries the detail. */
 .nodes-mode.focused .web-card.near:not(:hover):not(.selected):not(.hub):not(.match) .wc-text{opacity:0}
 
 /* Nodes view: shapes and labels counter-scale with zoom (--zoom-inv, set by the web) so they stay legible zoomed out. */
@@ -1328,14 +1308,16 @@ kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 
 .has-tip:hover::after,.has-tip:focus-visible::after{opacity:1;visibility:visible;transform:none;transition:opacity .12s ease .25s,transform .12s ease .25s,visibility 0s linear .25s}
 .workspace .ws-header-actions .ghost-button.has-tip{overflow:visible}
 
-/* Web cards at 1.3x (the cards view only; the nodes view draws shapes). */
-.web-canvas:not(.nodes-mode) .web-card{width:273px;padding:10px 14px 13px}
-.web-canvas:not(.nodes-mode) .web-card.hub{width:390px;padding:18px 21px 17px}
-.web-canvas:not(.nodes-mode) .wc-kicker{font-size:var(--fs-label)}
-.web-canvas:not(.nodes-mode) .wc-text{font-size:var(--fs-body)}
-.web-canvas:not(.nodes-mode) .web-card.hub .wc-text{font-size:var(--fs-claim)}
-.web-canvas:not(.nodes-mode) .wc-tally{font-size:var(--fs-label)}
-.web-canvas:not(.nodes-mode) .wc-dot{width:8px;height:8px}
+/* Web cards in the cards view (the nodes view draws shapes): the sizes below times --card-scale, which enlarges the
+   whole card (width, padding, text). Font sizes need !important to win over the shared type roles in typography.css;
+   the cards are measured for layout, so this scales their real size rather than zooming them visually. */
+.web-canvas:not(.nodes-mode){--card-scale:1.15}
+.web-canvas:not(.nodes-mode) .web-card{width:calc(273px * var(--card-scale));padding:calc(10px * var(--card-scale)) calc(14px * var(--card-scale)) calc(13px * var(--card-scale))}
+.web-canvas:not(.nodes-mode) .web-card.hub{width:calc(390px * var(--card-scale));padding:calc(18px * var(--card-scale)) calc(21px * var(--card-scale)) calc(17px * var(--card-scale))}
+.web-canvas:not(.nodes-mode) .wc-kicker{margin-bottom:calc(4px * var(--card-scale));font-size:calc(var(--type-caption) * var(--card-scale)) !important}
+.web-canvas:not(.nodes-mode) .wc-text{font-size:calc(var(--type-heading) * var(--card-scale)) !important}
+.web-canvas:not(.nodes-mode) .wc-tally{gap:calc(14px * var(--card-scale));margin-top:calc(10px * var(--card-scale));font-size:calc(var(--type-caption) * var(--card-scale)) !important}
+.web-canvas:not(.nodes-mode) .wc-dot{width:calc(8px * var(--card-scale));height:calc(8px * var(--card-scale))}
 
 /* The workspace must not animate: a transform or opacity animation makes it the containing block / stacking context for the fixed project tabs and actions, pinning them to the centred 1240px column instead of the window on wide screens. */
 @keyframes lattice-fade-in{from{opacity:0}to{opacity:1}}

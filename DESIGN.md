@@ -1,8 +1,10 @@
-> Colour implementation: shared UI uses a blue tonal palette in `tokens.css`,
-> from pale blue surfaces to navy text. Origins also have distinct shapes;
-> relationships have labels and distinct line patterns. Project and sticky-note
-> colour choices remain user-controlled. Historical multicolour examples below
-> are superseded by this palette.
+> Colour implementation: the interface chrome (text, surfaces, borders, buttons)
+> uses a blue tonal palette in `tokens.css`, from pale blue surfaces to navy text.
+> Colours that carry meaning keep their saturated hues: origins (external purple,
+> experiment green, hypothesis pink), relations (supports green, contradicts red,
+> refines grey, same claim purple, explains teal), for/against, amber notices, and
+> progress. Origins also have distinct shapes, and relations distinct line patterns,
+> so colour is never the only cue. Project and sticky-note colours remain user-controlled.
 
 > Typography implementation: `tokens.css` and the shared role rules in `typography.css`
 > are authoritative across the app and landing page: 28px page titles, 16px section
