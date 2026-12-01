@@ -11,6 +11,8 @@ export function renderProjectNav() {
   const projects = projectsByRecent();
   const colour = project ? projectColours[project.colour] : "transparent";
   $("#project-chip-title").textContent = project ? project.title : "No project";
+  $("#project-chip").title = project ? `Switch project: ${project.title}` : "Choose a project";
+  $("#project-chip").setAttribute("aria-label", $("#project-chip").title);
   $("#project-chip-dot").style.background = colour;
   $("#ws-colour-dot").style.background = colour;
   $("#projects-nav-count").textContent = projects.length;

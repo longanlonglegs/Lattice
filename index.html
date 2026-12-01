@@ -15,15 +15,24 @@
   <body>
     <section id="account-blocker" hidden><h1>Open your workspace</h1><p></p><button class="primary" type="button">Reload</button></section>
     <dialog id="account-dialog" aria-labelledby="account-name">
-      <div class="account-heading"><h2 id="account-name">Your research, across devices</h2><button id="account-close" class="ghost-button" type="button" aria-label="Close account">×</button></div>
-      <p id="account-email"></p>
-      <div id="google-signin"></div>
-      <p id="account-local-note"></p>
-      <div id="signed-in-actions" hidden>
-        <p id="account-sync" role="status"></p>
-        <div class="account-actions"><button class="ghost-button" id="account-retry" type="button">Sync now</button><button class="ghost-button" id="account-backup" type="button">Download backup</button><button class="ghost-button" id="account-load" type="button">Load cloud version</button><button class="ghost-button" id="account-import" type="button" hidden>Copy browser projects to account</button><button class="ghost-button" id="account-signout" type="button">Sign out</button></div>
+      <div class="account-heading"><span class="account-mark" aria-hidden="true">L</span><button id="account-close" class="ghost-button" type="button" aria-label="Close account" autofocus>×</button></div>
+      <h2 id="account-name">Your research, together.</h2>
+      <p id="account-email">Sign in to keep your projects with you.</p>
+      <div id="signed-out-actions">
+        <div class="account-benefits"><span>Private project storage</span><span>Access across devices</span></div>
+        <p id="account-progress" role="status" hidden></p>
+        <div id="google-signin"></div>
+        <button id="account-google-retry" class="ghost-button" type="button" hidden>Try again</button>
+        <button id="account-guest" class="ghost-button account-guest" type="button">Continue on this device</button>
       </div>
-      <p id="account-message" role="alert"></p>
+      <div id="signed-in-actions" hidden>
+        <div class="account-sync-panel"><span class="account-sync-dot" aria-hidden="true"></span><span id="account-sync" role="status"></span><button class="ghost-button" id="account-retry" type="button">Sync now</button></div>
+        <button class="ghost-button account-import" id="account-import" type="button" hidden>Copy browser projects to account</button>
+        <details class="account-data"><summary>Manage saved data</summary><p>Keep a backup before replacing this device’s projects.</p><div class="account-actions"><button class="ghost-button" id="account-backup" type="button">Download backup</button><button class="ghost-button" id="account-load" type="button">Load cloud version</button></div></details>
+        <button class="ghost-button account-signout" id="account-signout" type="button">Sign out</button>
+      </div>
+      <p id="account-message" role="alert" hidden></p>
+      <footer class="account-footer"><p id="account-local-note"></p><a href="/privacy.html" target="_blank" rel="noopener">Privacy policy ↗</a></footer>
     </dialog>
     <div class="app-shell">
       <button class="brand-peek" id="brand-peek" type="button" aria-label="Show navigation" aria-controls="sidebar"><span class="brand-mark"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M11 7.5V24h12"/><path d="M11 15.5 21.5 10" opacity=".55"/></g><g fill="currentColor"><circle cx="11" cy="7.5" r="2.4"/><circle cx="11" cy="15.5" r="2.2"/><circle cx="11" cy="24" r="2.4"/><circle cx="23" cy="24" r="2.4"/></g><circle cx="21.5" cy="10" r="2.9" fill="#2e9bf0"/></svg></span></button>
@@ -35,6 +44,7 @@
           <button class="nav-item" data-view="research" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM10.5 10.5l3 3"/></svg> Research</button>
           <button class="nav-item" data-view="library" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5v11M6.5 2.5v11M10 3l3 10.3"/></svg> Library <b id="library-nav-count">0</b></button>
           <button class="nav-item" data-view="privacy" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7h8v6.5H4ZM5.8 7V5a2.2 2.2 0 0 1 4.4 0v2"/></svg> Privacy & data</button>
+          <details class="settings-nav"><summary>Settings</summary><button class="nav-item" data-view="settings" type="button">Users</button></details>
         </nav>
         <div class="sidebar-recent">
           <p class="sidebar-label">Recent projects</p>
@@ -48,9 +58,23 @@
 
       <main>
         <header class="topbar">
-          <button class="menu-button" id="menu-button" type="button" aria-label="Open menu" aria-expanded="false"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button><div class="breadcrumb"><span id="topbar-view">Workspace</span><em id="topbar-divider">/</em><div id="project-context"><button class="project-chip" id="project-chip" type="button" title="Switch project"><i class="color-dot" id="project-chip-dot"></i><span id="project-chip-title">Project</span><b>⌄</b></button></div></div>
-          <div class="top-actions"><span id="cloud-status" role="status"></span><button class="ghost-button" id="account-button" type="button">Sign in</button><span class="page-save-status"><span class="status-dot"></span><span id="topbar-status">Saved locally</span></span></div>
+          <button class="menu-button" id="menu-button" aria-controls="sidebar" type="button" aria-label="Open menu" aria-expanded="false"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button><div class="breadcrumb"><span id="topbar-view">Workspace</span><em id="topbar-divider">/</em><div id="project-context"><button class="project-chip" id="project-chip" type="button" title="Switch project"><i class="color-dot" id="project-chip-dot"></i><span id="project-chip-title">Project</span><b>⌄</b></button></div></div>
+          <div class="top-actions"><button class="ghost-button topbar-help" type="button" data-view="how" aria-label="Quick start guide" title="Quick start guide">?</button><span id="cloud-status" role="status"></span><button class="ghost-button" id="account-button" data-view="settings" type="button" aria-label="User settings" title="User settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></button><span class="page-save-status"><span class="status-dot"></span><span id="topbar-status">Saved locally</span></span></div>
         </header>
+        <section class="settings-view hidden" id="settings-view" aria-labelledby="settings-title">
+          <p class="eyebrow">Settings</p><h1 id="settings-title">Users</h1>
+          <section class="user-settings-card">
+            <div class="user-profile-heading"><span class="account-mark" id="settings-avatar" aria-hidden="true">L</span><div><h2 id="settings-user-name">Your profile</h2><p id="settings-user-email">Using this device</p></div></div>
+            <form id="user-preferences-form">
+              <label class="field-label" for="user-display-name">Display name</label>
+              <input class="ob-input" id="user-display-name" maxlength="80" autocomplete="nickname" placeholder="What should we call you?" aria-describedby="user-preference-note" />
+              <p id="user-preference-note">Personalizes Lattice on this device. Your Google account name stays unchanged.</p>
+              <div class="user-settings-actions"><button class="primary" type="submit">Save preferences</button><span id="user-preference-status" role="status"></span></div>
+            </form>
+            <div class="user-account-row"><div><h3>Account &amp; storage</h3><p id="settings-storage">Projects stay on this device.</p></div><button class="ghost-button" id="settings-account" type="button">Sign in with Google</button></div>
+          </section>
+        </section>
+
 
         <section class="projects-view hidden" id="projects-view" aria-labelledby="projects-view-title">
           <div class="projects-page-heading"><div><p class="eyebrow">YOUR PROJECTS</p><div class="heading-row"><h1 id="projects-view-title">Your projects</h1><span class="help-tip"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-6">?</button><span class="help-tip-text" role="tooltip" id="tip-6">Projects you touched most recently come first. Open one to keep going, or start something new.</span></span></div></div><button class="primary new-project-cta" data-new-project type="button">+ New project</button></div>
@@ -178,21 +202,23 @@
                 <textarea id="research-question" class="brief-input" rows="2" placeholder="What are you trying to find out?"></textarea>
                 <label class="field-label" for="working-hypothesis">Working hypothesis <span>optional</span></label>
                 <textarea id="working-hypothesis" class="brief-input small" rows="2" placeholder="What do you currently expect to be true?"></textarea>
-                <div class="research-bridge"><span>Explore the evidence</span><button class="ins-link" type="button" data-research-focus="question">Find papers →</button><button class="ins-link" type="button" data-research-focus="hypothesis">Explore hypothesis →</button></div>
+                <div class="research-bridge"><button class="ins-link" type="button" data-research-focus="question">Find related papers →</button></div>
                 <section class="record-version" aria-label="Record this version">
-                  <label class="field-label" for="version-note">What changed, and why? <span>optional</span></label>
+                  <details class="record-context"><summary>Add a note or evidence <span>optional</span></summary>
+                  <label class="field-label" for="version-note">What changed your thinking?</label>
                   <input class="ob-input" id="version-note" maxlength="300" placeholder="What changed your thinking?" />
                   <details class="version-links"><summary>Link the evidence behind this change <span id="version-link-count">(0 selected)</span></summary><div id="version-link-list"></div></details>
-                  <div class="record-row"><span id="version-status">No versions recorded yet.</span><button class="primary" id="record-version" type="button">Record this version</button></div>
+                  </details>
+                  <div class="record-row"><div><strong class="record-label">Save a milestone</strong><span id="version-status" role="status">Record your starting point.</span></div><button class="primary" id="record-version" type="button">Record this version</button></div>
                 </section>
                 </section>
-                <h3 class="subhead">History</h3>
+                <h3 class="subhead">Version history</h3>
                 <ol class="version-timeline" id="version-timeline"></ol>
-                <section class="rail-trail history-trail" aria-labelledby="memory-title">
-                  <p class="rail-label" id="memory-title">Research trail</p>
+                <details class="rail-trail history-trail">
+                  <summary id="memory-title">Research activity</summary>
                   <ol class="activity-list" id="activity-list" aria-live="polite"></ol>
                   <button class="rail-edit hidden" id="activity-toggle" type="button">Show all</button>
-                </section>
+                </details>
               </section>
 
               <section class="step-panel hidden insights-panel" data-panel="insights" aria-labelledby="judge-title">

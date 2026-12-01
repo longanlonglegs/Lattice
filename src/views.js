@@ -10,7 +10,7 @@ import { currentTab } from "./project-shell.js";
 import { webShown } from "./web/web-view.js";
 import { currentProject } from "./state.js";
 
-export const viewSections = { research: "#research-view", projects: "#projects-view", onboarding: "#onboarding-view", workspace: "#workspace", library: "#library-view", how: "#how-view", privacy: "#privacy-view" };
+export const viewSections = { settings: "#settings-view", research: "#research-view", projects: "#projects-view", onboarding: "#onboarding-view", workspace: "#workspace", library: "#library-view", how: "#how-view", privacy: "#privacy-view" };
 export let currentView = "workspace";
 export function showView(view) {
   if (view === "workspace" && !currentProject()) view = "projects"; // nothing to open yet
@@ -29,6 +29,7 @@ export function showView(view) {
   });
   const researchTab = tabs.querySelector('[data-view="research"]');
   if (view === "research") researchTab.setAttribute("aria-current", "page"); else researchTab.removeAttribute("aria-current");
+  if (view === "settings") $(".settings-nav").open = true;
   updateViewContext(view);
   if (view === "projects") { $("#projects-search").value = ""; renderProjectsGrid(); }
   if (view === "library") renderSourceLibrary();
@@ -38,11 +39,12 @@ export function showView(view) {
   window.scrollTo({ top: 0 });
 }
 export function updateViewContext(view) {
-  const labels = { research: "Research", projects: "Projects", onboarding: ob.mode === "create" ? "New project" : "Project settings", workspace: "Workspace", library: "Library", how: "How it works", privacy: "Privacy & data" };
+  const labels = { settings: "Settings / Users", research: "Research", projects: "Projects", onboarding: ob.mode === "create" ? "New project" : "Project settings", workspace: "Workspace", library: "Library", how: "How it works", privacy: "Privacy & data" };
   $("#topbar-view").textContent = labels[view] || "Workspace";
   const isWorkspace = view === "workspace" || (view === "research" && Boolean(currentProject()));
   $("#project-context").classList.toggle("hidden", !isWorkspace);
   $("#topbar-divider").classList.toggle("hidden", !isWorkspace);
-  $("#topbar-status").parentElement.classList.toggle("hidden", (view === "research" || Boolean(accountId)));
-  $("#topbar-status").textContent = { research: "Paper discovery", workspace: "Saved locally", projects: "Most recent first", library: "All saved sources", how: "Guide", privacy: "Local controls", onboarding: "Not saved until you finish" }[view] || "Saved locally";
+  $("#topbar-status").parentElement.classList.toggle("hidden", Boolean(accountId));
+  $("#topbar-status").textContent = view === "onboarding" ? "Unsaved changes" : "On this device";
+
 }
