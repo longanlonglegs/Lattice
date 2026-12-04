@@ -42,6 +42,10 @@ export async function syncCloud() {
     } catch (error) {
       if ([401, 409, 413].includes(error.status)) paused = true;
       status(error.status === 409 ? "Sync needs review" : "Saved on this device"); message(error.message);
+      if (error.status === 429 && !signingOut) {
+        clearTimeout(timer);
+        timer = setTimeout(() => { timer = null; syncCloud(); }, 10000);
+      }
     }
   })().finally(() => { running = null; });
   return running;

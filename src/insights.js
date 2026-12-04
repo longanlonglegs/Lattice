@@ -1,3 +1,4 @@
+import { serverFetch } from "./server-api.js";
 // The Insights tab, read off the idea web: where the sources stand overall, each hypothesis guess with the
 // evidence around it, and the contradictions and gaps that call for more research, ending on one next step. Every
 // section works from the web's cards and relations alone; the optional AI read adds written summaries that cite the
@@ -655,10 +656,10 @@ export async function analyzeEvidence() {
   try {
     let response;
     try {
-      response = await fetch("/api/evidence-analysis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: project.question, hypothesis: project.hypothesis, ...inputs }), signal: controller.signal });
+      response = await serverFetch("/api/evidence-analysis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: project.question, hypothesis: project.hypothesis, ...inputs }), signal: controller.signal });
     } catch (error) {
-      if (error.name === "AbortError") throw error;
-      throw new Error("Couldn’t reach the local Lattice server. Check that it is still running (npm start), then try again.");
+      if (error.name === "AbortError" || error.status) throw error;
+      throw new Error("Couldn’t reach Lattice. Check your connection, then try again.");
     }
     const payload = await response.json().catch(() => ({}));
     if (response.status === 503) noKey = true;

@@ -64,16 +64,17 @@ export function renderPipelineStatus() {
   const state = status.projectId === project.id ? status.state : "idle";
   const chip = $("#pipeline-status");
   chip.dataset.state = state;
-  chip.classList.toggle("hidden", !["no-key", "error", "limited"].includes(state));
+  chip.classList.toggle("hidden", !["no-key", "error", "limited", "sign-in"].includes(state));
   chip.textContent = {
     embedding: `Reading ideas… ${status.left} left`,
     relating: `Connecting ideas… ${status.left} pairs left`,
     done: "Ideas up to date",
     "no-key": "Server AI unavailable",
+    "sign-in": "Sign in to use AI",
     limited: "Server AI busy — try later",
     error: "Paused: couldn't reach the AI"
   }[state] || "Checking ideas…";
-  chip.title = state === "limited" ? "Shared AI usage limit reached. Please try again later." : state === "no-key" || state === "error" ? "Click to try again" : "Lattice finds how your ideas relate in the background";
+  chip.title = state === "sign-in" ? "Open user settings to sign in, or reload if your session expired." : state === "limited" ? "Shared AI usage limit reached. Please try again later." : state === "no-key" || state === "error" ? "Click to try again" : "Lattice finds how your ideas relate in the background";
 }
 
 export function openDrawer() {

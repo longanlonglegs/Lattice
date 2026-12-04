@@ -2,8 +2,20 @@ const { Storage } = require("@google-cloud/storage");
 const { sendJson, readJson } = require("./json");
 const stores = ["projects", "sources", "cards", "meta", "texts", "embeddings", "edges", "annotations", "versions"];
 function validRecords(records) {
-  return records && Object.keys(records).length === stores.length && stores.every(key => Array.isArray(records[key])) &&
-    records.projects.every(project => typeof project?.id === "string" && typeof project.title === "string");
+  if (!records || Array.isArray(records) || Object.keys(records).length !== stores.length || !stores.every(key => Array.isArray(records[key]) && records[key].length <= 50000)) return false;
+  const validId = value => typeof value === "string" ? value.length > 0 && value.length <= 512 : typeof value === "number" && Number.isFinite(value);
+  for (const name of stores) {
+    const seen = new Set();
+    for (const record of records[name]) {
+      if (!record || typeof record !== "object" || Array.isArray(record)) return false;
+      const fields = name === "meta" ? ["key"] : name === "texts" ? ["sourceId"] : ["sources", "cards"].includes(name) ? ["projectId", "id"] : ["id"];
+      if (!fields.every(key => validId(record[key]))) return false;
+      const id = JSON.stringify(fields.map(key => record[key]));
+      if (seen.has(id)) return false;
+      seen.add(id);
+    }
+  }
+  return records.projects.every(project => typeof project.id === "string" && typeof project.title === "string");
 }
 function createCloudWorkspace({ auth, bucketName = process.env.WORKSPACE_BUCKET, storage = new Storage() }) {
   return async (req, res) => {
@@ -19,6 +31,7 @@ function createCloudWorkspace({ auth, bucketName = process.env.WORKSPACE_BUCKET,
         let metadata;
         try { [metadata] = await file.getMetadata(); }
         catch (error) { if (Number(error.code) !== 404) throw error; sendJson(res, 200, { generation: "0", records: null }); return; }
+        if (Number(metadata.size) > 20 * 1024 * 1024) throw new Error("Stored workspace exceeds the size limit");
         // If this generation disappears during a concurrent save, retry later rather than returning an empty workspace.
         const [bytes] = await bucket.file(name, { generation: metadata.generation }).download();
         sendJson(res, 200, { generation: metadata.generation, records: JSON.parse(bytes.toString()) });
@@ -35,6 +48,7 @@ function createCloudWorkspace({ auth, bucketName = process.env.WORKSPACE_BUCKET,
     } catch (error) {
       if (Number(error.code) === 412) sendJson(res, 409, { error: "Another device saved newer changes. Your work is safe in this browser. Download a backup before loading the cloud version." });
       else if (error.message === "Request too large") sendJson(res, 413, { error: "This workspace exceeds the 20 MB cloud saving limit. Export a backup and reduce its size." });
+      else if (error.status) sendJson(res, error.status, { error: error.message });
       else sendJson(res, 503, { error: "Cloud saving is temporarily unavailable. Your changes are still in this browser." });
     }
   };

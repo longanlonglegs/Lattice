@@ -1,3 +1,4 @@
+import { serverFetch } from "./server-api.js";
 import { projectResearchNeeds } from "./insights.js";
 import { $, escapeHtml } from "./util.js";
 import { currentProject } from "./state.js";
@@ -118,7 +119,7 @@ async function loadRecommendations() {
   $("#research-results").setAttribute("aria-busy", "true");
   $("#research-results").innerHTML = '<div class="research-empty">Following the topics in your hypothesis and reading…</div>';
   const results = await Promise.allSettled(snapshot.plans.map(async plan => {
-    const response = await fetch("/api/research", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: plan.query, recent }), signal: controller.signal });
+    const response = await serverFetch("/api/research", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: plan.query, recent }), signal: controller.signal });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Paper search is unavailable.");
     return data.papers;
@@ -127,7 +128,7 @@ async function loadRecommendations() {
   $("#research-results").removeAttribute("aria-busy");
   const successful = results.filter(result => result.status === "fulfilled");
   if (!successful.length) {
-    $("#research-status").textContent = "Couldn't load your reading list. Try a search or reopen Research to retry.";
+    $("#research-status").textContent = results.find(result => result.status === "rejected" && [401, 403].includes(result.reason?.status))?.reason.message || "Couldn't load your reading list. Try a search or reopen Research to retry.";
     $("#research-results").innerHTML = '<div class="research-empty"><h3>Paper discovery is unavailable.</h3><p>Your project is safe. You can still use the links under Look further.</p></div>';
     revision = ""; // retry on the next visit, rather than caching a failure
     return;
@@ -155,7 +156,7 @@ async function searchPapers() {
   $("#research-results").innerHTML = '<div class="research-empty">Searching Crossref…</div>';
   papers = [];
   try {
-    const response = await fetch("/api/research", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, recent: $("#research-period").value === "recent" }), signal: controller.signal });
+    const response = await serverFetch("/api/research", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, recent: $("#research-period").value === "recent" }), signal: controller.signal });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Paper search is unavailable.");
     if (request !== controller) return;

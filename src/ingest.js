@@ -1,3 +1,4 @@
+import { serverFetch } from "./server-api.js";
 // Adding evidence: links, files, pasted text, and browser captures, then card extraction.
 import { $, toast, plural } from "./util.js";
 import { nextCardId, card, currentProject, persist, saveWorkspace, recordActivity } from "./state.js";
@@ -32,7 +33,7 @@ export function capPages(pages) {
 export async function extractCards(project, source, pages, mode, signal) {
   const capped = capPages(pages);
   try {
-    const response = await fetch("/api/extract-cards", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, title: source.title, url: source.originalUrl || "", question: project.question, hypothesis: project.hypothesis, guesses: webCards(project).filter(item => item.origin === "hypothesis").map(item => item.claim), pages: capped.pages, truncated: capped.truncated }), signal });
+    const response = await serverFetch("/api/extract-cards", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, title: source.title, url: source.originalUrl || "", question: project.question, hypothesis: project.hypothesis, guesses: webCards(project).filter(item => item.origin === "hypothesis").map(item => item.claim), pages: capped.pages, truncated: capped.truncated }), signal });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || "AI extraction is unavailable");
     if (!payload.cards?.length) throw new Error("AI found no passages it could anchor");
@@ -169,7 +170,7 @@ export function addUrlSource() {
       setNote("Reading link…");
       let fetched;
       try {
-        const response = await fetch("/api/fetch-source", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: value }), signal });
+        const response = await serverFetch("/api/fetch-source", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: value }), signal });
         fetched = await response.json().catch(() => ({}));
         if (!response.ok || !fetched.pages?.length) throw new Error(fetched.error || "Lattice couldn't read that link");
       } catch (error) {

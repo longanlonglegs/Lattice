@@ -1,3 +1,4 @@
+import { serverFetch } from "./server-api.js";
 // The relationship pipeline: finds how the project's ideas relate, in the background, with no button.
 // 1. embed ideas that have no embedding for their current wording, 2. pick each idea's most similar
 // ideas from other sources, 3. skip pairs already judged, 4. ask the AI about the rest, 20 at a time.
@@ -54,7 +55,7 @@ export function projectEdges(project) {
 }
 
 async function post(url, body) {
-  const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const response = await serverFetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) { const error = new Error(payload.error || "request failed"); error.status = response.status; throw error; }
   return payload;
@@ -128,7 +129,7 @@ async function runSafely() {
     await run();
   } catch (error) {
     console.warn("Relationship pipeline paused:", error.message);
-    setStatus({ projectId: currentProject()?.id || null, state: error.status === 429 ? "limited" : error.status === 503 ? "no-key" : "error", left: 0 });
+    setStatus({ projectId: currentProject()?.id || null, state: error.status === 401 || error.status === 403 ? "sign-in" : error.status === 429 ? "limited" : error.status === 503 ? "no-key" : "error", left: 0 });
   } finally {
     running = false;
     if (runAgain) { runAgain = false; schedulePipeline(); }

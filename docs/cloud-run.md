@@ -2,8 +2,7 @@
 
 Public URL: https://lattice-441375003667.asia-southeast1.run.app
 
-Lattice runs as a Node container. Browser projects remain in each visitor's IndexedDB;
-this deployment does not add accounts or cloud project syncing.
+Lattice runs as a Node container, with Google sign-in and private account snapshots in Cloud Storage. Browser-only projects remain in IndexedDB.
 
 - Project: `river-key-455406-r2`
 - Region: `asia-southeast1` (Singapore)
@@ -30,15 +29,15 @@ allowlist of public files, not the repository contents.
 
 ## AI configuration
 
-The initial deployment has no OpenAI API key. Research search works without one;
-AI analysis and relationship generation require `OPENAI_API_KEY` on the server.
-Store that key in Google Secret Manager and grant this runtime identity access to
-that individual secret, then bind it to the Cloud Run environment variable.
-Never put the key in the client code, image, Git, or these instructions.
+The runtime needs `OPENAI_API_KEY`, `GOOGLE_CLIENT_ID`, `SESSION_SECRET`,
+`APP_ORIGIN`, and `WORKSPACE_BUCKET`. Keys and the session secret stay in Secret
+Manager. Never put them in client code, images, Git, or documentation.
 
-Before enabling a shared paid AI key for anonymous visitors, decide on access and
-usage controls. The current app has no user authentication or per-user AI quotas.
-A maximum instance count is not a spending cap.
+Hosted AI, paper search, DOI lookup and URL import now require a verified Google
+session, a matching account header, and same-origin CSRF protection. Missing auth
+configuration fails closed. The landing page, sign-in, help and local/manual work
+remain available. Local development needs its own OAuth client/origin and test
+bucket to exercise hosted features; there is no anonymous production bypass.
 
 Opening the hosted URL starts a separate browser workspace. Use the app's backup
 export/import to move an existing localhost project to the hosted origin.
@@ -47,7 +46,36 @@ export/import to move an existing localhost project to the hosted origin.
 
 The runtime reads `OPENAI_API_KEY` from the `lattice-openai-api-key` Secret Manager secret. Only the runtime service account has been granted access to this secret. Add the key using the Google Cloud console; never put it in frontend code or source control.
 
-All five AI endpoints share an in-memory allowance: 40 requests per 10 minutes, 200 per rolling day, and 4 simultaneous requests. Rejected requests return HTTP 429 with Retry-After. This counts requests, not tokens or money, resets on process restart, and is separate per instance/revision. It is not a hard spending cap or a per-user quota. Keep max instances at 1 for this beta; use persistent quotas and authentication before a wider launch.
+All five AI endpoints reserve allowance in `security/ai-usage.json` in the workspace
+bucket before contacting OpenAI. Defaults: **200 requests per rolling 24 hours
+across the service, 100 per account, 40 per 10 minutes globally, 20 per account**.
+Generation-conditional writes share these limits across instances and restarts.
+Storage failures fail closed with 503; limits return 429 and Retry-After. The
+ledger contains timestamps and SHA-256 account identifiers, not research content.
+Entries older than 24 hours are removed on the next successful reservation;
+provider recovery retention may retain prior ledger copies. Do not delete this
+object to troubleshoot an outage: doing so resets the allowance.
+
+Failed provider attempts consume allowance. These are request limits, not a
+currency spending cap. Responses requests use `store: false`, a maximum of 8,000
+output tokens and a 90-second timeout; embeddings time out after 30 seconds.
+`store: false` does not remove provider abuse-monitoring retention.
+
+Per-process concurrency/backpressure also bounds AI (4 in flight), URL imports
+(2 globally, 1 per account; 20 per account per 10 minutes), searches (60 per
+account per 10 minutes), cloud sync (600 per account per 10 minutes, one snapshot
+request at a time per instance to bound memory; busy saves retry), and sign-in
+POSTs (30 globally per minute). These extra guards reset on restart; only the AI
+ledger is durable. Keep max instances at 1 for the beta. Edge-level bot/DDoS
+controls and a provider-side budget policy remain separate operational work.
+
+URL imports allow only public HTTP(S) destinations on standard ports, with all
+DNS answers checked and the connection pinned to a verified address. Redirects
+and citation PDF links receive the same checks. Downloads stop at 25 MiB, reject
+compressed bodies and have a 25-second deadline per fetch chain. PDF and HTML
+parsing run in workers with a 15-second deadline and bounded JS heap. PDF parsing
+stops at 100 pages; extracted text stops at 60,000 characters. Workers are not an
+OS sandbox or a total native-memory guarantee.
 
 ## Google sign-in and account syncing
 

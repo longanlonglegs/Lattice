@@ -1,3 +1,4 @@
+import { serverFetch } from "./server-api.js";
 // The project workspace: sources (with their details), activity trail, rendering, and Markdown export.
 import { $, escapeHtml, toast, plural, relativeTime } from "./util.js";
 import { currentProject, saveWorkspace, persist, sourceKind, isOwnWork } from "./state.js";
@@ -40,7 +41,7 @@ async function fillFromDoi(form) {
   const button = form.querySelector("[data-meta-doi]");
   button.disabled = true; button.textContent = "Looking up…";
   try {
-    const response = await fetch("/api/lookup-doi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ doi }) });
+    const response = await serverFetch("/api/lookup-doi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ doi }) });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok || !payload.meta) throw new Error(payload.error || "Lattice couldn't look up that DOI");
     const meta = cleanMeta(payload.meta);

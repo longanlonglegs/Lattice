@@ -41,7 +41,7 @@ function createAuth({ clientId = process.env.GOOGLE_CLIENT_ID, secret = process.
     if (!csrf(req)) { sendJson(res, 403, { error: "Please refresh the page and try again." }); return; }
     if (pathname.endsWith("logout")) { res.setHeader("Set-Cookie", cookie(sessionName, "", 0)); sendJson(res, 200, { ok: true }); return; }
     try {
-      const body = await readJson(req);
+      const body = await readJson(req, 20000);
       if (typeof body.credential !== "string" || body.credential.length > 16000) throw new Error("Invalid credential");
       const payload = await verifyToken(body.credential);
       if (!payload || payload.nonce !== req.headers["x-csrf-token"] || !/^[a-zA-Z0-9_-]{1,128}$/.test(payload.sub) || !payload.email_verified) throw new Error("Invalid identity");

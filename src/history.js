@@ -1,3 +1,4 @@
+import { serverFetch } from "./server-api.js";
 // Question & history tab: recorded versions of the question and hypothesis, and the hypothesis guesses.
 import { $, escapeHtml, toast } from "./util.js";
 import { card, currentProject, nextCardId, persist, recordActivity, saveWorkspace } from "./state.js";
@@ -21,7 +22,7 @@ function save(project) {
 
 async function splitGuesses(project, hypothesis) {
   try {
-    const response = await fetch("/api/split-hypothesis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: project.question, hypothesis }) });
+    const response = await serverFetch("/api/split-hypothesis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: project.question, hypothesis }) });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok || !payload.guesses?.length) throw new Error(payload.error || "AI splitting is unavailable");
     return { method: "ai", guesses: payload.guesses };

@@ -12,9 +12,12 @@ function outputText(response) {
 async function callOpenAI(instructions, payload, name, schema) {
   const response = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
+    signal: AbortSignal.timeout(90000),
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
     body: JSON.stringify({
       model: process.env.OPENAI_MODEL || "gpt-5-mini",
+      store: false,
+      max_output_tokens: 8000,
       instructions,
       input: [{ role: "user", content: [{ type: "input_text", text: JSON.stringify(payload) }] }],
       text: { format: { type: "json_schema", name, strict: true, schema } }
@@ -32,6 +35,7 @@ async function callOpenAI(instructions, payload, name, schema) {
 async function callEmbeddings(texts) {
   const response = await fetch("https://api.openai.com/v1/embeddings", {
     method: "POST",
+    signal: AbortSignal.timeout(30000),
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
     body: JSON.stringify({ model: process.env.OPENAI_EMBEDDING_MODEL || "text-embedding-3-small", input: texts, dimensions: 512 })
   });

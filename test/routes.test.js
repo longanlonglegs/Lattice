@@ -20,6 +20,8 @@ for (const [mode, prompt] of [["content", "contentExtractionPrompt"], ["experime
     assert.equal(calls[0].instructions, prompts[prompt]);
     assert.equal(calls[0].text.format.name, "lattice_card_extraction");
     assert.equal(calls[0].text.format.strict, true);
+    assert.equal(calls[0].store, false);
+    assert.equal(calls[0].max_output_tokens, 8000);
     assert.equal(body.cards.length, 1);
   });
 }

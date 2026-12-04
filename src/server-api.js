@@ -1,0 +1,16 @@
+import { accountId } from "./db.js";
+
+let pendingSession;
+function failure(message, status) { return Object.assign(new Error(message), { status }); }
+
+// Refresh the session before sending research. Account binding prevents an old
+// tab from sending its project under a different Google account's session.
+export async function serverFetch(path, options = {}) {
+  if (!accountId) throw failure("Sign in with Google to use server AI, paper search, and link imports. Your existing work stays on this device.", 401);
+  pendingSession ||= fetch("/api/auth/session", { cache: "no-store", signal: AbortSignal.timeout(10000) })
+    .then(async response => { if (!response.ok) throw failure("Could not check your sign-in. Please try again.", response.status); return response.json(); })
+    .finally(() => { pendingSession = null; });
+  const session = await pendingSession;
+  if (!session.enabled || session.user?.id !== accountId) throw failure("Your sign-in changed or expired. Reload and sign in before continuing.", 401);
+  return fetch(path, { ...options, headers: { ...options.headers, "Content-Type": "application/json", "X-CSRF-Token": session.csrf, "X-Lattice-Account": accountId } });
+}

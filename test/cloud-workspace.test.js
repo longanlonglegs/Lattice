@@ -1,8 +1,17 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { Readable } = require("node:stream");
-const { createCloudWorkspace } = require("../server/cloud-workspace");
+const { createCloudWorkspace, validRecords } = require("../server/cloud-workspace");
 const records = Object.fromEntries(["projects", "sources", "cards", "meta", "texts", "embeddings", "edges", "annotations", "versions"].map(name => [name, []]));
+test("workspace snapshots reject malformed and duplicate storage keys", () => {
+  assert.equal(validRecords(records), true);
+  assert.equal(validRecords({ ...records, cards: [null] }), false);
+  assert.equal(validRecords({ ...records, cards: [{ id: 1 }] }), false);
+  assert.equal(validRecords({ ...records, meta: [{ key: "workspace" }, { key: "workspace" }] }), false);
+  assert.equal(validRecords({ ...records, texts: [{ sourceId: "paper", pages: [] }] }), true);
+  assert.equal(validRecords({ ...records, cards: [{ projectId: "project", id: 123, claim: "A claim" }] }), true);
+  assert.equal(validRecords({ ...records, unknown: [] }), false);
+});
 function response() { return { writeHead(code) { this.status = code; }, end(value) { this.body = JSON.parse(value); } }; }
 function request(id, generation = "0") { return Object.assign(Readable.from([Buffer.from(JSON.stringify({ records, generation }))]), { method: "PUT", headers: { "x-lattice-account": id } }); }
 test("cloud access is authenticated, account-bound, and conditional on the last saved generation", async () => {
