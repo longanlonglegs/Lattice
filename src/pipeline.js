@@ -129,7 +129,7 @@ async function runSafely() {
     await run();
   } catch (error) {
     console.warn("Relationship pipeline paused:", error.message);
-    setStatus({ projectId: currentProject()?.id || null, state: error.status === 401 || error.status === 403 ? "sign-in" : error.status === 429 ? "limited" : error.status === 503 ? "no-key" : "error", left: 0 });
+    setStatus({ projectId: currentProject()?.id || null, state: error.code === "consent_required" ? "privacy" : error.status === 401 || error.status === 403 ? "sign-in" : error.status === 429 ? "limited" : error.status === 503 ? "no-key" : "error", left: 0 });
   } finally {
     running = false;
     if (runAgain) { runAgain = false; schedulePipeline(); }

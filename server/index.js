@@ -45,15 +45,17 @@ function createServer({ auth = createAuth(), reserveAi = createAiQuota(), servic
       return req.method === "POST" ? limitLogin("login", req, res, run) : run();
     }
     if (pathname === "/api/workspace") {
-      const user = auth.user(req);
+      const user = await auth.user(req);
       if (!user) return cloudWorkspace(req, res);
       return limitWorkspace(user.id, req, res, cloudWorkspace);
     }
     const service = aiRoutes[pathname] || { "/api/research": researchRoute, "/api/fetch-source": fetchSource, "/api/lookup-doi": lookupDoiRoute }[pathname];
     if (service) {
       if (req.method !== "POST") { sendJson(res, 405, { error: "Method not allowed" }); return; }
-      const user = authorize(req, res);
+      const user = await authorize(req, res);
       if (!user) return;
+      const permission = aiRoutes[pathname] ? "ai" : pathname === "/api/fetch-source" ? null : "search";
+      if (permission && !user.permissions?.[permission]) { sendJson(res, 403, { error: `Enable ${permission === "ai" ? "AI assistance" : "paper discovery"} in Privacy & data to continue.`, code: "consent_required" }); return; }
       const run = async () => {
         // Validate and bound input before charging the durable allowance.
         req.jsonBody = await readJson(req, aiRoutes[pathname] ? 1024 * 1024 : 8192);

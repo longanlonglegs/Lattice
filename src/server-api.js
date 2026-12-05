@@ -1,4 +1,4 @@
-import { accountId } from "./db.js";
+import { accountId, accountEpoch } from "./db.js";
 import { tutorialMode } from "./tutorial/mode.js";
 
 let pendingSession;
@@ -16,5 +16,8 @@ export async function serverFetch(path, options = {}) {
     .finally(() => { pendingSession = null; });
   const session = await pendingSession;
   if (!session.enabled || session.user?.id !== accountId) throw failure("Your sign-in changed or expired. Reload and sign in before continuing.", 401);
-  return fetch(path, { ...options, headers: { ...options.headers, "Content-Type": "application/json", "X-CSRF-Token": session.csrf, "X-Lattice-Account": accountId } });
+  if (session.epoch !== accountEpoch || session.deleting) throw failure("Your account data changed. Reload before continuing.", 401);
+  const permission = ["/api/research", "/api/lookup-doi"].includes(path) ? "search" : path === "/api/fetch-source" ? null : "ai";
+  if (permission && !session.permissions?.[permission]) throw Object.assign(failure(`Enable ${permission === "ai" ? "AI assistance" : "paper discovery"} in Privacy & data to continue.`, 403), { code: "consent_required" });
+  return fetch(path, { ...options, headers: { ...options.headers, "Content-Type": "application/json", "X-CSRF-Token": session.csrf, "X-Lattice-Account": accountId, "X-Lattice-Epoch": accountEpoch } });
 }

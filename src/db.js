@@ -5,10 +5,27 @@
 import { tutorialMode, tutorialDb } from "./tutorial/mode.js";
 let DB_NAME = tutorialMode ? tutorialDb : "lattice";
 export let accountId = null;
-export function configureAccount(id) {
+export let accountEpoch;
+export function configureAccount(id, epoch) {
   if (opening) throw new Error("Choose the account before opening storage");
   accountId = tutorialMode ? null : id || null;
-  DB_NAME = tutorialMode ? tutorialDb : accountId ? `lattice-account-${accountId}` : "lattice";
+  accountEpoch = tutorialMode ? undefined : epoch;
+  DB_NAME = tutorialMode ? tutorialDb : accountId ? `lattice-account-${accountId}${epoch && epoch !== "legacy" ? `-${epoch}` : ""}` : "lattice";
+}
+let closed = false;
+export async function removeAccountCache() {
+  if (!accountId) return;
+  closed = true;
+  if (opening) (await opening).close();
+  const prefix = `lattice-account-${accountId}`;
+  const databases = indexedDB.databases ? await indexedDB.databases() : [{ name: DB_NAME }, { name: prefix }];
+  await Promise.all(databases.filter(db => db.name === prefix || db.name?.startsWith(`${prefix}-`)).map(db => new Promise((resolve, reject) => {
+    const request = indexedDB.deleteDatabase(db.name);
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error("Close other Lattice tabs, then reload to finish clearing this device."));
+  })));
+  localStorage.removeItem(`lattice-user-preferences-${accountId}`);
 }
 export function markChange(tx) {
   if (!accountId) return;
@@ -41,6 +58,7 @@ export const allStores = [...workspaceStores, "texts", "embeddings", "edges", "a
 
 let opening = null;
 function open() {
+  if (closed) return Promise.reject(new Error("Account storage is closed. Reload before continuing."));
   opening ||= new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {

@@ -20,7 +20,7 @@ test("cloud access is authenticated, account-bound, and conditional on the last 
   const storage = { bucket: () => ({ file(name) { return { metadata: {}, async save(bytes, options) { seen = { name, options }; if (String(options.preconditionOpts.ifGenerationMatch) !== generation) throw Object.assign(new Error(), { code: 412 }); generation = "1"; this.metadata.generation = generation; data.set(name, bytes); } }; } }) };
   const route = createCloudWorkspace({ auth: { user: () => user, csrf: () => csrf }, bucketName: "private", storage });
   let result = response(); await route(request("a"), result); assert.equal(result.status, 401);
-  user = { id: "a" }; result = response(); await route(request("b"), result); assert.equal(result.status, 401); assert.equal(data.size, 0);
+  user = { id: "a", permissions: { cloud: true } }; result = response(); await route(request("b"), result); assert.equal(result.status, 401); assert.equal(data.size, 0);
   csrf = false; result = response(); await route(request("a"), result); assert.equal(result.status, 403); csrf = true;
   result = response(); await route(request("a"), result); assert.equal(result.status, 200); assert.equal(seen.name, "users/a/workspace.json"); assert.equal(result.body.generation, "1");
   result = response(); await route(request("a"), result); assert.equal(result.status, 409); assert.equal(data.size, 1);

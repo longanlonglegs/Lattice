@@ -4,6 +4,8 @@ import { storageKey, workspace, setWorkspace, persist, saveNow, flushSaves, next
 import { accountId, allStores, workspaceStores, readStores, replaceStores, clearAll, readProjectRecords, putRecords } from "./db.js";
 import { isProjectBundle, migrateWorkspace, remapProjectBundle } from "./records.js";
 import { openProject } from "./projects.js";
+import { confirmDeleteAccountData, renderAccountPrivacy } from "./account.js";
+import { confirmAction } from "./confirm-action.js";
 
 // Stores outside the workspace itself (full texts now; embeddings, edges, annotations, and versions later).
 const extraStores = allStores.filter(name => !workspaceStores.includes(name));
@@ -13,11 +15,13 @@ import { resetPipeline } from "./pipeline.js";
 import { resetWeb } from "./web/web-view.js";
 
 export function renderPrivacy() {
-  $("#delete-workspace").textContent = accountId ? "Delete account projects" : "Delete local data";
+  renderAccountPrivacy();
+  $("#delete-workspace").textContent = accountId ? "Delete account data" : "Delete local data";
+  $("#privacy-delete-note").textContent = accountId ? "Remove all account research from active cloud storage and this browser. This signs out every device." : "Remove guest projects and sources from this browser. Export a backup first.";
   const projects = workspace.projects.length;
   const sources = workspace.projects.reduce((total, project) => total + project.sources.length, 0);
   const cards = workspace.projects.reduce((total, project) => total + project.cards.length, 0);
-  $("#local-data-summary").textContent = `${plural(projects, "project")}, ${plural(sources, "source")}, and ${plural(cards, "research card")} ${accountId ? "are saved for this account, with cloud syncing." : "are stored only in this browser profile."}`;
+  $("#local-data-summary").textContent = `${plural(projects, "project")} · ${plural(sources, "source")} · ${plural(cards, "card")} on this device`;
   const select = $("#export-project-select");
   const previous = select.value;
   select.innerHTML = projectsByRecent().map(project => `<option value="${escapeHtml(project.id)}">${escapeHtml(project.title)}</option>`).join("");
@@ -90,11 +94,13 @@ export async function restoreBackup(file) {
   $("#restore-input").value = "";
 }
 export async function deleteWorkspace() {
-  if (!window.confirm(accountId ? "Delete every project, source, card, and activity in this account? This deletion will sync to the cloud. Download a backup first." : "Delete every local Lattice project, source, card, and activity record from this browser? This cannot be undone unless you have a backup.")) return;
+  if (accountId) return confirmDeleteAccountData();
+  confirmAction({ title: "Delete local research?", description: "All guest projects, sources, cards and notes in this browser will be removed. Download a backup first. This cannot be undone.", typed: true, label: "Delete local data", run: async () => {
   await flushSaves();
   await clearAll();
   if (!accountId) { localStorage.removeItem(storageKey); localStorage.removeItem("lattice-phase-zero-session"); }
   setWorkspace({ activeId: null, projects: [] });
   resetPipeline(); resetWeb();
   persist(); renderProject(); showView("projects"); toast("Local workspace deleted.");
+  } });
 }

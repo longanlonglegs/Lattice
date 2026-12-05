@@ -83,4 +83,50 @@ Google Identity Services web client: `441375003667-hik37kupo1t92m8ornun2i5725bsi
 
 `WORKSPACE_BUCKET=lattice-441375003667-workspaces` is private, uses uniform access and public access prevention, and grants the runtime `roles/storage.objectUser`. Storage paths derive only from the verified account ID; requests must also match the active account header. Each account has one JSON workspace snapshot, capped at 20 MB. Writes require CSRF protection and a matching Cloud Storage generation, so conflicting devices return 409 rather than overwriting each other. This is snapshot syncing on edits and page load, not simultaneous collaborative editing. Users resolve conflicts with a backup and Load cloud version.
 
-Browser IndexedDB caches are separated by Google account ID. Guest projects stay in the original database; the account dialog can explicitly copy them into an empty account. Existing accounts can use project export/import. A browser lock prevents two tabs editing the same account cache at once. Sign-out clears the session but retains that account's local cache; the public privacy page explains this. Server owners retain administrative access to the storage bucket. Cloud deletion replaces live snapshots; provider recovery retention can retain previous copies temporarily.
+Browser IndexedDB caches are separated by Google account ID. Guest projects stay in the original database; the account dialog can explicitly copy them into an empty account. Existing accounts can use project export/import. A browser lock prevents two tabs editing the same account cache at once. Sign-out now revokes the session server-side and clears the account cache in the current browser. Server owners retain administrative access to the storage bucket. Cloud deletion replaces live snapshots; provider recovery retention can retain previous copies temporarily.
+
+
+## Stage 2: privacy controls and deployment notes
+
+The account control ledger lives at `security/accounts/<sha256-google-id>.json` in
+`WORKSPACE_BUCKET`. It stores versioned permissions, at most ten session hashes
+and expiry times, a storage epoch, and minimal deletion metadata. Conditional GCS
+writes prevent concurrent logins or settings updates from losing revocations.
+Storage failures fail closed. No additional IAM grants or secrets are needed.
+
+**Rollout:** legacy stateless cookies no longer authenticate. Existing users must
+sign in again and explicitly enable AI assistance, paper discovery and cloud
+saving in Settings → Privacy & data. Existing research is not deleted. The initial
+`legacy` cache epoch reuses the existing account database. Enabling cloud saving
+reconciles its generation with the saved cloud snapshot before uploading; conflicts
+pause syncing and offer backup/load controls. Account data deletion changes the
+epoch so a subsequent sign-in cannot reuse a deleted account's cached workspace.
+
+`POST /api/auth/preferences`, `/logout`, `/logout-all`, and `/delete-data` require
+CSRF protection, an exact account and epoch header, and a live durable session.
+AI and search check their separate permissions before reading the request payload
+or charging quota. Workspace PUT requires cloud consent; GET remains available
+for a user-requested download of an existing cloud copy.
+
+Deletion first disables services and revokes other sessions, then conditionally
+replaces the live workspace with an empty tombstone (even if no snapshot existed).
+It finishes by rotating the storage epoch, resetting permissions and revoking the
+remaining session. In-flight stale saves fail generation checks. Workspace
+metadata is read before rechecking the deletion fence, so a delayed duplicate
+deletion cannot remove a new workspace. Failure leaves deletion fenced and
+retryable from the same session or after Google reauthentication. Keep deletion
+markers: removing them can permit old browser caches to be reused.
+
+The browser records confirmed cleanup intent before sign-out/deletion, closes its
+IndexedDB connection, removes account databases and the local display name, then
+reloads. Interrupted cleanup resumes on reload. The updated app also clears the
+last account cache when a session check returns signed out. Guest storage stays
+separate. Remote sign-out blocks future server requests but cannot erase offline
+browser copies. Legacy clients must reload to use the new controls.
+
+Bucket recovery retention was checked on **5 December 2026**: location
+`ASIA-SOUTHEAST1`, soft-delete duration **604800 seconds (7 days)**, no configured
+object versioning or retention lock. Active deletion does not purge provider
+recovery copies. Review the public privacy page if these settings change. There
+is no automatic project inactivity deletion. This release does not establish
+OpenAI Zero Data Retention or institutional/legal clearance for school deployment.

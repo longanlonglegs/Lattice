@@ -30,7 +30,7 @@ export function showView(view) {
   });
   const researchTab = tabs.querySelector('[data-view="research"]');
   if (view === "research") researchTab.setAttribute("aria-current", "page"); else researchTab.removeAttribute("aria-current");
-  if (view === "settings") $(".settings-nav").open = true;
+  if (view === "settings" || view === "privacy") $(".settings-nav").open = true;
   updateViewContext(view);
   if (view === "projects") { $("#projects-search").value = ""; renderProjectsGrid(); }
   if (view === "library") renderSourceLibrary();
