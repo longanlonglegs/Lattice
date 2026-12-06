@@ -43,6 +43,7 @@ export function updateViewContext(view) {
   const labels = { settings: "Settings / Users", research: "Research", projects: "Projects", onboarding: ob.mode === "create" ? "New project" : "Project settings", workspace: "Workspace", library: "Library", how: "How it works", privacy: "Privacy & data" };
   $("#topbar-view").textContent = labels[view] || "Workspace";
   const isWorkspace = view === "workspace" || (view === "research" && Boolean(currentProject()));
+  $(".topbar .ws-header-actions").classList.toggle("hidden", !isWorkspace);
   $("#project-context").classList.toggle("hidden", !isWorkspace);
   $("#topbar-divider").classList.toggle("hidden", !isWorkspace);
   $("#topbar-status").parentElement.classList.toggle("hidden", Boolean(accountId));

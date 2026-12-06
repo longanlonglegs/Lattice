@@ -68,7 +68,7 @@ export function renderResearchNeeds() {
     const category = need.ai ? "Evidence gap" : need.kind === "Untested" ? "Untested hypothesis" : "Independent evidence";
     return `<article class="research-topic"><div class="research-topic-main"><div><span class="research-topic-kind">${category}</span><h3>${escapeHtml(title)}</h3></div><button class="ins-link" type="button" data-research-query="${escapeHtml(`${title} ${need.research || ""}`)}" data-research-from="project needs">Find papers →</button></div><details class="research-topic-details"><summary>Why this topic?</summary><p>${escapeHtml(need.explanation)}</p>${need.research ? `<p><strong>Look for:</strong> ${escapeHtml(need.research)}</p>` : ""}</details></article>`;
   };
-  $("#research-needs-list").innerHTML = needs.length ? `<div class="research-topics">${needs.slice(0, 3).map(card).join("")}</div>${needs.length > 3 ? `<details class="research-more-topics"><summary>Show ${needs.length - 3} more topics</summary><div class="research-topics">${needs.slice(3).map(card).join("")}</div></details>` : ""}` : '<p class="research-caption">Your research topics will appear here as you add evidence.</p>';
+  $("#research-needs-list").innerHTML = needs.length ? `<div class="research-topics">${needs.slice(0, 3).map(card).join("")}</div>${needs.length > 3 ? `<details class="research-more-topics"><summary>Show ${needs.length - 3} more topics</summary><div class="research-topics">${needs.slice(3).map(card).join("")}</div></details>` : ""}` : '<p class="research-caption">Add evidence to see what your project still needs.</p>';
 }
 
 export function renderResearch() {
@@ -87,7 +87,7 @@ export function renderResearch() {
     $("#research-query").value = "";
     $("#research-status").textContent = "";
     if (context.plans.length) loadRecommendations();
-    else $("#research-results").innerHTML = '<div class="research-empty"><span aria-hidden="true">↗</span><h3>A reading list that grows with you.</h3><p>Add a hypothesis or papers to your project, or search for a topic above.</p></div>';
+    else $("#research-results").innerHTML = '<div class="research-empty"><h3>Find your first paper.</h3><p>Search above, or add a hypothesis to get project-specific suggestions.</p></div>';
   } else if (personalized && context.plans.length && !$("#research-results").hasAttribute("aria-busy")) loadRecommendations();
   else if (papers.length) renderPapers();
   updateResearchHeading();

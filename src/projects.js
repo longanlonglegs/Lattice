@@ -37,7 +37,7 @@ export function renderProjectsGrid() {
       </button>
       <div class="project-card-footer"><small>${current ? `Edited ${relativeTime(item.updatedAt)}` : `Created ${new Date(item.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`}</small><button data-project-settings="${escapeHtml(item.id)}" type="button">Settings</button></div>
     </article>`;
-  }).join("") : !projects.length ? `<div class="empty-sources"><strong>No projects yet.</strong><p>Start one with + New project. Each project holds a research question, its sources, and the cards you pull from them.</p></div>` : `<div class="empty-sources"><strong>No projects match that search.</strong><p>Try a different word from the name or research question.</p></div>`;
+  }).join("") : !projects.length ? `<div class="empty-sources"><strong>Start with a question.</strong><p>Create a project to keep your sources, evidence, and ideas together.</p></div>` : `<div class="empty-sources"><strong>No matching projects.</strong><p>Try another name or research question.</p></div>`;
 }
 export function openProject(id, tab = "web") {
   workspace.activeId = id;

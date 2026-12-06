@@ -33,6 +33,10 @@ await initAccount().catch(error => {
   return new Promise(() => {});
 });
 await initWorkspace();
+// One project toolbar serves every workspace tab and project research view.
+const projectActions = $("#workspace .ws-header-actions");
+projectActions.querySelector("[data-add-evidence]").setAttribute("aria-label", "Add evidence");
+$(".top-actions").prepend(projectActions);
 if (!tutorialMode && !location.hash && !accountId && !currentProject() && location.pathname === "/") {
   let welcomed = false;
   try { welcomed = localStorage.getItem("lattice-welcomed") === "1"; } catch { /* Show welcome when storage is unavailable. */ }

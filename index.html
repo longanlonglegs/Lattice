@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="workspace-polish.css" />
     <link rel="stylesheet" href="typography.css" />
     <link rel="stylesheet" href="tutorial.css" />
+    <link rel="stylesheet" href="app-layout.css" />
   </head>
   <body>
     <section id="account-blocker" hidden><h1>Open your workspace</h1><p></p><button class="primary" type="button">Reload</button></section>
@@ -87,14 +88,14 @@
 
 
         <section class="projects-view hidden" id="projects-view" aria-labelledby="projects-view-title">
-          <div class="projects-page-heading"><div><p class="eyebrow">YOUR PROJECTS</p><div class="heading-row"><h1 id="projects-view-title">Your projects</h1><span class="help-tip"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-6">?</button><span class="help-tip-text" role="tooltip" id="tip-6">Projects you touched most recently come first. Open one to keep going, or start something new.</span></span></div></div><button class="primary new-project-cta" data-new-project type="button">+ New project</button></div>
+          <div class="projects-page-heading"><div><h1 id="projects-view-title">Your projects</h1></div><button class="primary new-project-cta" data-new-project type="button">+ New project</button></div>
           <div class="projects-controls"><label class="sr-only" for="projects-search">Search projects</label><input id="projects-search" type="search" placeholder="Search by name or research question" /><span id="projects-summary">0 projects</span></div>
           <div class="projects-grid" id="projects-grid"></div>
         </section>
 
         <section class="onboarding-view hidden" id="onboarding-view" data-mode="create" data-ob-step="1" aria-labelledby="ob-title">
           <header class="ob-header">
-            <div><p class="eyebrow" id="ob-eyebrow">New project</p><h1 id="ob-title">Set up your project</h1><p id="ob-lede">A few questions so Lattice knows what you’re working on. You can change any of this later from Project settings.</p></div>
+            <div><p class="eyebrow" id="ob-eyebrow">New project</p><h1 id="ob-title">Set up your project</h1><p id="ob-lede">Give your work a name and a research focus. You can edit both later.</p></div>
             <button class="ghost-button" id="ob-cancel" type="button">Cancel</button>
           </header>
           <ol class="ob-progress" id="ob-progress">
@@ -106,7 +107,7 @@
           <form class="ob-form" id="ob-form" novalidate>
             <section class="ob-section" data-ob-section="1">
               <h2 tabindex="-1">Name your project</h2>
-              <p class="ob-help">Pick something you’ll recognise in a list. A colour makes it easy to spot.</p>
+              <p class="ob-help">Choose a name you’ll recognise. Use a colour to find it quickly.</p>
               <label class="field-label" for="ob-name">Project name</label>
               <input class="ob-input" id="ob-name" maxlength="120" placeholder="e.g. Layer normalization in RNNs" />
               <p class="field-label" id="ob-colour-label">Colour tag</p>
@@ -115,7 +116,7 @@
 
             <section class="ob-section" data-ob-section="2">
               <h2 tabindex="-1">Question &amp; hypothesis</h2>
-              <p class="ob-help">Your question and hypothesis are what every piece of evidence gets read against. They aren’t locked in: refine them whenever your thinking changes.</p>
+              <p class="ob-help">What are you investigating? Your hypothesis can change as you find evidence.</p>
               <label class="field-label" for="ob-question">Research question</label>
               <textarea class="brief-input" id="ob-question" aria-describedby="ob-error" rows="2" placeholder="e.g. When does layer normalization improve sequence modeling, and what trade-offs does it introduce?"></textarea>
               <label class="field-label" for="ob-hypothesis">Working hypothesis <span>optional</span></label>
@@ -124,7 +125,7 @@
 
             <section class="ob-section" data-ob-section="3">
               <h2 tabindex="-1">What have you done so far?</h2>
-              <p class="ob-help">Add work you’ve already finished: experiment logs, lab notes, results. Lattice reads them and turns your findings, conclusions, and inferences into evidence cards. Skip this if you’re just starting; you can add your own work later with + Add evidence.</p>
+              <p class="ob-help">Add an experiment, notes, or results you already have. You can also skip this and add evidence later.</p>
               <div class="work-add">
                 <div class="work-upload"><button class="ghost-button" id="ob-upload" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.5v-8M4.5 6 8 2.5 11.5 6M3 13.5h10"/></svg><span>Upload PDF</span></button><input class="sr-only" id="ob-file" type="file" accept="application/pdf,.pdf" multiple tabindex="-1" aria-hidden="true" /><span>Text-based PDFs only for now.</span></div>
                 <label class="field-label" for="ob-work-text">Or paste text</label>
@@ -173,7 +174,7 @@
             <button class="step" data-project-tab="cards" title="Sources and evidence cards" type="button" aria-keyshortcuts="2"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h7v9.5h-7ZM11.5 2.5h2v9.5"/></svg><div><strong>Evidence</strong><small id="tab-cards-status">0 cards</small></div><kbd class="tab-key" aria-hidden="true">2</kbd></button>
             <button class="step" data-project-tab="history" title="Question, hypothesis & history" type="button" aria-keyshortcuts="3"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM8 4.5V8l2.2 1.4"/></svg><div><strong>Question</strong><small id="tab-history-status">Not started</small></div><kbd class="tab-key" aria-hidden="true">3</kbd></button>
             <button class="step" data-project-tab="insights" title="Insights" type="button" aria-keyshortcuts="4"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V7.5M8 11V4M11.5 11V8.5"/></svg><div><strong>Insights</strong><small id="tab-insights-status">0 saved</small></div><kbd class="tab-key" aria-hidden="true">4</kbd></button>
-            <button class="step" data-view="research" title="Find research papers" type="button"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM10.5 10.5l3 3"/></svg><div><strong>Research</strong><small>Find papers</small></div></button>
+            <button class="step" data-view="research" title="Find research papers · Press 5" type="button" aria-keyshortcuts="5"><svg class="icon tab-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM10.5 10.5l3 3"/></svg><div><strong>Research</strong><small>Find papers</small></div><kbd class="tab-key" aria-hidden="true">5</kbd></button>
           </nav>
 
           <div class="ws-body">
@@ -290,20 +291,20 @@
         </section>
 
         <section class="library-view hidden" id="library-view" aria-labelledby="library-view-title">
-          <div class="library-page-heading"><div><p class="eyebrow">YOUR SOURCE LIBRARY</p><div class="heading-row"><h1 id="library-view-title">Your library</h1><span class="help-tip"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-7">?</button><span class="help-tip-text" role="tooltip" id="tip-7">Every paper, link, capture, and piece of your own work stays connected to the project where you added it.</span></span></div></div><span id="library-summary">0 saved sources</span></div>
+          <div class="library-page-heading"><div><h1 id="library-view-title">Your library</h1></div><span id="library-summary">0 saved sources</span></div>
           <div class="source-library-controls"><label class="sr-only" for="source-library-search">Search sources</label><input id="source-library-search" type="search" placeholder="Search titles, URLs, and captured text" /><label for="source-library-project-filter">Project</label><select id="source-library-project-filter"><option value="all">All projects</option></select></div>
           <div class="source-library-list" id="source-library-list"></div>
         </section>
         <section class="how-view hidden" id="how-view" aria-labelledby="how-view-title">
-          <div class="how-heading"><h1 id="how-view-title">Start your research with Lattice</h1><p>Turn a question and a few sources into a map of the evidence.</p></div>
+          <div class="how-heading"><h1 id="how-view-title">How Lattice works</h1><p>Go from a question to an evidence map in five steps.</p></div>
           <section class="quickstart" aria-labelledby="quickstart-title">
             <h2 id="quickstart-title">Quick start</h2>
             <ol class="quickstart-steps">
-              <li><h3>Set your question</h3><p>In <b>Question</b>, write what you want to find out. Add a working hypothesis if you have one.</p></li>
-              <li><h3>Add your first source</h3><p>Use <b>Add evidence</b> to upload a PDF, paste text, or add a link. Choose a paper or your own experiment.</p></li>
-              <li><h3>Check the idea cards</h3><p>Read each claim and its source quote. Accept useful cards and reject inaccurate ones.</p></li>
-              <li><h3>Explore the idea map</h3><p>Click an idea to read its evidence. Open <b>Attention</b> to compare conflicting findings or find hypotheses that need testing.</p></li>
-              <li><h3>Choose your next step</h3><p>Open <b>Insights</b> for gaps and suggested actions. Use <b>Find papers</b> to explore related research, then update your hypothesis.</p></li>
+              <li><h3>Ask a question</h3><p>Write what you want to find out. Add a working hypothesis when you have one.</p></li>
+              <li><h3>Add evidence</h3><p>Upload a PDF, paste text, or add a link from a paper or your own work.</p></li>
+              <li><h3>Check the cards</h3><p>Compare each claim with its source quote. Keep what is accurate.</p></li>
+              <li><h3>Explore the map</h3><p>Open an idea to trace its evidence. Use Attention to compare conflicting findings.</p></li>
+              <li><h3>Decide what to read next</h3><p>Use Insights to spot gaps and Research to find papers. Refine your hypothesis as you learn.</p></li>
             </ol>
             <div class="quickstart-tip"><b>AI is included</b><p>Enable AI assistance in Privacy &amp; data to use Lattice’s server AI. No personal API key is needed. Check AI suggestions against your sources; they can be wrong.</p></div>
             <div class="quickstart-tour"><div><b>Prefer to be shown?</b><p>A three-minute guided tour walks through every step with a practice project. Nothing in it touches your own work.</p></div><button class="ghost-button" data-tour-launch type="button">Take the guided tour</button></div>
@@ -313,12 +314,12 @@
           <section class="how-section" aria-labelledby="how-journey-title">
             <h2 id="how-journey-title">Six steps from a paper to your web</h2>
             <ol class="how-flow">
-              <li><span class="how-step">1</span><b class="how-icon">＋</b><h3>Add evidence</h3><p>A link, arXiv paper, DOI, PDF, pasted text, or a passage captured in Chrome. You say whether it's an external source or your experiment.</p><em class="how-tag local">On your device</em></li>
-              <li><span class="how-step">2</span><b class="how-icon">▤</b><h3>Read the text</h3><p>PDFs and pasted text are read in your browser. Links are downloaded by Lattice’s server. The full text is stored in your browser.</p><em class="how-tag local">On your device</em></li>
-              <li><span class="how-step">3</span><b class="how-icon">✦</b><h3>Find the main conclusions</h3><p>With AI assistance enabled, the text (up to about 60,000 characters) and your question and hypothesis go to OpenAI, which returns a few main conclusions, each with supporting quotes.</p><em class="how-tag cloud">Sent to OpenAI</em></li>
-              <li><span class="how-step">4</span><b class="how-icon">✓</b><h3>Check every quote</h3><p>Each quote is checked word for word against the source text. Anything the AI paraphrased or invented is dropped before you see it.</p><em class="how-tag local">On your device</em></li>
-              <li><span class="how-step">5</span><b class="how-icon">⇆</b><h3>You review</h3><p>New cards appear in a deck, one at a time. You accept or reject each one. Only accepted cards become part of your project.</p><em class="how-tag local">On your device</em></li>
-              <li><span class="how-step">6</span><b class="how-icon">◎</b><h3>Connect the ideas</h3><p>Accepted claims are compared with your hypothesis and with each other, and the AI decides how they relate. The result is your idea web.</p><em class="how-tag cloud">Claims sent to OpenAI</em></li>
+              <li><span class="how-step">1</span><h3>Add evidence</h3><p>Add a link, arXiv paper, DOI, PDF, pasted text, or passage captured in Chrome. Label your own experiments.</p><em class="how-tag local">On your device</em></li>
+              <li><span class="how-step">2</span><h3>Read the text</h3><p>PDFs and pasted text are read in your browser. Lattice’s server downloads links; the text stays in your browser.</p><em class="how-tag local">On your device</em></li>
+              <li><span class="how-step">3</span><h3>Find the conclusions</h3><p>When AI is enabled, up to 60,000 characters plus your research context go to OpenAI. It suggests claims with quotes.</p><em class="how-tag cloud">Sent to OpenAI</em></li>
+              <li><span class="how-step">4</span><h3>Check every quote</h3><p>Lattice checks quotes against the source text and drops unsupported ones before you review them.</p><em class="how-tag local">On your device</em></li>
+              <li><span class="how-step">5</span><h3>Review the cards</h3><p>Accept or reject each suggested claim. Only accepted cards join your project.</p><em class="how-tag local">On your device</em></li>
+              <li><span class="how-step">6</span><h3>Connect the ideas</h3><p>Accepted claims are compared with your hypothesis and each other to build the idea map.</p><em class="how-tag cloud">Claims sent to OpenAI</em></li>
             </ol>
           </section>
 

@@ -23,18 +23,19 @@ export function showTab(tab) {
   if ($(".project-tabs").getBoundingClientRect().top < 0) $(".project-tabs").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-// Number keys 1–4 switch project tabs, except while typing, with a modifier held, or when a dialog or drawer is open.
+// Number keys 1–5 switch project views, except while typing, with a modifier held, or when a dialog or drawer is open.
 export function initTabHotkeys() {
   document.addEventListener("keydown", event => {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.repeat || event.isComposing) return;
+    if (!/^[1-5]$/.test(event.key)) return;
     const index = Number(event.key) - 1;
-    if (!(index >= 0 && index < projectTabs.length)) return;
     const target = event.target;
     if (target.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) return;
-    if (currentView !== "workspace" || document.querySelector("dialog[open], .drawer:not(.hidden), .review-deck:not(.hidden)")) return;
+    if (!currentProject() || (currentView !== "workspace" && currentView !== "research") || document.querySelector("dialog[open], .drawer:not(.hidden), .review-deck:not(.hidden)")) return;
     event.preventDefault();
-    showTab(projectTabs[index]);
-    document.querySelector(`[data-project-tab="${projectTabs[index]}"]`)?.focus({ preventScroll: true });
+    const button = index === projectTabs.length ? document.querySelector('.project-tabs [data-view="research"]') : document.querySelector(`[data-project-tab="${projectTabs[index]}"]`);
+    button?.click();
+    button?.focus({ preventScroll: true });
   });
 }
 
