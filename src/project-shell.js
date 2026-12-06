@@ -64,13 +64,14 @@ export function renderPipelineStatus() {
   const state = status.projectId === project.id ? status.state : "idle";
   const chip = $("#pipeline-status");
   chip.dataset.state = state;
-  chip.classList.toggle("hidden", !["no-key", "error", "limited", "sign-in"].includes(state));
+  chip.classList.toggle("hidden", !["no-key", "error", "limited", "sign-in", "privacy"].includes(state));
   chip.textContent = {
     embedding: `Reading ideas… ${status.left} left`,
     relating: `Connecting ideas… ${status.left} pairs left`,
     done: "Ideas up to date",
     "no-key": "Server AI unavailable",
     "sign-in": "Sign in to use AI",
+    privacy: "AI is off · Privacy settings",
     limited: "Server AI busy — try later",
     error: "Paused: couldn't reach the AI"
   }[state] || "Checking ideas…";

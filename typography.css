@@ -366,3 +366,10 @@ h1, h2, h3, h4, h5, h6, .panel-heading h2, .ws-title .project-title,
 .card-group-inner > .source-empty { padding:8px 16px 16px; margin:0; }
 .card-group-head { gap:10px; }
 .card-group-name { white-space:normal; overflow-wrap:anywhere; }
+
+/* Account and privacy settings follow the common type scale. */
+.privacy-heading h1 { font: 700 var(--fs-title-l)/1.25 var(--font-ui); letter-spacing: -.025em; }
+.privacy-section h2, #privacy-confirm h2 { font: 700 var(--fs-lead)/1.5 var(--font-ui); }
+.privacy-view, .privacy-view button, .privacy-view select, #privacy-confirm { font: 400 var(--fs-body)/1.5 var(--font-ui); }
+.privacy-setting strong { font-weight: 600; }
+.privacy-save-row > span, .privacy-caption { font-size: var(--fs-label); }

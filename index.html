@@ -34,6 +34,12 @@
       <p id="account-message" role="alert" hidden></p>
       <footer class="account-footer"><p id="account-local-note"></p><a href="/privacy.html" target="_blank" rel="noopener">Privacy policy ↗</a></footer>
     </dialog>
+    <dialog id="privacy-confirm" aria-labelledby="privacy-confirm-title" aria-describedby="privacy-confirm-description">
+      <h2 id="privacy-confirm-title"></h2><p id="privacy-confirm-description"></p>
+      <label hidden class="privacy-confirm-label">Type DELETE to confirm<input id="privacy-confirm-word" type="text" autocomplete="off" spellcheck="false" /></label>
+      <p id="privacy-confirm-error" role="alert"></p>
+      <div class="privacy-confirm-actions"><button id="privacy-confirm-cancel" class="ghost-button" type="button">Cancel</button><button id="privacy-confirm-submit" class="primary" type="button"></button></div>
+    </dialog>
     <div class="app-shell">
       <button class="brand-peek" id="brand-peek" type="button" aria-label="Show navigation" aria-controls="sidebar"><span class="brand-mark"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M11 7.5V24h12"/><path d="M11 15.5 21.5 10" opacity=".55"/></g><g fill="currentColor"><circle cx="11" cy="7.5" r="2.4"/><circle cx="11" cy="15.5" r="2.2"/><circle cx="11" cy="24" r="2.4"/><circle cx="23" cy="24" r="2.4"/></g><circle cx="21.5" cy="10" r="2.9" fill="#2e9bf0"/></svg></span></button>
       <aside class="sidebar" id="sidebar">
@@ -43,8 +49,7 @@
           <button class="nav-item active" data-view="workspace" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.2v0M4 11.5v0M12 11.5v0M8 4.2 4 11.5h8Z"/></svg> Workspace</button>
           <button class="nav-item" data-view="research" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM10.5 10.5l3 3"/></svg> Research</button>
           <button class="nav-item" data-view="library" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5v11M6.5 2.5v11M10 3l3 10.3"/></svg> Library <b id="library-nav-count">0</b></button>
-          <button class="nav-item" data-view="privacy" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7h8v6.5H4ZM5.8 7V5a2.2 2.2 0 0 1 4.4 0v2"/></svg> Privacy & data</button>
-          <details class="settings-nav"><summary>Settings</summary><button class="nav-item" data-view="settings" type="button">Users</button></details>
+          <details class="settings-nav"><summary>Settings</summary><button class="nav-item" data-view="settings" type="button">Users</button><button class="nav-item" data-view="privacy" type="button">Privacy &amp; data</button></details>
         </nav>
         <div class="sidebar-recent">
           <p class="sidebar-label">Recent projects</p>
@@ -71,6 +76,7 @@
               <p id="user-preference-note">Personalizes Lattice on this device. Your Google account name stays unchanged.</p>
               <div class="user-settings-actions"><button class="primary" type="submit">Save preferences</button><span id="user-preference-status" role="status"></span></div>
             </form>
+            <div class="user-account-row"><div><h3>Privacy &amp; data</h3><p>Manage connected services, backups and device access.</p></div><button class="ghost-button" data-view="privacy" type="button">Manage privacy →</button></div>
             <div class="user-account-row"><div><h3>Account &amp; storage</h3><p id="settings-storage">Projects stay on this device.</p></div><button class="ghost-button" id="settings-account" type="button">Sign in with Google</button></div>
           </section>
         </section>
@@ -128,13 +134,11 @@
               <h2 tabindex="-1">How Lattice handles your data</h2>
               <p class="ob-help" id="ob-privacy-help">AI runs through Lattice’s server using OpenAI. You don’t need an API key. Shared usage limits apply.</p>
               <ul class="privacy-notice">
-                <li><strong>Saved on this device, and to your account when signed in.</strong> Projects, sources (including their full text), and cards live in this browser’s storage. When signed in, projects and source text also sync to your private account storage in Google Cloud. Browser-only projects stay separate until you copy them to your account.</li>
-                <li><strong>Sent to OpenAI for card extraction.</strong> The text of each source and piece of your own work you add, plus this project’s question and hypothesis, is sent to OpenAI to create evidence cards (up to about 60,000 characters per item).</li>
-                <li><strong>Sent to OpenAI to connect ideas.</strong> Each card’s claim (and the project’s question) is sent to OpenAI to find how your ideas relate: which support, contradict, refine, repeat, or explain each other.</li>
-                <li><strong>Links are fetched by Lattice’s server.</strong> Lattice downloads the pages and PDFs you link to.</li>
-                <li><strong>You stay in control.</strong> Back up or delete everything at any time from Privacy &amp; data.</li>
+                <li><strong>Stored on your device.</strong> Account projects sync only when you enable cloud saving.</li>
+                <li><strong>AI is optional.</strong> Enable AI assistance to send source text and research context to OpenAI. Enable paper discovery to send search terms to Crossref.</li>
+                <li><strong>Your choices apply to every project.</strong> Change them in <button class="text-link" data-view="privacy" type="button">Privacy &amp; data</button>. Links you import are fetched by Lattice’s server.</li>
               </ul>
-              <label class="ob-ack" for="ob-ack"><input id="ob-ack" type="checkbox" /><span>I understand how Lattice stores this project and that text I add to it is sent to OpenAI to extract evidence cards and to find how its ideas relate.</span></label>
+              <label class="ob-ack" for="ob-ack"><input id="ob-ack" type="checkbox" /><span>I have read how this project’s data is handled. This does not enable any connected services.</span></label>
               <p class="ob-acked hidden" id="ob-acked"></p>
             </section>
 
@@ -380,14 +384,32 @@
           </details>
         </section>
         <section class="privacy-view hidden" id="privacy-view" aria-labelledby="privacy-view-title">
-          <div class="privacy-page-heading"><p class="eyebrow">Private beta controls</p><h1 id="privacy-view-title">Your research<br><i>stays in your hands.</i></h1><p>Lattice stores projects in this browser’s storage (IndexedDB). Google sign-in shares your name, email and account ID with Lattice. Signed-in projects, source text, notes and connections also sync to private Google Cloud storage associated with your account. Browser-only projects remain separate until you choose to copy them. Signing out ends your session but keeps this account’s local cache on this device. Through Lattice’s server, the text of each source you add is sent to OpenAI to extract cards, and each card’s claim is sent to find how ideas relate. The AI stress-test in the Insights tab still asks before it runs. Research mode automatically sends search terms drawn from your hypothesis, question, and paper titles to Crossref to suggest further reading. It does not send your source files.</p></div>
-          <div class="privacy-grid">
-            <section class="privacy-card"><span class="privacy-icon">⌁</span><div><h2>Stored on this device</h2><p id="local-data-summary">Loading local workspace…</p></div></section>
-            <section class="privacy-card"><span class="privacy-icon"></span><div><h2>Browser capture</h2><p>The Chrome extension sends only your selected text, its page title, and URL to an open local Lattice tab.</p></div></section>
-            <section class="privacy-card"><span class="privacy-icon">✦</span><div><h2>Optional integrations</h2><p>Card extraction sends a source’s text (up to about 60,000 characters) plus the project question and hypothesis to OpenAI. Finding relationships sends each card’s claim. Evidence analysis sends card excerpts only after you opt in.</p></div></section>
-          </div>
-          <section class="data-tools" aria-labelledby="data-tools-title"><div><p class="eyebrow">Data controls</p><h2 id="data-tools-title">Back up or reset your workspace</h2><p>A backup contains all local projects, sources, cards, and activity history. Store it somewhere you trust.</p></div><div class="data-actions"><button class="data-button primary-data" id="backup-button" type="button">↓ Download backup</button><label class="data-button" for="restore-input">↑ Restore backup</label><input class="sr-only" id="restore-input" type="file" accept="application/json" /><button class="data-button danger" id="delete-workspace" type="button">Delete local data</button></div></section>
-          <section class="data-tools" aria-labelledby="project-tools-title"><div><p class="eyebrow">One project</p><h2 id="project-tools-title">Export or import a single project</h2><p>A project file holds one project with its sources and full texts, cards, notes, sticky notes, versions, and the relations Lattice found. Importing always adds a copy, so nothing here is overwritten.</p></div><div class="data-actions"><label class="sr-only" for="export-project-select">Project to export</label><select class="data-select" id="export-project-select"></select><button class="data-button primary-data" id="export-project" type="button">↓ Export project</button><label class="data-button" for="import-project-input">↑ Import project</label><input class="sr-only" id="import-project-input" type="file" accept="application/json,.json" /></div></section>
+          <header class="privacy-heading"><p class="eyebrow">Settings</p><h1 id="privacy-view-title">Privacy &amp; data</h1><p>Choose what leaves your device. Keep control of your research.</p></header>
+          <div class="privacy-identity"><span id="privacy-account-state">Working on this device</span><button class="ghost-button" id="privacy-signin" type="button">Sign in</button></div>
+          <section class="privacy-section" aria-labelledby="services-title">
+            <h2 id="services-title">Connected services</h2>
+            <p id="privacy-guest-note">Sign in to enable these services. You can still organise projects on this device.</p>
+            <form id="privacy-permissions">
+              <fieldset id="privacy-permissions-fields"><legend class="sr-only">Choose connected services</legend>
+                <label class="privacy-setting" for="permission-ai"><span><strong>AI assistance</strong><span id="permission-ai-note">Send source text, questions and claims to OpenAI to extract cards and connect ideas. Applies to all account projects.</span></span><input id="permission-ai" type="checkbox" role="switch" aria-describedby="permission-ai-note" /></label>
+                <label class="privacy-setting" for="permission-search"><span><strong>Paper discovery</strong><span id="permission-search-note">Send search terms from your project to Crossref for paper suggestions. Source files stay here.</span></span><input id="permission-search" type="checkbox" role="switch" aria-describedby="permission-search-note" /></label>
+                <label class="privacy-setting" for="permission-cloud"><span><strong>Cloud saving</strong><span id="permission-cloud-note">Sync account projects and source text to private Google Cloud storage. Turning this off keeps existing cloud copies.</span></span><input id="permission-cloud" type="checkbox" role="switch" aria-describedby="permission-cloud-note" /></label>
+                <div class="privacy-save-row"><button class="primary" id="privacy-save" type="submit">Save preferences</button><span>New requests follow your saved choices.</span></div>
+              </fieldset>
+              <p class="privacy-feedback" id="privacy-feedback" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+          <section class="privacy-section" aria-labelledby="data-tools-title">
+            <div class="privacy-row"><div><h2 id="data-tools-title">Your research</h2><p id="local-data-summary">Loading your workspace…</p></div><button class="ghost-button" id="backup-button" type="button">Download backup</button></div>
+            <details class="privacy-transfer"><summary>Import or export a project</summary><p>Export one project with its sources and notes. Importing adds a separate copy.</p><div class="privacy-transfer-actions"><label class="sr-only" for="export-project-select">Project to export</label><select id="export-project-select"></select><button class="ghost-button" id="export-project" type="button">Export project</button><button class="ghost-button" type="button" id="choose-project-import">Import project</button><input hidden id="import-project-input" type="file" accept="application/json,.json" /></div><div class="privacy-restore"><p>A full backup replaces the current workspace. Keep a copy before restoring.</p><button class="ghost-button" type="button" id="choose-backup-restore">Restore full backup</button><input hidden id="restore-input" type="file" accept="application/json" /></div></details>
+          </section>
+          <section class="privacy-section" id="privacy-access" aria-labelledby="access-title" hidden>
+            <h2 id="access-title">Device access</h2><p>Signing out clears this account’s browser copy here. Export unsynced work first.</p>
+            <div class="privacy-access-actions"><button class="ghost-button" id="privacy-signout" type="button">Sign out of this device</button><button class="ghost-button" id="privacy-signout-all" type="button">Sign out everywhere</button></div>
+            <p class="privacy-caption">Other devices lose server access. Offline browser copies cannot be erased remotely.</p>
+          </section>
+          <section class="privacy-section privacy-delete" aria-labelledby="delete-title"><div class="privacy-row"><div><h2 id="delete-title">Delete data</h2><p id="privacy-delete-note">Remove research from this browser.</p></div><button class="ghost-button" id="delete-workspace" type="button">Delete local data</button></div></section>
+          <details class="privacy-retention"><summary>What happens to my data?</summary><p>Requests already in progress may finish after you disable a service. Disabling a service does not delete information already sent.</p><p>AI response storage is off, but OpenAI normally retains abuse-monitoring logs for up to 30 days; legal or safety exceptions can apply. Cloud recovery copies can remain temporarily after deletion. Lattice keeps minimal account and security records to enforce session revocation and prevent old devices restoring deleted data.</p><p>Links you import are fetched from their host websites. Never add sensitive personal data or research you do not have permission to share.</p><a href="/privacy.html" target="_blank" rel="noopener">Read the privacy policy ↗</a></details>
         </section>
       </main>
     </div>

@@ -20,3 +20,21 @@ test("account databases isolate projects, preserve sync generations on edits and
   assert.equal(await a.readGuestStores(), null);
   const guest = await import("../src/db.js?guest"); await guest.saveWorkspaceRecords(records); assert.equal((await guest.readStores(["projects"])).projects.length, 1);
 });
+
+test("confirmed sign-out removes account caches and blocks late writes while preserving guest research", async () => {
+  global.localStorage = { removeItem() {} };
+  const account = await import('../src/db.js?cleanup'); account.configureAccount('cleanup', 'epoch-1');
+  await account.putRecords('projects', [{ id: 'private', title: 'Research' }]);
+  await account.removeAccountCache();
+  assert.ok(!(await global.indexedDB.databases()).some(db => db.name === 'lattice-account-cleanup-epoch-1'));
+  await assert.rejects(account.putRecords('projects', [{ id: 'late', title: 'Should not return' }]));
+  const guest = await import('../src/db.js?preserved-guest');
+  assert.equal((await guest.readStores(['projects'])).projects[0].title, 'Private');
+});
+test("deletion epochs isolate returning devices from old cached research", async () => {
+  const old = await import('../src/db.js?old-epoch'); old.configureAccount('deleted', 'legacy');
+  await old.putRecords('projects', [{ id: 'old', title: 'Old data' }]);
+  const fresh = await import('../src/db.js?new-epoch'); fresh.configureAccount('deleted', 'new-epoch');
+  assert.deepEqual((await fresh.readStores(['projects'])).projects, []);
+  assert.equal((await fresh.syncInfo()).dirty, false);
+});

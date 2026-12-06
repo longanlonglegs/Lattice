@@ -116,7 +116,15 @@ initWebControls();
 initTabHotkeys();
 initReviewKeys();
 $("#cards-review-button").addEventListener("click", requestReview);
-$("#pipeline-status").addEventListener("click", () => schedulePipeline(0));
+$("#pipeline-status").addEventListener("click", event => {
+  const state = event.currentTarget.dataset.state;
+  if (state === "privacy") showView("privacy");
+  else if (state === "sign-in") showView("settings");
+  else schedulePipeline(0);
+});
+window.addEventListener("lattice:permissions-changed", () => schedulePipeline(0));
+$("#choose-project-import").addEventListener("click", () => $("#import-project-input").click());
+$("#choose-backup-restore").addEventListener("click", () => $("#restore-input").click());
 // New relations update the web and the card list (unless a card is being edited, to keep its focus).
 onPipelineChange(() => {
   if (!currentProject()) return;

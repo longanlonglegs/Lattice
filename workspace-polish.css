@@ -269,3 +269,65 @@ body .topbar #cloud-status, body .topbar .page-save-status { position: absolute;
 @media(max-width:600px) { .settings-view { padding: 28px 16px; } .user-settings-card { padding: 20px; } .user-account-row { align-items: stretch; flex-direction: column; gap: 14px; } }
 
 body .topbar .top-actions { display: flex !important; }
+
+/* Privacy settings use the same quiet reading hierarchy as the workspace. */
+.privacy-view { max-width: 848px; margin: 0 auto; padding: 44px 32px 72px; }
+.privacy-view [hidden] { display: none !important; }
+.privacy-heading { margin-bottom: 28px; }
+.privacy-heading .eyebrow { margin: 0 0 8px; }
+.privacy-heading h1 { margin: 0 0 10px; }
+.privacy-heading > p:last-child { margin: 0; color: var(--muted); }
+.privacy-identity { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+#privacy-account-state { overflow-wrap: anywhere; min-width: 0; }
+.privacy-section { padding: 28px 0; border-bottom: 1px solid var(--line); }
+.privacy-section h2 { margin: 0 0 8px; }
+.privacy-section p { margin: 0; color: var(--muted); }
+#privacy-permissions fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.privacy-setting { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; gap: 40px; padding: 20px 0; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+.privacy-setting > span { display: grid; gap: 6px; }
+.privacy-setting strong { color: var(--ink); }
+.privacy-setting > span > span { color: var(--muted-strong); max-width: 61ch; }
+.privacy-setting input { appearance: none; width: 38px; height: 22px; border: 1px solid var(--line-bold); border-radius: 20px; background: var(--line); cursor: pointer; margin: 0; position: relative; transition: background .12s; }
+.privacy-setting input::after { content: ''; position: absolute; width: 16px; height: 16px; top: 2px; left: 2px; border-radius: 50%; background: white; box-shadow: 0 1px 2px #172b4520; transition: transform .12s; }
+.privacy-setting input:checked { border-color: var(--accent-strong); background: var(--accent-strong); }
+.privacy-setting input:checked::after { transform: translateX(16px); }
+.privacy-setting input:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 4px; }
+#privacy-permissions fieldset:disabled .privacy-setting { cursor: default; }
+#privacy-permissions fieldset:disabled input { opacity: .55; cursor: default; }
+.privacy-save-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; padding-top: 20px; }
+.privacy-save-row > span, .privacy-caption { color: var(--muted); font-size: var(--fs-label); }
+.privacy-feedback:not(:empty) { margin-top: 14px; color: var(--ink); }
+.privacy-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.privacy-row > div { min-width: 0; }
+.privacy-row > button { flex-shrink: 0; }
+.privacy-transfer { margin-top: 24px; }
+.privacy-transfer summary, .privacy-retention summary { color: var(--muted-strong); cursor: pointer; padding: 4px 0; }
+.privacy-transfer[open] > p { margin: 12px 0; }
+.privacy-transfer-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.privacy-transfer-actions select { min-width: 0; max-width: 100%; flex: 1 1 220px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); color: var(--ink); }
+.privacy-restore { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.privacy-restore p { flex: 1 1 240px; }
+.privacy-access-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 12px; }
+.privacy-retention { margin-top: 24px; }
+.privacy-retention p { margin: 14px 0; max-width: 68ch; color: var(--muted-strong); }
+#delete-workspace { border: 1px solid var(--line-strong); }
+#privacy-confirm { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 28px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: 0 20px 70px #172b4530; }
+#privacy-confirm::backdrop { background: #172b4566; }
+#privacy-confirm h2 { margin: 0 0 16px; }
+#privacy-confirm-description { color: var(--muted-strong); margin: 0 0 24px; }
+.privacy-confirm-label { display: grid; gap: 8px; }
+.privacy-confirm-label[hidden] { display: none; }
+#privacy-confirm-word { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 6px; }
+.privacy-confirm-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+#privacy-confirm-error:empty { display: none; }
+#privacy-confirm-error { margin: 16px 0 0; color: var(--ink); border-left: 2px solid var(--accent); padding-left: 12px; }
+.privacy-view button, #privacy-confirm button { min-height: 40px; }
+.privacy-view button:disabled, #privacy-confirm button:disabled { opacity: .55; cursor: default; }
+@media (max-width: 600px) {
+  .privacy-view { padding: 28px 20px 48px; }
+  .privacy-setting { gap: 20px; }
+  .privacy-row { align-items: flex-start; flex-direction: column; gap: 16px; }
+  .privacy-identity { padding: 14px; }
+  #privacy-confirm { padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .privacy-setting input, .privacy-setting input::after { transition: none; } }

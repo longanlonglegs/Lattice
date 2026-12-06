@@ -1,12 +1,13 @@
 const { sendJson } = require("./json");
 
 function createServiceAccess({ auth }) {
-  return function authorize(req, res) {
+  return async function authorize(req, res) {
     if (!auth.enabled) { sendJson(res, 503, { error: "Server services are unavailable until Google sign-in is configured." }); return null; }
-    const user = auth.user(req);
+    const user = await auth.user(req);
     if (!user) { sendJson(res, 401, { error: "Sign in with Google to use Lattice’s server AI, paper search, and link imports." }); return null; }
     if (req.headers["x-lattice-account"] !== user.id) { sendJson(res, 401, { error: "Your signed-in account changed. Reload before continuing." }); return null; }
     if (!auth.csrf(req)) { sendJson(res, 403, { error: "Refresh the page before using server services." }); return null; }
+    if (req.headers["x-lattice-epoch"] !== user.epoch) { sendJson(res, 401, { error: "Your account data changed. Reload before continuing." }); return null; }
     return user;
   };
 }

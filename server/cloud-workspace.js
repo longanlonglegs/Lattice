@@ -19,9 +19,10 @@ function validRecords(records) {
 }
 function createCloudWorkspace({ auth, bucketName = process.env.WORKSPACE_BUCKET, storage = new Storage() }) {
   return async (req, res) => {
-    const user = auth.user(req);
+    const user = await auth.user(req);
     if (!user) { sendJson(res, 401, { error: "Sign in to access your cloud projects." }); return; }
     if (req.headers["x-lattice-account"] !== user.id) { sendJson(res, 401, { error: "Your signed-in account changed. Reload before continuing." }); return; }
+    if (req.headers["x-lattice-epoch"] !== user.epoch) { sendJson(res, 401, { error: "Your account data changed. Reload before continuing." }); return; }
     if (!bucketName) { sendJson(res, 503, { error: "Cloud saving is unavailable." }); return; }
     const bucket = storage.bucket(bucketName);
     const name = `users/${user.id}/workspace.json`;
@@ -39,10 +40,11 @@ function createCloudWorkspace({ auth, bucketName = process.env.WORKSPACE_BUCKET,
       }
       if (req.method !== "PUT") { sendJson(res, 405, { error: "Method not allowed" }); return; }
       if (!auth.csrf(req)) { sendJson(res, 403, { error: "Refresh the page before saving." }); return; }
+      if (!user.permissions?.cloud) { sendJson(res, 403, { error: "Cloud saving is off. Enable it in Privacy & data to sync changes.", code: "consent_required" }); return; }
       const body = await readJson(req, 20 * 1024 * 1024);
       if (!validRecords(body.records) || !/^\d{1,20}$/.test(body.generation || "")) { sendJson(res, 400, { error: "Invalid workspace." }); return; }
       // Match the version read by this client; never silently replace another device's changes.
-      await file.save(JSON.stringify(body.records), { resumable: false, contentType: "application/json", preconditionOpts: { ifGenerationMatch: body.generation }, metadata: { cacheControl: "no-store" } });
+      await file.save(JSON.stringify(body.records), { resumable: false, contentType: "application/json", preconditionOpts: { ifGenerationMatch: body.generation }, metadata: { cacheControl: "no-store", metadata: { deletionEpoch: "" } } });
       // save() populates this File's metadata with the exact newly written generation.
       sendJson(res, 200, { generation: String(file.metadata.generation) });
     } catch (error) {
