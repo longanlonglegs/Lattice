@@ -2,7 +2,7 @@
 
 ## Main integration — 6 December 2026
 
-Merged `origin/main` (guided practice tour, `8533e14`) into `google_stuff`. Preserved account epochs, service permissions, privacy guidance and library notices. Practice mode skips real account cleanup, uses separate preferences/storage, and preserves guest backups during deletion. Included tutorial styles in the container. Validation: 149 tests and lint pass locally. This merge is not yet deployed; the live app remains on `lattice-privacy-6c30315`.
+Merged `origin/main` (guided practice tour, `8533e14`) into `google_stuff`. Preserved account epochs, service permissions, privacy guidance and library notices. Practice mode skips real account cleanup, uses separate preferences/storage, and preserves guest backups during deletion. Included tutorial styles in the container. Validation: 149 tests and lint pass locally and on production Node 22 in Cloud Build. Deployed as `lattice-tour-01e3d03`, receiving 100% of traffic after preview and public checks. See [deployment record](docs/deployments/2026-12-06-tour.md).
 
 
 *Last updated: 2026-10-08 (web update indicator, How it works guide). A dated record of the vision and of how far the code has got. For how to run the app, see [README.md](README.md). For the plan to build what's missing, see [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md); known limitations kept for later are in [FUTURE_WORK.md](FUTURE_WORK.md). A fictional test project lives in [demo/vitamin-c/](demo/vitamin-c/).*

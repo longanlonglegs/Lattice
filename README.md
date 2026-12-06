@@ -10,7 +10,7 @@ Lattice is a deliberately focused, local-first research workflow:
 
 ## Guided practice tour
 
-Choose **Take the tour** from the menu or visit `/?tutorial=1`. Practice uses a separate database and simulated server responses; no real AI calls or account syncing are performed. The merged tour preserves account cleanup records and real guest backups. The integration is on `google_stuff` and has not yet been deployed.
+Choose **Take the tour** from the menu or visit `/?tutorial=1`. Practice uses a separate database and simulated server responses; no real AI calls or account syncing are performed. The merged tour preserves account cleanup records and real guest backups. The integration from `google_stuff` is live as `lattice-tour-01e3d03` (6 December 2026). See [deployment record](docs/deployments/2026-12-06-tour.md).
 
 ## Run it
 
