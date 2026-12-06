@@ -1,5 +1,10 @@
 # Future work
 
+## Main integration — 6 December 2026
+
+Merged `origin/main` (guided practice tour, `8533e14`) into `google_stuff`. Preserved account epochs, service permissions, privacy guidance and library notices. Practice mode skips real account cleanup, uses separate preferences/storage, and preserves guest backups during deletion. Included tutorial styles in the container. Validation: 149 tests and lint pass locally. This merge is not yet deployed; the live app remains on `lattice-privacy-6c30315`.
+
+
 Known limitations recorded for later. These are not part of [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 ## Commercial and school release blockers

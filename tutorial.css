@@ -1,0 +1,18 @@
+/* The guided tour's styles outside its overlay (the overlay styles itself inside a Shadow DOM, in src/tutorial/overlay.js).
+   Values come from tokens.css. */
+
+/* Ways into the tour: the menu and the How it works page. */
+.sidebar-footer { display: grid; justify-items: start; gap: 2px; }
+.sidebar-footer .help-button { display: flex; align-items: center; gap: 8px; }
+.quickstart-tour { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 20px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--card); }
+.quickstart-tour b { font-weight: 600; color: var(--ink); }
+.quickstart-tour p { margin: 6px 0 0; color: var(--ink-body); }
+.quickstart-tour .ghost-button { flex: none; }
+@media (max-width: 650px) { .quickstart-tour { flex-direction: column; align-items: flex-start; } }
+
+/* In the tour, modal dialogs open as ordinary centred dialogs, so the guide can point inside them (see sandbox.js). */
+dialog.tour-modal[open] {
+  position: fixed; inset: 0; z-index: 80; margin: auto;
+  max-height: calc(100vh - 32px); overflow: auto;
+  box-shadow: var(--shadow-overlay), 0 0 0 100vmax var(--scrim-light);
+}

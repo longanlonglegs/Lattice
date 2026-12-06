@@ -8,6 +8,10 @@ Lattice is a deliberately focused, local-first research workflow:
 4. Review the cards (grouped by source); edit, save, or reject each one.
 5. Export the research record as Markdown.
 
+## Guided practice tour
+
+Choose **Take the tour** from the menu or visit `/?tutorial=1`. Practice uses a separate database and simulated server responses; no real AI calls or account syncing are performed. The merged tour preserves account cleanup records and real guest backups. The integration is on `google_stuff` and has not yet been deployed.
+
 ## Run it
 
 Use Node 22 (matching the Cloud Run image).

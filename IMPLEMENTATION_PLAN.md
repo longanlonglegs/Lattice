@@ -1,5 +1,10 @@
 # Lattice — Implementation Plan
 
+## Main integration — 6 December 2026
+
+Merged `origin/main` (guided practice tour, `8533e14`) into `google_stuff`. Preserved account epochs, service permissions, privacy guidance and library notices. Practice mode skips real account cleanup, uses separate preferences/storage, and preserves guest backups during deletion. Included tutorial styles in the container. Validation: 149 tests and lint pass locally. This merge is not yet deployed; the live app remains on `lattice-privacy-6c30315`.
+
+
 ## Privacy and commercial-readiness continuation — 6 December 2026
 
 Owner instruction: complete the remaining Stage 2 work, skip Stage 3, then assess Stage 4 for commercial use. Scope: Singapore; operated by Logan and Daozhen; users 13+. Work stays on `google_stuff`; main is not modified.

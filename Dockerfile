@@ -8,7 +8,7 @@ RUN node scripts/third-party-notices.cjs
 COPY server ./server
 COPY src ./src
 COPY docs/images ./docs/images
-COPY index.html landing.html privacy.html use.html policy.css favicon.svg tokens.css styles.css workspace-polish.css typography.css landing.css ./
+COPY index.html landing.html privacy.html use.html policy.css favicon.svg tokens.css styles.css workspace-polish.css typography.css landing.css tutorial.css ./
 USER node
 EXPOSE 8080
 CMD ["npm", "start"]

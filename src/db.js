@@ -1,14 +1,16 @@
 // Small IndexedDB wrapper. The workspace lives in projects/sources/cards/meta; full source
 // text lives in `texts` (keyed by sourceId) so it is written once, not on every save.
 // embeddings, edges, annotations, and versions are created now and filled by later parts.
-let DB_NAME = "lattice";
+// The guided tour (?tutorial=1) uses a database of its own, so practice never touches real projects.
+import { tutorialMode, tutorialDb } from "./tutorial/mode.js";
+let DB_NAME = tutorialMode ? tutorialDb : "lattice";
 export let accountId = null;
 export let accountEpoch;
 export function configureAccount(id, epoch) {
   if (opening) throw new Error("Choose the account before opening storage");
-  accountId = id || null;
-  accountEpoch = epoch;
-  DB_NAME = id ? `lattice-account-${id}${epoch && epoch !== "legacy" ? `-${epoch}` : ""}` : "lattice";
+  accountId = tutorialMode ? null : id || null;
+  accountEpoch = tutorialMode ? undefined : epoch;
+  DB_NAME = tutorialMode ? tutorialDb : id ? `lattice-account-${id}${epoch && epoch !== "legacy" ? `-${epoch}` : ""}` : "lattice";
 }
 let closed = false;
 export async function removeAccountCache() {

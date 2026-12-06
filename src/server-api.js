@@ -1,4 +1,5 @@
 import { accountId, accountEpoch } from "./db.js";
+import { tutorialMode } from "./tutorial/mode.js";
 
 let pendingSession;
 function failure(message, status) { return Object.assign(new Error(message), { status }); }
@@ -6,6 +7,9 @@ function failure(message, status) { return Object.assign(new Error(message), { s
 // Refresh the session before sending research. Account binding prevents an old
 // tab from sending its project under a different Google account's session.
 export async function serverFetch(path, options = {}) {
+  // The guided tour is signed out on purpose; its sandbox answers every /api/ request in the page with prepared
+  // practice data, so nothing reaches the server (which checks sign-in on its own regardless).
+  if (tutorialMode) return fetch(path, options);
   if (!accountId) throw failure("Sign in with Google to use server AI, paper search, and link imports. Your existing work stays on this device.", 401);
   pendingSession ||= fetch("/api/auth/session", { cache: "no-store", signal: AbortSignal.timeout(10000) })
     .then(async response => { if (!response.ok) throw failure("Could not check your sign-in. Please try again.", response.status); return response.json(); })

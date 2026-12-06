@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="workspace-polish.css" />
     <link rel="stylesheet" href="typography.css" />
+    <link rel="stylesheet" href="tutorial.css" />
   </head>
   <body>
     <section id="account-blocker" hidden><h1>Open your workspace</h1><p></p><button class="primary" type="button">Reload</button></section>
@@ -60,6 +61,7 @@
         </div>
         <div class="sidebar-footer">
           <button class="help-button" id="how-it-works" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 6.2a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4M8 11.6v.1M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Z"/></svg> How it works</button>
+          <button class="help-button" id="tour-launch" data-tour-launch type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM6.5 5.5v5l4-2.5Z"/></svg> Take the tour</button>
         </div>
       </aside>
 
@@ -304,6 +306,7 @@
               <li><h3>Choose your next step</h3><p>Open <b>Insights</b> for gaps and suggested actions. Use <b>Find papers</b> to explore related research, then update your hypothesis.</p></li>
             </ol>
             <div class="quickstart-tip"><b>AI is included</b><p>Enable AI assistance in Privacy &amp; data to use Lattice’s server AI. No personal API key is needed. Check AI suggestions against your sources; they can be wrong.</p></div>
+            <div class="quickstart-tour"><div><b>Prefer to be shown?</b><p>A three-minute guided tour walks through every step with a practice project. Nothing in it touches your own work.</p></div><button class="ghost-button" data-tour-launch type="button">Take the guided tour</button></div>
             <button class="primary" data-view="workspace" type="button">Back to workspace →</button>
           </section>
           <details class="guide-more"><summary>How processing, privacy, and evidence checks work</summary>

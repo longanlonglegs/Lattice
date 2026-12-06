@@ -1,3 +1,4 @@
+import { tutorialMode } from "./tutorial/mode.js";
 import { configureAccount, allStores, readStores, replaceStores, syncInfo, readGuestStores, removeAccountCache } from "./db.js";
 import { confirmAction } from "./confirm-action.js";
 let session = { enabled: false, user: null }, timer, running, paused = false, signingOut = false;
@@ -122,27 +123,30 @@ export async function initAccount() {
   try { session = await api("/api/auth/session"); }
   catch { throw new Error("Could not check your account. Please reload when you’re connected."); }
   configureAccount(session.user?.id, session.epoch);
-  // Finish a previously confirmed cache removal even if the network response or reload was interrupted.
-  const lastAccount = JSON.parse(localStorage.getItem("lattice-last-account") || "null");
-  const oldEpoch = lastAccount?.id === session.user?.id && lastAccount?.epoch !== session.epoch;
-  const pendingRemoval = localStorage.getItem("lattice-clear-account") || ((!session.user || oldEpoch) && lastAccount && JSON.stringify(lastAccount));
-  if (pendingRemoval) {
-    const saved = JSON.parse(pendingRemoval);
-    if (saved.id) {
-      configureAccount(saved.id, saved.epoch);
-      await removeAccountCache();
-      localStorage.removeItem("lattice-clear-account");
-      localStorage.removeItem("lattice-last-account");
-      location.reload(); return new Promise(() => {});
+  // A practice session is deliberately signed out; it must not clean up real accounts.
+  if (!tutorialMode) {
+    // Finish a previously confirmed cache removal even if the network response or reload was interrupted.
+    const lastAccount = JSON.parse(localStorage.getItem("lattice-last-account") || "null");
+    const oldEpoch = lastAccount?.id === session.user?.id && lastAccount?.epoch !== session.epoch;
+    const pendingRemoval = localStorage.getItem("lattice-clear-account") || ((!session.user || oldEpoch) && lastAccount && JSON.stringify(lastAccount));
+    if (pendingRemoval) {
+      const saved = JSON.parse(pendingRemoval);
+      if (saved.id) {
+        configureAccount(saved.id, saved.epoch);
+        await removeAccountCache();
+        localStorage.removeItem("lattice-clear-account");
+        localStorage.removeItem("lattice-last-account");
+        location.reload(); return new Promise(() => {});
+      }
     }
+    if (session.user) localStorage.setItem("lattice-last-account", JSON.stringify({ id: session.user.id, epoch: session.epoch }));
   }
-  if (session.user) localStorage.setItem("lattice-last-account", JSON.stringify({ id: session.user.id, epoch: session.epoch }));
   renderAccountPrivacy();
   document.querySelector("#privacy-signin").addEventListener("click", openAccount);
   document.querySelector("#privacy-signout").addEventListener("click", () => requestSignOut(false));
   document.querySelector("#privacy-signout-all").addEventListener("click", () => requestSignOut(true));
   document.querySelector("#privacy-permissions").addEventListener("submit", savePermissions);
-  const preferenceKey = `lattice-user-preferences-${session.user?.id || "guest"}`;
+  const preferenceKey = `lattice-user-preferences-${tutorialMode ? "tutorial" : session.user?.id || "guest"}`;
   let nickname = "";
   try { nickname = localStorage.getItem(preferenceKey) || ""; } catch { /* Storage may be blocked. */ }
   const applyProfile = () => {
