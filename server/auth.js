@@ -64,6 +64,12 @@ function createAuth({ clientId = process.env.GOOGLE_CLIENT_ID, secret = process.
       return { session, control, cookie: cookie(sessionName, sign(session), Math.max(1, Math.floor((old.exp - now()) / 1000))) };
     } catch (error) { if (error.status === 401) return null; throw error; }
   }
+  // The account named by a request's validly signed session cookie, checked by signature only (no storage
+  // read). It only gives each account its own request limit; it grants nothing.
+  function sessionAccount(req) {
+    const session = enabled && decode(cookies(req)[sessionName]);
+    return session?.kind === "session" && typeof session.user?.id === "string" ? session.user.id : null;
+  }
   async function user(req) { const found = await identity(req); return found ? { ...found.session.user, epoch: found.control.epoch, permissions: effectivePermissions(found.control), eligibilityRequired: !eligible(found.control) } : null; }
   function csrf(req) {
     const challenge = enabled && decode(cookies(req)[challengeName]);
@@ -132,6 +138,6 @@ function createAuth({ clientId = process.env.GOOGLE_CLIENT_ID, secret = process.
       sendJson(res, 200, { user: account, epoch: control.epoch, permissions: control.permissions, consentChosen: Boolean(control.consentVersion) });
     } catch (error) { sendJson(res, error.status || 401, { error: error.status ? error.message : "Google sign-in could not be verified. Please try again." }); }
   }
-  return { enabled, allowlisted: allowlist.length > 0, user, csrf, route };
+  return { enabled, allowlisted: allowlist.length > 0, user, csrf, route, sessionAccount };
 }
 module.exports = { createAuth };

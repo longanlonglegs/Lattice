@@ -12,20 +12,25 @@ const { researchRoute } = require("./routes/research");
 
 const { publicFile } = require("./public-files");
 const { readJson, sendJson } = require("./json");
-const { createServiceAccess, createRequestLimits } = require("./service-access");
+const { createServiceAccess, createRequestLimits, clientAddress } = require("./service-access");
 const { createAiQuota } = require("./ai-quota");
 
 const { createAiLimits } = require("./ai-limits");
 const { createAuth } = require("./auth");
 const { createCloudWorkspace } = require("./cloud-workspace");
-function createServer({ auth = createAuth(), reserveAi = createAiQuota(), services = {}, cloudWorkspace = createCloudWorkspace({ auth }) } = {}) {
+function createServer({ auth = createAuth(), reserveAi = createAiQuota(), services = {}, cloudWorkspace = createCloudWorkspace({ auth }), trustProxy = Boolean(process.env.K_SERVICE) } = {}) {
   const limitAi = createAiLimits();
   const authorize = createServiceAccess({ auth });
   const limitImports = createRequestLimits({ burst: 20, concurrent: 1, totalConcurrent: 2 });
   const limitSearch = createRequestLimits({ burst: 60 });
   // A snapshot can be 20 MiB: serialize these on the 512 MiB beta instance.
   const limitWorkspace = createRequestLimits({ burst: 600, concurrent: 1, totalConcurrent: 1 });
-  const limitLogin = createRequestLimits({ burst: 30, windowMs: 60000, totalConcurrent: 4 });
+  // Sign-in is limited per visitor address (generous, since a classroom can share one address); account
+  // actions (sign out, settings, deletion) per signed-in account. Neither is shared site-wide, so no one
+  // can use up the limit for everyone else.
+  const limitSignIn = createRequestLimits({ burst: 60, windowMs: 60000, concurrent: 4, totalConcurrent: 16, maxKeys: 5000 });
+  const limitAccount = createRequestLimits({ burst: 30, windowMs: 60000, concurrent: 2, totalConcurrent: 16, maxKeys: 5000 });
+  const authPosts = new Set(["/api/auth/google", "/api/auth/logout", "/api/auth/logout-all", "/api/auth/preferences", "/api/auth/delete-data"]);
   const aiRoutes = { "/api/evidence-analysis": analyzeEvidence, "/api/extract-cards": extractCards, "/api/split-hypothesis": splitHypothesis, "/api/embed": embedTexts, "/api/relate": relatePairs, ...services };
 
   const root = path.resolve(__dirname, "..");
@@ -55,7 +60,13 @@ function createServer({ auth = createAuth(), reserveAi = createAiQuota(), servic
     const pathname = ["/", "/research", "/research/"].includes(requestedPath) ? "/index.html" : requestedPath;
     if (pathname.startsWith("/api/auth/")) {
       const run = () => auth.route(req, res, pathname);
-      return req.method === "POST" ? limitLogin("login", req, res, run) : run();
+      // Requests that fail the cheap checks (wrong route, wrong origin, no CSRF token) are refused by the
+      // route without being counted. The small body is read before a slot is taken, so a slow upload
+      // cannot hold one.
+      if (req.method !== "POST" || !authPosts.has(pathname) || !auth.enabled || !auth.csrf(req)) return run();
+      req.jsonBody = await readJson(req, pathname === "/api/auth/google" ? 20000 : 2048);
+      const account = auth.sessionAccount(req);
+      return account ? limitAccount(account, req, res, run) : limitSignIn(clientAddress(req, trustProxy), req, res, run);
     }
     if (pathname === "/api/workspace") {
       const user = await auth.user(req);
