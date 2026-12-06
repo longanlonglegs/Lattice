@@ -28,7 +28,7 @@ function createServer({ auth = createAuth(), reserveAi = createAiQuota(), servic
   const aiRoutes = { "/api/evidence-analysis": analyzeEvidence, "/api/extract-cards": extractCards, "/api/split-hypothesis": splitHypothesis, "/api/embed": embedTexts, "/api/relate": relatePairs, ...services };
 
   const root = path.resolve(__dirname, "..");
-  const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".wasm": "application/wasm" };
+  const mime = { ".txt": "text/plain; charset=utf-8", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".wasm": "application/wasm" };
 
   async function handle(req, res) {
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -57,6 +57,7 @@ function createServer({ auth = createAuth(), reserveAi = createAiQuota(), servic
       const permission = aiRoutes[pathname] ? "ai" : pathname === "/api/fetch-source" ? null : "search";
       if (permission && !user.permissions?.[permission]) { sendJson(res, 403, { error: `Enable ${permission === "ai" ? "AI assistance" : "paper discovery"} in Privacy & data to continue.`, code: "consent_required" }); return; }
       const run = async () => {
+        req.servicePermissions = user.permissions;
         // Validate and bound input before charging the durable allowance.
         req.jsonBody = await readJson(req, aiRoutes[pathname] ? 1024 * 1024 : 8192);
         if (aiRoutes[pathname]) {

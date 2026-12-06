@@ -10,10 +10,11 @@ Lattice is a deliberately focused, local-first research workflow:
 
 ## Run it
 
-Requires Node 18+.
+Use Node 22 (matching the Cloud Run image).
 
 ```bash
-npm install
+npm ci
+npm run notices
 npm start
 ```
 
@@ -21,7 +22,7 @@ Then open `http://localhost:4173` (set `PORT` to use another port). `node_module
 
 ### Research mode
 
-Open `http://localhost:4173/research`, or choose **Research** in the menu. A reading list loads automatically from the active project's current hypothesis (or question) and the three most recently added external paper titles. Lattice searches Crossref, ranks the returned metadata by shared topics, excludes papers already saved (by DOI or title), and gives a short matching reason for each recommendation. Suggestions are topical matches, not judgments that a paper supports or contradicts your hypothesis.
+Open `http://localhost:4173/research`, or choose **Research** in the menu. After sign-in and enabling paper discovery in Privacy & data, a reading list loads automatically from the active project's current hypothesis (or question) and the three most recently added external paper titles. Lattice searches Crossref, ranks the returned metadata by shared topics, excludes papers already saved (by DOI or title), and gives a short matching reason for each recommendation. Suggestions are topical matches, not judgments that a paper supports or contradicts your hypothesis.
 
 The list refreshes when you add or remove sources or change the hypothesis. Successful lists are reused for ten minutes within the current browser session, separately for each project and publication-period filter. Search manually at any time, then choose **For you** to return to the automatic list. **Past 3 years** limits publication dates. The exploration rail links each search angle to the hypothesis or source title that inspired it.
 
@@ -34,7 +35,7 @@ npm test        # unit tests (Node's built-in runner; OpenAI is stubbed, so no k
 npm run lint    # ESLint
 ```
 
-Linting needs Node 18.18 or newer. Tests live in [test/](test/).
+Use the same Node 22 environment for development, checks and deployment. Tests live in [test/](test/).
 
 To try every feature with ready-made (fictional) material, follow [demo/vitamin-c/README.md](demo/vitamin-c/README.md).
 
@@ -80,9 +81,9 @@ Each project can include a working hypothesis. Cards are not labelled as support
 
 ## AI card extraction
 
-When the server has `OPENAI_API_KEY` set, every new source (link, PDF, text file, pasted text, or browser capture) is turned into evidence cards by the model. Each card is one of the source's **main conclusions**, a standalone scientific claim that groups related findings (for example all the storage temperatures tested, with the overall trend), so a short source usually gives 1–2 cards and a full paper 2–4. Each card carries 1–3 verbatim quotes, with page labels, that hold the supporting details and numbers. The server checks that every sentence of each quote appears in the source text, in order (skipped text is shown as " … "), drops quotes it cannot find, and discards a card left with none. Only the first ~60,000 characters of a source are sent, and the app says when a source was truncated. Links use a separate prompt that tells the model to ignore site navigation and to stay within the abstract when only the abstract is available. For your own work, the **Where is this from?** choice (in project setup and in the **+ Add evidence** drawer) picks the prompt: **My experiment** extracts the main conclusions of your work (one per effect you studied, plus any anomaly and its suspected cause); Both are phrased as your claims rather than established facts. The prompts live in `server/prompts.js` (`contentExtractionPrompt`, `linkExtractionPrompt`, `experimentExtractionPrompt`, and `analysisPrompt` for the stress-test).
+When server AI is configured, the user is signed in and AI assistance is enabled in Privacy & data, every new source (link, PDF, text file, pasted text, or browser capture) is turned into evidence cards by the model. Each card is one of the source's **main conclusions**, a standalone scientific claim that groups related findings (for example all the storage temperatures tested, with the overall trend), so a short source usually gives 1–2 cards and a full paper 2–4. Each card carries 1–3 verbatim quotes, with page labels, that hold the supporting details and numbers. The server checks that every sentence of each quote appears in the source text, in order (skipped text is shown as " … "), drops quotes it cannot find, and discards a card left with none. Only the first ~60,000 characters of a source are sent, and the app says when a source was truncated. Links use a separate prompt that tells the model to ignore site navigation and to stay within the abstract when only the abstract is available. For your own work, the **Where is this from?** choice (in project setup and in the **+ Add evidence** drawer) picks the prompt: **My experiment** extracts the main conclusions of your work (one per effect you studied, plus any anomaly and its suspected cause); Both are phrased as your claims rather than established facts. The prompts live in `server/prompts.js` (`contentExtractionPrompt`, `linkExtractionPrompt`, `experimentExtractionPrompt`, and `analysisPrompt` for the stress-test).
 
-Creating a project requires acknowledging a privacy notice that explains this. Without a key, or if the AI call fails, Lattice falls back to basic rule-based extraction and labels the source "basic extraction".
+Creating a project includes a privacy notice; this does not enable connected services. AI, paper discovery and cloud saving start off and are separately enabled in Privacy & data. Before hosted services can be enabled, users declare that they are 13+ and have parental permission if under 18. This is not verified age assurance. When AI is unavailable or disabled, Lattice falls back to basic rule-based extraction and labels the source "basic extraction".
 
 ## Optional AI evidence analysis
 
@@ -106,11 +107,17 @@ You may set `OPENAI_MODEL` to choose another compatible model; the default is `g
 
 ## Privacy and beta safety
 
-The **Privacy & data** view explains what Lattice stores locally and includes complete JSON backup (including stored source text), restore, and delete controls. Restore and deletion require confirmation. There is no Lattice account, remote database, or source-content telemetry in this prototype. Remote requests are: link fetching (to the site you entered), AI card extraction when a key is configured, and the consent-gated AI evidence analysis.
+The **Privacy & data** view offers separate, server-enforced AI/search/cloud permissions, export, sign-out of this or every device, and confirmed account-data deletion. Google sign-in is required for hosted services. Guest projects stay in the browser; account projects sync only with cloud saving enabled. Deletion revokes sessions and prevents stale devices from restoring deleted research, but provider recovery copies and security records have separate retention. See [privacy.html](privacy.html) and [docs/cloud-run.md](docs/cloud-run.md).
+
+Local startup supports browser-only work. Hosted features also need Google OAuth, a private workspace bucket, session signing and (for AI) a server OpenAI key; follow the Cloud Run guide. Never commit keys or paste them into browser code. No analytics or remote font imports are configured; Google sign-in loads when requested after the eligibility declaration.
+
+Paper search returns bibliographic metadata and publisher links, not publisher abstracts. Link-import DOI enrichment also follows the saved paper-discovery permission. Upload rights still depend on the source and any publisher/school licence. See [use.html](use.html).
 
 ## Launch preparation
 
-`landing.html` is a standalone public-facing page for the local beta. It contains the current positioning and links into the app, but it does not publish the product, collect sign-ups, create accounts, or charge users. Older launch notes from the earlier framing are archived in [docs/archive/](docs/archive/).
+`landing.html` is the public-facing introduction. There is no payment flow. The current commercial-readiness audit is [docs/commercial-readiness.md](docs/commercial-readiness.md); draft customer terms are in [docs/terms-draft.md](docs/terms-draft.md) and are not published or accepted by users. Stage 3 was skipped at the owner’s request. Stage 2 and Stage 4 work is on `google_stuff`, pending live deployment and release review.
+
+Run `npm run notices` after dependency changes. It produces public third-party notices and a lockfile-linked inventory. Docker regenerates them for the actual release platform. Review native binary notices and OS/runtime licences separately before distributing an image or installer. Lattice’s own package is marked `UNLICENSED`; this does not change the licences of its dependencies or resolve contributor ownership. Older launch notes from the earlier framing are archived in [docs/archive/](docs/archive/).
 
 ## Status and roadmap
 

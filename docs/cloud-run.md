@@ -130,3 +130,11 @@ object versioning or retention lock. Active deletion does not purge provider
 recovery copies. Review the public privacy page if these settings change. There
 is no automatic project inactivity deletion. This release does not establish
 OpenAI Zero Data Retention or institutional/legal clearance for school deployment.
+
+## Stage 4 release preparation (6 December 2026)
+
+The `google_stuff` continuation adds age/guardian-permission self-declaration, fixes link-import DOI enrichment to honour paper-discovery permission, removes remote font imports and publisher abstract redistribution, and adds `/use.html` and `/THIRD_PARTY_NOTICES.txt`. Docker runs `scripts/third-party-notices.cjs` after installing production dependencies so notices match the release platform. Preserve `scripts/licences/` in build context. Review native Skia/linked-library and base-image notices separately; this generator is not legal clearance.
+
+Existing accounts without the declaration can still access privacy/export/deletion controls, but hosted services remain disabled until they confirm in Privacy & data or at sign-in. No birthday or identity document is collected. The declaration does not independently verify parental permission.
+
+This continuation has not been deployed. Before promotion, follow the [commercial-readiness gates](commercial-readiness.md), verify the container and retention configuration in staging, and retain the previous live revision for rollback. Draft customer terms in `docs/terms-draft.md` are intentionally not publicly served.

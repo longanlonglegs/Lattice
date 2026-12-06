@@ -9,7 +9,7 @@ const { sendJson } = require("../server/json");
 const secret = "test-secret-".repeat(6), origin = "https://lattice.example";
 const { memoryAccounts } = require("./helpers/account-store");
 const accounts = memoryAccounts();
-accounts.values.set("a", { version: 1, epoch: "legacy", permissions: { ai: true, search: true, cloud: true }, sessions: { [createHash("sha256").update("test-session").digest("hex")]: Date.now() + 600000 } });
+accounts.values.set("a", { version: 1, epoch: "legacy", eligibility: { version: 1 }, permissions: { ai: true, search: true, cloud: true }, sessions: { [createHash("sha256").update("test-session").digest("hex")]: Date.now() + 600000 } });
 const auth = createAuth({ clientId: "test", secret, origin, accounts });
 const sign = value => { const body = Buffer.from(JSON.stringify(value)).toString("base64url"); return `${body}.${createHmac("sha256", secret).update(body).digest("base64url")}`; };
 const headers = () => ({ origin, "content-type": "application/json", "x-lattice-account": "a", "x-lattice-epoch": "legacy", "x-csrf-token": "nonce", cookie: `__Host-lattice-session=${sign({ kind: "session", sid: "test-session", epoch: "legacy", user: { id: "a" }, exp: Date.now() + 60000 })}; __Host-lattice-challenge=${sign({ kind: "challenge", nonce: "nonce", exp: Date.now() + 60000 })}` });

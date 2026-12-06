@@ -2,6 +2,14 @@
 
 *Last updated: 2026-10-08 (web update indicator, How it works guide). A dated record of the vision and of how far the code has got. For how to run the app, see [README.md](README.md). For the plan to build what's missing, see [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md); known limitations kept for later are in [FUTURE_WORK.md](FUTURE_WORK.md). A fictional test project lives in [demo/vitamin-c/](demo/vitamin-c/).*
 
+## Current release note — 6 December 2026
+
+This note supersedes historical prototype descriptions below. Stage 1 server protections are live; Stage 2 privacy controls and Stage 4 commercial-readiness changes are on `google_stuff`, not yet deployed. Stage 3 is skipped by request. Google accounts and optional cloud storage now exist. AI/search/cloud transfers require saved permissions; sign-in requires a 13+/guardian-permission self-declaration. There is no verified parental-consent or age-assurance service.
+
+Stage 2: durable session revocation, service opt-ins, safe account deletion with stale-device protection, export and cache cleanup. Follow-up fixed optional Crossref enrichment during link imports bypassing the search preference.
+
+Stage 4: removed third-party font requests and unlicensed publisher abstract redistribution; added source-rights/safe-use guidance, contact and privacy-request wording; generated licence notices (including bundled PDF.js components), a dependency inventory and release-container notice generation. No payment flow or binding customer terms added. [Commercial-readiness report](docs/commercial-readiness.md) lists unresolved legal, operational and teen-safety gates. Historical competitor comparisons and claims below are not current marketing evidence.
+
 ---
 
 ## 1. Vision

@@ -15,3 +15,8 @@
 !*.css
 
 !privacy.html
+!use.html
+!scripts/
+!scripts/third-party-notices.cjs
+!scripts/licences/
+!scripts/licences/**

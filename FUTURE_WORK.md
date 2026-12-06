@@ -2,6 +2,9 @@
 
 Known limitations recorded for later. These are not part of [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
+## Commercial and school release blockers
+*Updated 2026-12-06.* See [docs/commercial-readiness.md](docs/commercial-readiness.md) for owners and evidence. Technical changes are on `google_stuff`, not yet deployed. Still required: legal/operator and business-registration review; contributor/IP and name clearance; DPO appointment; signed provider and school data-processing arrangements; stronger teen-safety controls and consent/age-assurance assessment; native binary/OS licence review before distribution; production rollback, retention and incident-response verification. Do not describe the product as legally cleared or certified. Stage 3 is intentionally skipped.
+
 ## Every save rewrites the whole workspace
 *Recorded 2026-10-06.*
 
@@ -19,19 +22,8 @@ Card extraction sends only the **first ~60,000 characters** of a source to the A
 
 A possible fix later: split long sources into chunks (for example by page or section), extract from each chunk, and merge or deduplicate the cards.
 
-## The local server serves every file in the project folder
-*Recorded 2026-10-06. Confirmed by testing.*
-
-The static file handler in `server/index.js` serves any file under the project root, not just the app's own files. For example `http://localhost:4173/.git/HEAD`, `/server/index.js`, and `/PROJECT_STATUS.md` all return 200. If an `.env` file holding the OpenAI key were ever added to the folder, it would be served too. The server only listens on `127.0.0.1`, which limits the risk, but other local programs or a DNS-rebinding attack could read these files.
-
-A possible fix later: serve only an allow-list (`index.html`, `styles.css`, the app's scripts, `landing.*`, and the specific `node_modules` files the browser needs), and never serve dotfiles.
-
-## Any website can trigger the local API
-*Recorded 2026-10-06. Confirmed by testing.*
-
-The `/api/*` routes accept a POST from any origin and parse the body as JSON whatever its `Content-Type`. A website open in the same browser can send a "simple" cross-site request (`Content-Type: text/plain`, no preflight) to `http://localhost:4173/api/...` while Lattice is running. It can't read the response, but the request still runs. That means it can spend the user's OpenAI credit through `/api/extract-cards` and `/api/evidence-analysis`, and make the server fetch arbitrary public URLs through `/api/fetch-source`. A test request with `Origin: https://evil.example` was processed.
-
-A possible fix later: reject API requests whose `Content-Type` isn't `application/json` (which forces a CORS preflight the server never approves) and whose `Origin`/`Host` isn't the local app.
+## Resolved: public file exposure and cross-site API calls
+*Updated 2026-12-06.* Stage 1 replaced arbitrary file serving with an allow-list and added Google authentication, account binding, Origin/CSRF checks and request bounds. Stage 2 adds durable session revocation and separate service permissions. These are no longer outstanding issues; regression tests cover them.
 
 ## Source details: gaps left on purpose
 *Recorded 2026-10-06 (Part 4B).*

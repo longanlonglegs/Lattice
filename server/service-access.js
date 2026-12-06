@@ -8,6 +8,7 @@ function createServiceAccess({ auth }) {
     if (req.headers["x-lattice-account"] !== user.id) { sendJson(res, 401, { error: "Your signed-in account changed. Reload before continuing." }); return null; }
     if (!auth.csrf(req)) { sendJson(res, 403, { error: "Refresh the page before using server services." }); return null; }
     if (req.headers["x-lattice-epoch"] !== user.epoch) { sendJson(res, 401, { error: "Your account data changed. Reload before continuing." }); return null; }
+    if (user.eligibilityRequired) { sendJson(res, 403, { error: "Confirm the age and permission notice in Privacy & data before using connected services.", code: "consent_required" }); return null; }
     return user;
   };
 }

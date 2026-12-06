@@ -75,6 +75,7 @@ async function startGoogle() {
 async function openAccount() {
   if (!dialog().open) dialog().showModal();
   if (session.user || opening) return;
+  if (!document.querySelector("#account-eligibility").checked) return;
   opening = true;
   message(""); progress("Loading secure sign-in…");
   const retry = document.querySelector("#account-google-retry");
@@ -86,11 +87,11 @@ async function openAccount() {
     session = fresh;
     if (!session.enabled) throw new Error("Sign-in is temporarily unavailable. You can still work on this device.");
     await startGoogle();
-    if (!dialog().open) return;
+    if (!dialog().open || !document.querySelector("#account-eligibility").checked) return;
     window.google.accounts.id.initialize({ client_id: session.clientId, nonce: session.csrf, auto_select: false, callback: async ({ credential }) => {
       container.hidden = true; progress("Signing in securely…"); message("");
       try {
-        const signed = await api("/api/auth/google", { method: "POST", body: JSON.stringify({ credential }) });
+        const signed = await api("/api/auth/google", { method: "POST", body: JSON.stringify({ credential, eligibilityConfirmed: document.querySelector("#account-eligibility").checked }) });
         if (!Object.values(signed.permissions || {}).some(Boolean)) location.hash = "privacy";
         location.reload();
       }
@@ -106,6 +107,10 @@ export async function initAccount() {
   document.querySelector("#account-close").addEventListener("click", () => dialog().close());
   document.querySelector("#account-guest").addEventListener("click", () => dialog().close());
   document.querySelector("#account-google-retry").addEventListener("click", openAccount);
+  document.querySelector("#account-eligibility").addEventListener("change", event => {
+    document.querySelector("#google-signin").hidden = !event.target.checked;
+    if (event.target.checked) openAccount();
+  });
   document.querySelector("#account-retry").addEventListener("click", event => action(event.currentTarget, async () => { if (paused) { message("Download a backup before loading the cloud version, or reload to sign in again."); return; } await syncCloud(); }));
   document.querySelector("#account-backup").addEventListener("click", () => document.querySelector("#backup-button").click());
   document.querySelector("#account-load").addEventListener("click", event => action(event.currentTarget, async () => {
@@ -161,7 +166,7 @@ export async function initAccount() {
   });
   document.querySelector("#user-display-name").addEventListener("input", () => { document.querySelector("#user-preference-status").textContent = ""; });
   applyProfile();
-  document.querySelector("#account-name").textContent = nickname || session.user?.name || "Your research, together.";
+  document.querySelector("#account-name").textContent = session.user ? (nickname || session.user.name || "Your account") : "Sign in to Lattice";
   document.querySelector("#account-email").textContent = session.user?.email || "Sign in to keep your projects with you.";
   document.querySelector("#signed-in-actions").hidden = !session.user;
   document.querySelector("#signed-out-actions").hidden = Boolean(session.user);
@@ -210,6 +215,7 @@ export function renderAccountPrivacy() {
   document.querySelector("#privacy-permissions-fields").disabled = !signedIn || session.deleting;
   document.querySelector("#privacy-access").hidden = !signedIn;
   document.querySelector("#privacy-guest-note").hidden = signedIn;
+  document.querySelector("#privacy-eligibility-row").hidden = !signedIn || !session.eligibilityRequired;
   for (const key of ["ai", "search", "cloud"]) document.querySelector(`#permission-${key}`).checked = Boolean(session.permissions?.[key]);
 }
 async function refreshIdentity() {
@@ -228,8 +234,9 @@ async function savePermissions(event) {
     const { flushSaves } = await import("./state.js");
     await flushSaves();
     await refreshIdentity();
-    const saved = await api("/api/auth/preferences", { method: "POST", body: JSON.stringify({ permissions }) });
+    const saved = await api("/api/auth/preferences", { method: "POST", body: JSON.stringify({ permissions, eligibilityConfirmed: document.querySelector("#privacy-eligibility").checked }) });
     session.permissions = saved.permissions;
+    session.eligibilityRequired = saved.eligibilityRequired;
     if (!permissions.cloud) { clearTimeout(timer); if (running) await running; status("Saved on this device"); }
     feedback.textContent = "Preferences saved.";
     window.dispatchEvent(new Event("lattice:permissions-changed"));

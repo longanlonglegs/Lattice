@@ -19,7 +19,7 @@ function setup() {
     const config = response(); await auth.route(request('GET'), config, '/api/auth/session'); nonce = config.body.csrf;
     const challenge = config.headers['Set-Cookie'].split(';')[0];
     const headers = { origin, 'content-type': 'application/json', 'x-csrf-token': nonce, cookie: challenge };
-    const signed = response(); await auth.route(request('POST', headers, { credential: 'test' }), signed, '/api/auth/google');
+    const signed = response(); await auth.route(request('POST', headers, { credential: 'test', eligibilityConfirmed: true }), signed, '/api/auth/google');
     assert.equal(signed.status, 200);
     return { ...headers, 'x-lattice-account': 'researcher', 'x-lattice-epoch': signed.body.epoch, cookie: `${challenge}; ${signed.headers['Set-Cookie'].split(';')[0]}` };
   }
@@ -47,6 +47,22 @@ test('logout revokes a copied session across server instances; logout-all revoke
   assert.ok(await auth.user(request('GET', second)));
   const third = await login(); await action(second, 'logout-all');
   assert.equal(await otherInstance.user(request('GET', third)), null);
+});
+test('older accounts must declare eligibility before enabling services, but can withdraw permissions and delete', async () => {
+  const { accounts, auth, login, action } = setup(); const headers = await login();
+  await accounts.update('researcher', value => ({ ...value, eligibility: undefined, permissions: { ai: true, cloud: true, search: true } }));
+  assert.deepEqual((await auth.user(request('GET', headers))).permissions, { ai: false, cloud: false, search: false });
+  const enabled = { ai: true, cloud: false, search: false };
+  await assert.rejects(action(headers, 'preferences', { permissions: enabled }), error => error.status === 403);
+  await assert.rejects(action(headers, 'preferences', { permissions: enabled, eligibilityConfirmed: 'true' }), error => error.status === 403);
+  assert.equal((await action(headers, 'preferences', { permissions: { ai: false, cloud: false, search: false } })).status, 200);
+  assert.equal((await action(headers, 'preferences', { permissions: enabled, eligibilityConfirmed: true })).status, 200);
+  const control = await accounts.read('researcher');
+  assert.equal(control.eligibility.version, 1); assert.ok(control.eligibility.confirmedAt);
+  assert.equal((await auth.user(request('GET', headers))).permissions.ai, true);
+  await accounts.update('researcher', value => ({ ...value, eligibility: undefined }));
+  assert.equal((await action(headers, 'delete-data', { confirm: 'DELETE' })).status, 200);
+  assert.equal((await accounts.read('researcher')).eligibility, undefined);
 });
 test('blocked AI and search never parse research, reserve quota or reach a provider', async () => {
   const { auth, login } = setup(); const headers = await login(); let calls = 0;

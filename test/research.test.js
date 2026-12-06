@@ -30,7 +30,7 @@ test("research works without AI, sends only search terms, and returns deduplicat
   assert.equal(result.body.papers.length, 1);
   assert.equal(result.body.papers[0].url, "https://doi.org/10.1234/test");
   assert.equal(result.body.papers[0].title, "Vitamin C stability");
-  assert.equal(result.body.papers[0].abstract, "Measured effects.");
+  assert.equal(Object.hasOwn(result.body.papers[0], "abstract"), false, "Do not redistribute publisher abstracts without reuse permission");
 });
 
 test("research handles empty results and provider failures", async t => {

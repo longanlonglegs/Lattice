@@ -19,7 +19,7 @@ async function researchRoute(req, res) {
   try {
     const response = await fetch(`https://api.crossref.org/works?${params}`, {
       signal: AbortSignal.timeout(15000),
-      headers: { "User-Agent": "Lattice research assistant (local app)", Accept: "application/json" }
+      headers: { "User-Agent": "Lattice/0.1 (mailto:loganwduran@gmail.com)", Accept: "application/json" }
     });
     if (!response.ok) throw new Error("Search unavailable");
     const data = await response.json();
@@ -27,7 +27,9 @@ async function researchRoute(req, res) {
     const seen = new Set();
     const papers = data.message.items.map(work => {
       const meta = crossrefToMeta(work);
-      return { ...meta, url: `https://doi.org/${meta.doi}`, abstract: String(work.abstract || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 5000) };
+      // Crossref citation facts are reusable; publisher abstracts can have separate rights.
+      // Link to the publisher instead of redistributing unlicensed abstract text.
+      return { ...meta, url: `https://doi.org/${meta.doi}` };
     }).filter(paper => {
       const key = paper.doi.toLowerCase();
       if (!paper.title || !doiPattern.test(paper.doi) || seen.has(key)) return false;

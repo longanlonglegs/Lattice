@@ -5,7 +5,8 @@
   "scripts": {
     "start": "node server/index.js",
     "test": "node --test",
-    "lint": "eslint src server test extension demo eslint.config.js"
+    "lint": "eslint src server test extension demo eslint.config.js scripts",
+    "notices": "node scripts/third-party-notices.cjs"
   },
   "dependencies": {
     "@google-cloud/storage": "^9.0.0",
@@ -18,5 +19,6 @@
     "eslint": "^9.39.5",
     "fake-indexeddb": "^6.2.8",
     "globals": "^17.13.0"
-  }
+  },
+  "license": "UNLICENSED"
 }

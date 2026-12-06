@@ -13,6 +13,7 @@ export async function serverFetch(path, options = {}) {
   const session = await pendingSession;
   if (!session.enabled || session.user?.id !== accountId) throw failure("Your sign-in changed or expired. Reload and sign in before continuing.", 401);
   if (session.epoch !== accountEpoch || session.deleting) throw failure("Your account data changed. Reload before continuing.", 401);
+  if (session.eligibilityRequired) throw Object.assign(failure("Confirm the age and permission notice in Privacy & data before using connected services.", 403), { code: "consent_required" });
   const permission = ["/api/research", "/api/lookup-doi"].includes(path) ? "search" : path === "/api/fetch-source" ? null : "ai";
   if (permission && !session.permissions?.[permission]) throw Object.assign(failure(`Enable ${permission === "ai" ? "AI assistance" : "paper discovery"} in Privacy & data to continue.`, 403), { code: "consent_required" });
   return fetch(path, { ...options, headers: { ...options.headers, "Content-Type": "application/json", "X-CSRF-Token": session.csrf, "X-Lattice-Account": accountId, "X-Lattice-Epoch": accountEpoch } });

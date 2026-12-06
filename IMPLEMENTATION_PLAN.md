@@ -1,5 +1,14 @@
 # Lattice — Implementation Plan
 
+## Privacy and commercial-readiness continuation — 6 December 2026
+
+Owner instruction: complete the remaining Stage 2 work, skip Stage 3, then assess Stage 4 for commercial use. Scope: Singapore; operated by Logan and Daozhen; users 13+. Work stays on `google_stuff`; main is not modified.
+
+- Stage 2 implementation and regression coverage complete locally, including the link-import/Crossref permission gap found during this audit. Deployment verification remains.
+- Stage 3 intentionally skipped.
+- Stage 4 technical mitigations, public safety/privacy notices, dependency inventory and draft terms prepared. Legal clearance and commercial/school release remain blocked by the items in [docs/commercial-readiness.md](docs/commercial-readiness.md). A clean test/audit result does not establish legal compliance.
+
+
 *Written 2026-10-05, updated 2026-10-06. Covers every feature in [PROJECT_STATUS.md](PROJECT_STATUS.md) that isn't built yet, reshaped around the **idea web** as Lattice's main feature. Each part is one implementation session that ends in something you can test. Parts are ordered so that each one builds only on parts before it.*
 
 ---
