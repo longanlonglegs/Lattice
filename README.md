@@ -106,11 +106,23 @@ You may set `OPENAI_MODEL` to choose another compatible model; the default is `g
 
 ## Privacy and beta safety
 
-The **Privacy & data** view explains what Lattice stores locally and includes complete JSON backup (including stored source text), restore, and delete controls. Restore and deletion require confirmation. There is no Lattice account, remote database, or source-content telemetry in this prototype. Remote requests are: link fetching (to the site you entered), AI card extraction when a key is configured, and the consent-gated AI evidence analysis.
+Lattice is hosted at https://lattice-441375003667.asia-southeast1.run.app (see [docs/cloud-run.md](docs/cloud-run.md) for how it is deployed and configured). The public privacy notice is [privacy.html](privacy.html).
+
+**Without signing in**, projects live only in this browser (IndexedDB), and nothing about them is sent anywhere. AI, paper search and link import need an account.
+
+**With a Google account**, sign-in uses Google Identity Services (basic identity only), and each of these is off until the person turns it on in **Privacy & data**:
+
+- **AI assistance**: source text, cards and hypotheses are sent through the Lattice server to OpenAI for card extraction, connecting ideas and the evidence read.
+- **Paper discovery**: search words and DOIs are sent through the Lattice server to Crossref.
+- **Cloud saving**: the account's projects, cards and source text are stored in a private Cloud Storage bucket so they follow the person between devices. Embeddings are not uploaded; each device rebuilds them.
+
+Link import fetches the address you enter, through the Lattice server. There is no source-content telemetry.
+
+The **Privacy & data** view includes complete JSON backup (including stored source text), restore, sign-out (this device, or all devices), and deletion of all account data; restore and deletion require confirmation. A session that expires never removes anything from the browser: an account's browser copy is cleared only by signing out or deleting the data.
 
 ## Launch preparation
 
-`landing.html` is a standalone public-facing page for the local beta. It contains the current positioning and links into the app, but it does not publish the product, collect sign-ups, create accounts, or charge users. Older launch notes from the earlier framing are archived in [docs/archive/](docs/archive/).
+`landing.html` is the public landing page. It links into the app and the guided tour; it does not collect sign-ups or charge users. Older launch notes from the earlier framing are archived in [docs/archive/](docs/archive/).
 
 ## Status and roadmap
 

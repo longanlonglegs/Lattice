@@ -72,10 +72,10 @@ export function renderPipelineStatus() {
     "no-key": "Server AI unavailable",
     "sign-in": "Sign in to use AI",
     privacy: "AI is off · Privacy settings",
-    limited: "Server AI busy — try later",
+    limited: "Server AI busy · will retry",
     error: "Paused: couldn't reach the AI"
   }[state] || "Checking ideas…";
-  chip.title = state === "sign-in" ? "Open user settings to sign in, or reload if your session expired." : state === "limited" ? "Shared AI usage limit reached. Please try again later." : state === "no-key" || state === "error" ? "Click to try again" : "Lattice finds how your ideas relate in the background";
+  chip.title = state === "sign-in" ? "Open user settings to sign in, or reload if your session expired." : state === "limited" ? "The shared AI is busy or its usage limit was reached. Lattice tries again automatically when it allows; click to try now." : state === "no-key" || state === "error" ? "Click to try again" : "Lattice finds how your ideas relate in the background";
 }
 
 export function openDrawer() {

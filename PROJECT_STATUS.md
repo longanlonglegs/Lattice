@@ -2,6 +2,9 @@
 
 *Last updated: 2026-10-08 (web update indicator, How it works guide). A dated record of the vision and of how far the code has got. For how to run the app, see [README.md](README.md). For the plan to build what's missing, see [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md); known limitations kept for later are in [FUTURE_WORK.md](FUTURE_WORK.md). A fictional test project lives in [demo/vitamin-c/](demo/vitamin-c/).*
 
+> **Update, 2026-12-06.** Since the record below was written, Lattice gained: Research mode (paper discovery through Crossref), the reworked Insights tab, Google sign-in with cloud saving, per-account privacy controls (AI, paper discovery and cloud saving each opt-in; sign-out on all devices; account data deletion), the guided tour with a practice project, and the hosted deployment on Cloud Run ([docs/cloud-run.md](docs/cloud-run.md)). Cloud saving merges changes from two devices project by project and only asks when the same project changed on both. The server now serves only an allowlist of files, and a changed relation prompt re-judges old pairs (`JUDGE_VERSION`), so those two older known issues are fixed. CI runs lint and the tests on every push ([.github/workflows/ci.yml](.github/workflows/ci.yml)). The sections below describe the October state and have not been rewritten.
+
+
 ---
 
 ## 1. Vision

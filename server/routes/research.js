@@ -1,5 +1,9 @@
 const { sendJson, readJson } = require("../json");
 const { crossrefToMeta, doiPattern } = require("./lookup-doi");
+const { crossrefHeaders, createCache } = require("../crossref");
+
+// Identical searches within 10 minutes are answered from memory instead of asking Crossref again.
+const searches = createCache();
 
 // Search metadata, never generate citations. No project files or API key are sent.
 async function researchRoute(req, res) {
@@ -16,10 +20,13 @@ async function researchRoute(req, res) {
     since.setUTCFullYear(since.getUTCFullYear() - 3);
     params.set("filter", `type:journal-article,from-pub-date:${since.toISOString().slice(0, 10)}`);
   }
+  const cacheKey = JSON.stringify([query.toLowerCase(), body.recent === true]);
+  const cached = searches.get(cacheKey);
+  if (cached) { sendJson(res, 200, { papers: cached }); return; }
   try {
     const response = await fetch(`https://api.crossref.org/works?${params}`, {
       signal: AbortSignal.timeout(15000),
-      headers: { "User-Agent": "Lattice research assistant (local app)", Accept: "application/json" }
+      headers: crossrefHeaders()
     });
     if (!response.ok) throw new Error("Search unavailable");
     const data = await response.json();
@@ -33,10 +40,11 @@ async function researchRoute(req, res) {
       if (!paper.title || !doiPattern.test(paper.doi) || seen.has(key)) return false;
       seen.add(key); return true;
     });
+    searches.set(cacheKey, papers);
     sendJson(res, 200, { papers });
   } catch (error) {
     sendJson(res, 502, { error: error.name === "TimeoutError" ? "Paper search took too long. Please try again." : "Paper search is unavailable. Try again or use the search links below." });
   }
 }
 
-module.exports = { researchRoute };
+module.exports = { researchRoute, searches };

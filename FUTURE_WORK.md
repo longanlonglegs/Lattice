@@ -19,19 +19,11 @@ Card extraction sends only the **first ~60,000 characters** of a source to the A
 
 A possible fix later: split long sources into chunks (for example by page or section), extract from each chunk, and merge or deduplicate the cards.
 
-## The local server serves every file in the project folder
-*Recorded 2026-10-06. Confirmed by testing.*
+## Fixed since recording
 
-The static file handler in `server/index.js` serves any file under the project root, not just the app's own files. For example `http://localhost:4173/.git/HEAD`, `/server/index.js`, and `/PROJECT_STATUS.md` all return 200. If an `.env` file holding the OpenAI key were ever added to the folder, it would be served too. The server only listens on `127.0.0.1`, which limits the risk, but other local programs or a DNS-rebinding attack could read these files.
-
-A possible fix later: serve only an allow-list (`index.html`, `styles.css`, the app's scripts, `landing.*`, and the specific `node_modules` files the browser needs), and never serve dotfiles.
-
-## Any website can trigger the local API
-*Recorded 2026-10-06. Confirmed by testing.*
-
-The `/api/*` routes accept a POST from any origin and parse the body as JSON whatever its `Content-Type`. A website open in the same browser can send a "simple" cross-site request (`Content-Type: text/plain`, no preflight) to `http://localhost:4173/api/...` while Lattice is running. It can't read the response, but the request still runs. That means it can spend the user's OpenAI credit through `/api/extract-cards` and `/api/evidence-analysis`, and make the server fetch arbitrary public URLs through `/api/fetch-source`. A test request with `Origin: https://evil.example` was processed.
-
-A possible fix later: reject API requests whose `Content-Type` isn't `application/json` (which forces a CORS preflight the server never approves) and whose `Origin`/`Host` isn't the local app.
+- *The server served every file in the project folder* (recorded 2026-10-06): it now serves only an allowlist of public files and never dotfiles ([server/public-files.js](server/public-files.js)).
+- *Any website could trigger the API* (recorded 2026-10-06): server services now require a signed-in session, a same-origin `Origin`, `Content-Type: application/json` and a CSRF token ([server/auth.js](server/auth.js), [server/service-access.js](server/service-access.js)).
+- *Changing the relation prompt didn't re-judge old pairs*: each edge stores the judge version, and pairs judged by an older one are judged again once (`JUDGE_VERSION` in [src/pipeline.js](src/pipeline.js)).
 
 ## Source details: gaps left on purpose
 *Recorded 2026-10-06 (Part 4B).*
@@ -69,7 +61,6 @@ Each suggested reason should cite the cards and quotes it rests on, use only the
 *Recorded 2026-10-07 (Parts 6 and 7).*
 
 - **Ideas from the same source are never compared.** A paper's own claims (or a draft's) don't get relations between them, which keeps the web focused on cross-source connections. Some within-source links (for example a mechanism and the result it explains, both in one paper) are therefore missing.
-- **Changing the relation prompt doesn't re-judge old pairs.** Verdicts are cached by the two claims' wording, so a better prompt only affects new or edited pairs. A possible fix later: store a prompt version on each edge and re-judge when it changes.
 - **Evidence that bears on several guesses draws long lines across the ring.** Lines to hubs other than a card's home are faint (and light up on hover), but with many guesses the centre can still get busy.
 - **At "Fit to view" the text is small** on a large project; you zoom in to read. A future option: collapse each hub's evidence into a count until you zoom in.
 - **Relating is slow-ish.** Each relate call (20 pairs) takes about 30–60 s with `gpt-5-mini`; three run at once. A first import of many sources keeps the chip busy for a few minutes.

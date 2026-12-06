@@ -1,6 +1,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const zlib = require("zlib");
 const { analyzeEvidence } = require("./routes/analysis");
 const { extractCards } = require("./routes/extract");
 const { fetchSource } = require("./routes/fetch-source");
@@ -28,14 +29,26 @@ function createServer({ auth = createAuth(), reserveAi = createAiQuota(), servic
   const aiRoutes = { "/api/evidence-analysis": analyzeEvidence, "/api/extract-cards": extractCards, "/api/split-hypothesis": splitHypothesis, "/api/embed": embedTexts, "/api/relate": relatePairs, ...services };
 
   const root = path.resolve(__dirname, "..");
-  const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".wasm": "application/wasm" };
+  const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".wasm": "application/wasm", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp" };
+  const compressible = new Set([".html", ".js", ".mjs", ".css", ".svg"]);
+  // Gzipped copies of static files, made once per file version. The served set is a fixed allowlist.
+  const gzipped = new Map();
+  function gzipOf(file, tag) {
+    const hit = gzipped.get(file);
+    if (hit?.tag === tag) return hit.body;
+    const body = zlib.gzipSync(fs.readFileSync(file), { level: 9 });
+    gzipped.set(file, { tag, body });
+    return body;
+  }
+  const matches = (header, tag) => String(header || "").split(",").some(item => item.trim().replace(/^W\//, "") === tag || item.trim() === "*");
 
   async function handle(req, res) {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
     res.setHeader("X-Frame-Options", "DENY");
-    res.setHeader("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+    // Scripts only from this site and Google sign-in; WebAssembly is allowed for pdf.js decoders.
+    res.setHeader("Content-Security-Policy", "script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
     res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     if (process.env.APP_ORIGIN?.startsWith("https:")) res.setHeader("Strict-Transport-Security", "max-age=31536000");
     const requestedPath = req.url.split("?")[0];
@@ -62,7 +75,10 @@ function createServer({ auth = createAuth(), reserveAi = createAiQuota(), servic
         if (aiRoutes[pathname]) {
           let quota;
           try { quota = await reserveAi(user.id); }
-          catch { sendJson(res, 503, { error: "AI usage checks are temporarily unavailable. Please try again later." }); return; }
+          catch (error) {
+            if (error.code === "quota_busy") { res.setHeader("Retry-After", "5"); sendJson(res, 429, { error: "Lattice’s server AI is busy. Retrying shortly.", code: "quota_busy", retryAfter: 5 }); return; }
+            sendJson(res, 503, { error: "AI usage checks are temporarily unavailable. Please try again later." }); return;
+          }
           if (!quota.allowed) { res.setHeader("Retry-After", String(quota.retryAfter)); sendJson(res, 429, { error: "The AI usage allowance has been reached. Please try again later.", retryAfter: quota.retryAfter }); return; }
         }
         return service(req, res);
@@ -80,7 +96,26 @@ function createServer({ auth = createAuth(), reserveAi = createAiQuota(), servic
     if (!file.startsWith(`${root}${path.sep}`) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       res.writeHead(404); res.end("Not found"); return;
     }
-    res.writeHead(200, { "Content-Type": mime[path.extname(file)] || "application/octet-stream" });
+    // Revalidated on every visit (no-cache) so a deploy shows at once, but unchanged files cost a 304, not a
+    // download. Vendored libraries change only with package versions, so they may be reused for a day.
+    const stat = fs.statSync(file);
+    const extension = path.extname(file);
+    const gzip = compressible.has(extension) && /\bgzip\b/.test(req.headers["accept-encoding"] || "");
+    const tag = `"${stat.size.toString(36)}-${Math.floor(stat.mtimeMs).toString(36)}${gzip ? "-gz" : ""}"`;
+    const headers = {
+      "Content-Type": mime[extension] || "application/octet-stream",
+      "Cache-Control": pathname.startsWith("/node_modules/") ? "public, max-age=86400" : "no-cache",
+      ETag: tag,
+      "Last-Modified": stat.mtime.toUTCString(),
+      ...(compressible.has(extension) ? { Vary: "Accept-Encoding" } : {})
+    };
+    if (matches(req.headers["if-none-match"], tag)) { res.writeHead(304, headers); res.end(); return; }
+    if (gzip) {
+      const body = gzipOf(file, tag);
+      res.writeHead(200, { ...headers, "Content-Encoding": "gzip", "Content-Length": body.length });
+      res.end(req.method === "HEAD" ? undefined : body); return;
+    }
+    res.writeHead(200, { ...headers, "Content-Length": stat.size });
     if (req.method === "HEAD") { res.end(); return; }
     fs.createReadStream(file).on("error", () => res.destroy()).pipe(res);
   }
@@ -100,6 +135,7 @@ const server = createServer();
 if (require.main === module) {
   const host = process.env.HOST || (process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1");
   server.listen(process.env.PORT || 4173, host, () => console.log(`Lattice is listening on ${host}:${process.env.PORT || 4173}`));
+  if (process.env.GOOGLE_CLIENT_ID && !process.env.ALLOWED_EMAILS) console.warn("ALLOWED_EMAILS is not set: any Google account can sign in and use the shared AI allowance.");
 }
 module.exports = server;
 

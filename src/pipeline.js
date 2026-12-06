@@ -24,6 +24,7 @@ let status = { projectId: null, state: "idle", left: 0 };
 let timer = null;
 let running = false;
 let runAgain = false;
+let retryAt = null; // the automatic retry after a rate limit
 
 // True once a project's stored embeddings and edges have been read.
 export const graphLoaded = projectId => graphs.has(projectId);
@@ -57,7 +58,15 @@ export function projectEdges(project) {
 async function post(url, body) {
   const response = await serverFetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) { const error = new Error(payload.error || "request failed"); error.status = response.status; throw error; }
+  if (!response.ok) {
+    const error = new Error(payload.error || "request failed");
+    error.status = response.status;
+    error.code = payload.code;
+    // Seconds to wait before asking again, from the body or the Retry-After header.
+    const retryAfter = Number(payload.retryAfter ?? response.headers?.get?.("Retry-After"));
+    if (Number.isFinite(retryAfter) && retryAfter > 0) error.retryAfter = retryAfter;
+    throw error;
+  }
   return payload;
 }
 
@@ -130,6 +139,8 @@ async function runSafely() {
   } catch (error) {
     console.warn("Relationship pipeline paused:", error.message);
     setStatus({ projectId: currentProject()?.id || null, state: error.code === "consent_required" ? "privacy" : error.status === 401 || error.status === 403 ? "sign-in" : error.status === 429 ? "limited" : error.status === 503 ? "no-key" : "error", left: 0 });
+    // A rate limit says when to come back: try again then, without waiting for the user to click.
+    if (error.status === 429) retryAt = setTimeout(() => { retryAt = null; runSafely(); }, Math.min(Math.max(error.retryAfter || 30, 1), 86400) * 1000 + 250);
   } finally {
     running = false;
     if (runAgain) { runAgain = false; schedulePipeline(); }
@@ -139,12 +150,14 @@ async function runSafely() {
 // Runs the pipeline shortly after things stop changing. Cheap when there is nothing to do.
 export function schedulePipeline(delay = 1500) {
   clearTimeout(timer);
+  clearTimeout(retryAt); retryAt = null;
   timer = setTimeout(runSafely, delay);
 }
 
 // After a restore or delete, the stored embeddings and edges may have changed underneath the cache.
 export function resetPipeline() {
   graphs.clear();
+  clearTimeout(retryAt); retryAt = null;
   status = { projectId: null, state: "idle", left: 0 };
 }
 

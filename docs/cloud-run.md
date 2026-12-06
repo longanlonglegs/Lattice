@@ -15,13 +15,21 @@ Lattice runs as a Node container, with Google sign-in and private account snapsh
 
 ## Redeploy
 
-From the repository root, with the Google Cloud CLI signed in:
+From the repository root, with the Google Cloud CLI signed in, on a clean checkout of the commit to release
+(CI must be green for it). Each image is tagged with its commit, so the live revision is traceable and an
+earlier one can be redeployed to roll back:
 
 ```sh
-gcloud builds submit --tag=asia-southeast1-docker.pkg.dev/river-key-455406-r2/cloud-run-source-deploy/lattice:public-beta --project=river-key-455406-r2 --region=asia-southeast1
+TAG=$(git rev-parse --short HEAD)
+IMAGE=asia-southeast1-docker.pkg.dev/river-key-455406-r2/cloud-run-source-deploy/lattice:$TAG
 
-gcloud run deploy lattice --image=asia-southeast1-docker.pkg.dev/river-key-455406-r2/cloud-run-source-deploy/lattice:public-beta --project=river-key-455406-r2 --region=asia-southeast1 --allow-unauthenticated --service-account=lattice-runtime@river-key-455406-r2.iam.gserviceaccount.com --port=8080 --memory=512Mi --cpu=1 --min-instances=0 --max-instances=1 --concurrency=20 --timeout=300
+gcloud builds submit --tag=$IMAGE --project=river-key-455406-r2 --region=asia-southeast1
+
+gcloud run deploy lattice --image=$IMAGE --project=river-key-455406-r2 --region=asia-southeast1 --allow-unauthenticated --service-account=lattice-runtime@river-key-455406-r2.iam.gserviceaccount.com --port=8080 --memory=512Mi --cpu=1 --min-instances=0 --max-instances=1 --concurrency=20 --timeout=300
 ```
+
+To roll back, run the `gcloud run deploy` line with an earlier commit's tag (`gcloud artifacts docker tags list
+asia-southeast1-docker.pkg.dev/river-key-455406-r2/cloud-run-source-deploy/lattice` lists them).
 
 The Docker build copies only the application and its public assets. Local `.env`
 files and credentials are excluded from the upload. The server serves only an
@@ -32,6 +40,20 @@ allowlist of public files, not the repository contents.
 The runtime needs `OPENAI_API_KEY`, `GOOGLE_CLIENT_ID`, `SESSION_SECRET`,
 `APP_ORIGIN`, and `WORKSPACE_BUCKET`. Keys and the session secret stay in Secret
 Manager. Never put them in client code, images, Git, or documentation.
+
+Two more settings are recommended for the public beta:
+
+- `ALLOWED_EMAILS`: who may sign in, as a comma-separated list of addresses and/or
+  `@domain` entries (for example `ana@example.org,@school.edu`). It is checked at
+  sign-in and on every request, so removing someone takes effect at once. When it is
+  unset, any verified Google account can sign in and share the AI allowance below,
+  and the server logs a warning at start-up.
+- `CROSSREF_MAILTO`: a contact address sent to Crossref with paper searches and DOI
+  lookups, which puts Lattice in Crossref's faster "polite" pool. Identical searches
+  are also answered from a 10-minute in-memory cache.
+
+Set a monthly budget and usage alert in the OpenAI dashboard as well: the AI
+allowance below counts requests, not money.
 
 Hosted AI, paper search, DOI lookup and URL import now require a verified Google
 session, a matching account header, and same-origin CSRF protection. Missing auth
@@ -50,7 +72,12 @@ All five AI endpoints reserve allowance in `security/ai-usage.json` in the works
 bucket before contacting OpenAI. Defaults: **200 requests per rolling 24 hours
 across the service, 100 per account, 40 per 10 minutes globally, 20 per account**.
 Generation-conditional writes share these limits across instances and restarts.
-Storage failures fail closed with 503; limits return 429 and Retry-After. The
+The last ledger read is kept in memory and every write is conditional on its
+generation, so a typical reservation is a single Cloud Storage write. Write
+collisions and Cloud Storage rate limits are retried with short random backoff;
+if the ledger stays busy the request returns 429 with `code: "quota_busy"` and
+`Retry-After: 5`, and the app retries by itself. Storage outages fail closed with
+503; limits return 429 and Retry-After, and the app retries after it. The
 ledger contains timestamps and SHA-256 account identifiers, not research content.
 Entries older than 24 hours are removed on the next successful reservation;
 provider recovery retention may retain prior ledger copies. Do not delete this
@@ -81,7 +108,7 @@ OS sandbox or a total native-memory guarantee.
 
 Google Identity Services web client: `441375003667-hik37kupo1t92m8ornun2i5725bsigdd.apps.googleusercontent.com`. Its authorized JavaScript origin is the public Cloud Run URL. Only basic identity is requested, not Drive/Gmail. The backend verifies Google ID tokens (audience, signature, expiry via the official library) and the login nonce, then issues a seven-day HttpOnly Secure SameSite cookie. `SESSION_SECRET` is bound to `lattice-session-key:1` in Secret Manager. `APP_ORIGIN` must exactly match the website origin.
 
-`WORKSPACE_BUCKET=lattice-441375003667-workspaces` is private, uses uniform access and public access prevention, and grants the runtime `roles/storage.objectUser`. Storage paths derive only from the verified account ID; requests must also match the active account header. Each account has one JSON workspace snapshot, capped at 20 MB. Writes require CSRF protection and a matching Cloud Storage generation, so conflicting devices return 409 rather than overwriting each other. This is snapshot syncing on edits and page load, not simultaneous collaborative editing. Users resolve conflicts with a backup and Load cloud version.
+`WORKSPACE_BUCKET=lattice-441375003667-workspaces` is private, uses uniform access and public access prevention, and grants the runtime `roles/storage.objectUser`. Storage paths derive only from the verified account ID; requests must also match the active account header. Each account has one JSON workspace snapshot, capped at 20 MB. Writes require CSRF protection and a matching Cloud Storage generation, so conflicting devices return 409 rather than overwriting each other. Uploads are gzip-compressed (the 20 MB cap applies to the decompressed snapshot) and leave out embeddings, which each device rebuilds. Changes upload about 5 seconds after editing pauses, when a text field is left, or when the tab is hidden; failed uploads retry with increasing delays. This is snapshot syncing, not simultaneous collaborative editing. On a 409 the app merges project by project: each device remembers a fingerprint of every project as of its last sync, so a project changed on only one device is taken from that device. Only a project changed on both devices (or changed on one and deleted on the other) pauses syncing; the user can keep this device's version with Sync now, or use a backup and Load cloud version.
 
 Browser IndexedDB caches are separated by Google account ID. Guest projects stay in the original database; the account dialog can explicitly copy them into an empty account. Existing accounts can use project export/import. A browser lock prevents two tabs editing the same account cache at once. Sign-out now revokes the session server-side and clears the account cache in the current browser. Server owners retain administrative access to the storage bucket. Cloud deletion replaces live snapshots; provider recovery retention can retain previous copies temporarily.
 
@@ -94,9 +121,13 @@ and expiry times, a storage epoch, and minimal deletion metadata. Conditional GC
 writes prevent concurrent logins or settings updates from losing revocations.
 Storage failures fail closed. No additional IAM grants or secrets are needed.
 
-**Rollout:** legacy stateless cookies no longer authenticate. Existing users must
-sign in again and explicitly enable AI assistance, paper discovery and cloud
-saving in Settings → Privacy & data. Existing research is not deleted. The initial
+**Rollout:** a still-valid session cookie from before this change is exchanged
+once, on the next session check, for a revocable session with the same expiry, so
+existing users are not signed out by the deploy. The exchange is refused after
+Sign out on all devices or account deletion, and no other route accepts the old
+format. Permissions still start off: until a person has saved their choices once,
+the app opens Privacy & data and asks them to choose AI assistance, paper discovery
+and cloud saving. Existing research is not deleted. The initial
 `legacy` cache epoch reuses the existing account database. Enabling cloud saving
 reconciles its generation with the saved cloud snapshot before uploading; conflicts
 pause syncing and offer backup/load controls. Account data deletion changes the
@@ -119,10 +150,21 @@ markers: removing them can permit old browser caches to be reused.
 
 The browser records confirmed cleanup intent before sign-out/deletion, closes its
 IndexedDB connection, removes account databases and the local display name, then
-reloads. Interrupted cleanup resumes on reload. The updated app also clears the
-last account cache when a session check returns signed out. Guest storage stays
-separate. Remote sign-out blocks future server requests but cannot erase offline
-browser copies. Legacy clients must reload to use the new controls.
+reloads. Interrupted cleanup resumes on reload. A session that merely expired or
+was revoked from another device never clears anything: the account's browser copy
+stays (it may hold unsynced work) and the app asks the person to sign in again. The
+copy is cleared only by an explicit sign-out or deletion on this device, or when
+the server confirms the account's data was deleted elsewhere (a new storage epoch).
+Guest storage stays separate. Remote sign-out blocks future server requests but
+cannot erase offline browser copies. If the account check itself fails (offline,
+or Cloud Storage unavailable), the app opens the last account's copy on this device
+read-write, with cloud saving, AI and search paused, instead of blocking.
+
+Static files are served with ETags and revalidated on each visit (`no-cache`, so a
+deploy shows at once and unchanged files cost a 304), gzip-compressed when the
+browser accepts it; vendored libraries under `node_modules/` may be cached for a
+day. The Content-Security-Policy allows scripts only from the site itself and
+Google sign-in.
 
 Bucket recovery retention was checked on **5 December 2026**: location
 `ASIA-SOUTHEAST1`, soft-delete duration **604800 seconds (7 days)**, no configured

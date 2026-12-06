@@ -6,7 +6,9 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY server ./server
 COPY src ./src
 COPY docs/images ./docs/images
-COPY index.html landing.html privacy.html favicon.svg tokens.css styles.css workspace-polish.css typography.css landing.css ./
+COPY index.html landing.html privacy.html favicon.svg ./
+# Every stylesheet, so a new one cannot be left out of the image.
+COPY *.css ./
 USER node
 EXPOSE 8080
 CMD ["npm", "start"]

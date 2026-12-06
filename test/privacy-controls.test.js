@@ -9,9 +9,9 @@ const { memoryStorage } = require('./helpers/account-store');
 const origin = 'https://test.example';
 function request(method, headers = {}, body = {}) { return Object.assign(Readable.from([Buffer.from(JSON.stringify(body))]), { method, headers }); }
 function response() { return { headers: {}, setHeader(key, value) { this.headers[key] = value; }, writeHead(code) { this.status = code; }, end(value) { this.body = JSON.parse(value); } }; }
-function setup() {
+function setup({ now } = {}) {
   const storage = memoryStorage();
-  const accounts = createAccountStore({ bucketName: 'private', storage });
+  const accounts = createAccountStore({ bucketName: 'private', storage, ...(now ? { now } : {}) });
   let nonce;
   const options = { clientId: 'test', secret: 'x'.repeat(64), origin, accounts, verify: async () => ({ sub: 'researcher', email_verified: true, nonce }) };
   const auth = createAuth(options);
@@ -103,8 +103,12 @@ test('an already-authorized concurrent save cannot survive deletion; delayed del
   assert.equal((await accounts.read('researcher')).epoch, newEpoch);
 });
 test('account storage outages fail closed rather than accepting a signed cookie alone', async () => {
-  const { auth, storage, login } = setup(); const headers = await login();
+  // Account records are cached for 5 seconds; once that passes, an outage must refuse, not trust the cookie.
+  let clock = Date.now();
+  const { auth, storage, login } = setup({ now: () => clock }); const headers = await login();
   storage.bucket = () => { throw new Error('backend unavailable'); };
+  assert.ok(await auth.user(request('GET', headers)), 'a session verified moments ago is served from the short cache');
+  clock += 5001;
   await assert.rejects(auth.user(request('GET', headers)), error => error.status === 503);
 });
 test('a deletion overtaken by another deletion and new data cannot clear the new generation', async () => {

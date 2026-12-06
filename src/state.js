@@ -78,8 +78,9 @@ export const projectsByRecent = () => workspace.projects.map(normalizeProject).s
 export const isPristinePlaceholder = project => project.placeholder && project.title === defaultTitle && !project.question && !project.hypothesis && !project.sources?.length && !project.cards?.length;
 
 // Saves run one at a time; changes made during a save are written by one more save after it.
+// saveNow() resolves true once a save holding every change made so far is on disk, or false if that save failed.
 let saving = null;
-let saveAgain = false;
+let queued = null;
 function storageError(error) {
   console.error(error);
   toast(error?.name === "QuotaExceededError"
@@ -87,22 +88,27 @@ function storageError(error) {
     : "Lattice couldn't save your latest change to browser storage. Download a backup from Privacy & data to be safe.");
 }
 export function saveNow() {
-  if (saving) { saveAgain = true; return saving; }
-  saving = saveWorkspaceRecords(splitWorkspace(workspace)).catch(storageError).finally(() => {
-    saving = null;
-    if (saveAgain) { saveAgain = false; saveNow(); }
-  });
+  if (saving) {
+    // A save is running with an older copy; write once more after it, for this change and any others meanwhile.
+    queued ||= saving.then(() => { queued = null; return saveNow(); });
+    return queued;
+  }
+  saving = saveWorkspaceRecords(splitWorkspace(workspace))
+    .then(() => true, error => { storageError(error); return false; })
+    .finally(() => { saving = null; });
   return saving;
 }
 // Resolves once everything changed so far is on disk.
 export async function flushSaves() {
-  while (saving) await saving;
+  while (saving || queued) await (queued || saving);
 }
 export function persist() {
   window.dispatchEvent(new Event("lattice:project-updated"));
-  saveNow();
+  const saved = saveNow();
   renderProjectNav();
+  return saved;
 }
+let saveToken = 0;
 export function saveWorkspace() {
   const project = currentProject();
   if (!project) return;
@@ -110,8 +116,13 @@ export function saveWorkspace() {
   project.question = $("#research-question").value.trim();
   project.hypothesis = $("#working-hypothesis").value.trim();
   project.updatedAt = new Date().toISOString();
-  persist();
-  $("#save-status").textContent = "Saved locally";
+  // Report the outcome of the save that holds this edit, and only for the latest edit.
+  const token = ++saveToken;
+  $("#save-status").textContent = "Saving…";
+  return persist().then(ok => {
+    if (token === saveToken) $("#save-status").textContent = ok ? "Saved locally" : "Not saved";
+    return ok;
+  });
 }
 export const sourceCode = source => ({ pdf: "PDF", text: "TXT", web: "WEB", work: "YOU", hypothesis: "HYP" }[source.kind] || "URL");
 export function sourceKind(source) {

@@ -1,18 +1,18 @@
 import { accountId } from "./db.js";
-import { initAccount } from "./account.js";
+import { initAccount, saveToCloudSoon } from "./account.js";
 // Entry point: wires up events and opens the first view.
 import { initResearch, searchResearchFocus, renderResearchNeeds } from "./research.js";
-import { $ } from "./util.js";
+import { $, toast } from "./util.js";
 import { initWorkspace, currentProject, saveWorkspace } from "./state.js";
-import { renderProjectsGrid, openProject } from "./projects.js";
+import { renderProjectsGrid, openProject, renderProjectNav } from "./projects.js";
 import { viewSections, currentView, showView } from "./views.js";
 import { renderProject, exportMarkdown, toggleActivityList } from "./workspace.js";
 import { projectTabs, showTab, openDrawer, closeDrawer } from "./project-shell.js";
 import { renderCards } from "./cards.js";
 import { recordFromForm, renderVersionStatus } from "./history.js";
-import { onPipelineChange, schedulePipeline } from "./pipeline.js";
+import { onPipelineChange, schedulePipeline, resetPipeline } from "./pipeline.js";
 import { renderPipelineStatus, initTabHotkeys } from "./project-shell.js";
-import { initWebControls, renderWeb } from "./web/web-view.js";
+import { initWebControls, renderWeb, resetWeb } from "./web/web-view.js";
 import { renderInsights, analyzeEvidence } from "./insights.js";
 import { renderSourceLibrary } from "./library.js";
 import { initReviewKeys, requestReview } from "./review.js";
@@ -114,7 +114,19 @@ $("#restore-input").addEventListener("change", event => restoreBackup(event.targ
 $("#delete-workspace").addEventListener("click", deleteWorkspace);
 $("#export-project").addEventListener("click", exportProject);
 $("#import-project-input").addEventListener("change", event => importProject(event.target.files[0]));
-["#project-title", "#research-question", "#working-hypothesis"].forEach(selector => $(selector).addEventListener("input", () => { $("#save-status").textContent = "Saving…"; saveWorkspace(); renderInsights(); renderVersionStatus(); }));
+["#project-title", "#research-question", "#working-hypothesis"].forEach(selector => {
+  $(selector).addEventListener("input", () => { $("#save-status").textContent = "Saving…"; saveWorkspace(); renderInsights(); renderVersionStatus(); });
+  // Every keystroke is saved on this device; the cloud copy updates when the field is left (or after a pause).
+  $(selector).addEventListener("change", saveToCloudSoon);
+});
+// Another device's changes were merged into this one: redraw from the updated workspace.
+window.addEventListener("lattice:workspace-merged", () => {
+  resetPipeline(); resetWeb();
+  renderProject(); renderProjectNav();
+  if (currentView === "projects") renderProjectsGrid();
+  schedulePipeline();
+  toast("Updated with changes from your other device.");
+});
 $("#record-version").addEventListener("click", recordFromForm);
 $("#activity-toggle").addEventListener("click", toggleActivityList);
 initWebControls();

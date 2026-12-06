@@ -1,4 +1,5 @@
 const { sendJson, readJson } = require("../json");
+const { crossrefHeaders } = require("../crossref");
 
 const doiPattern = /^10\.\d{4,9}\/\S+$/;
 
@@ -25,7 +26,7 @@ function crossrefToMeta(work) {
 async function lookupDoi(doi) {
   const response = await fetch(`https://api.crossref.org/works/${encodeURIComponent(doi)}`, {
     signal: AbortSignal.timeout(10000),
-    headers: { "User-Agent": "Lattice research assistant (local app)", Accept: "application/json" }
+    headers: crossrefHeaders()
   });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Crossref responded with ${response.status}`);

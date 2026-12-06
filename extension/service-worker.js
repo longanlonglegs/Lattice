@@ -1,12 +1,15 @@
 // Lattice Capture: right-click a selection and send it to an open Lattice tab, tagged with where it came from.
-// Lattice runs on localhost at any port; the extension finds its tab by title and remembers where it last saw it.
-const DEFAULT_ORIGIN = "http://localhost:4173";
+// Lattice runs at its hosted address, or on localhost at any port; the extension finds its tab by address and
+// title, and remembers where it last saw it.
+const HOSTED_ORIGIN = "https://lattice-441375003667.asia-southeast1.run.app";
+const DEFAULT_ORIGIN = HOSTED_ORIGIN;
 const choices = { "save-external": "external", "save-experiment": "experiment" };
 
 function isLatticeTab(tab) {
   try {
     const url = new URL(tab.url || "");
-    return ["localhost", "127.0.0.1"].includes(url.hostname) && /^Lattice\b/.test(tab.title || "") && !url.pathname.includes("landing");
+    const known = url.origin === HOSTED_ORIGIN || (url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname));
+    return known && /^Lattice\b/.test(tab.title || "") && !url.pathname.includes("landing");
   } catch {
     return false;
   }

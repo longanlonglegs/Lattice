@@ -1,7 +1,13 @@
-import { configureAccount, allStores, readStores, replaceStores, syncInfo, readGuestStores, removeAccountCache } from "./db.js";
+import { configureAccount, allStores, readStores, replaceStores, syncInfo, readGuestStores, removeAccountCache, putRecords, putText, deleteRecords } from "./db.js";
 import { confirmAction } from "./confirm-action.js";
 import { tutorialMode } from "./tutorial/mode.js";
+import { toast } from "./util.js";
+import { joinWorkspace } from "./records.js";
+import { syncedStores, localOnlyStores, fingerprints, projectFingerprint, planMerge, recordsOf } from "./cloud-merge.js";
 let session = { enabled: false, user: null }, timer, running, paused = false, signingOut = false;
+let retryDelay = 0; // grows after each failed cloud save that may succeed later
+let conflicts = null; // { ids, titles } while projects changed on two devices wait for the user
+const SAVE_DELAY = 5000; // wait for a pause in editing before uploading
 const dialog = () => document.querySelector("#account-dialog");
 const message = text => { const node = document.querySelector("#account-message"); node.textContent = text; node.hidden = !text; };
 let googleLoading, opening = false;
@@ -19,47 +25,145 @@ async function api(path, options = {}) {
   catch { throw new Error("The connection was interrupted. Reload to check your account before trying again."); }
   let body;
   try { body = await response.json(); } catch { throw new Error("Could not connect to Lattice. Please try again."); }
-  if (!response.ok) { const error = new Error(body.error || "Could not connect. Please try again."); error.status = response.status; throw error; }
+  if (!response.ok) { const error = new Error(body.error || "Could not connect. Please try again."); error.status = response.status; error.code = body.code; error.retryAfter = body.retryAfter; throw error; }
   return body;
 }
-function clean(records) { return { ...records, meta: records.meta.filter(item => item.key !== "cloud-sync") }; }
-async function installCloud(remote) {
-  const records = remote.records || Object.fromEntries(allStores.map(name => [name, []]));
-  await replaceStores({ ...records, meta: [...records.meta.filter(item => item.key !== "cloud-sync"), { key: "cloud-sync", generation: remote.generation, seq: 0, dirty: false }] }, false);
+// Compresses a JSON body with gzip where the browser can, which shrinks source text several times over.
+async function encodeJson(value) {
+  const text = JSON.stringify(value);
+  if (typeof CompressionStream !== "function") return { body: text, headers: {} };
+  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+  return { body: new Uint8Array(await new Response(stream).arrayBuffer()), headers: { "Content-Encoding": "gzip" } };
 }
-export async function syncCloud() {
-  if (!session.user || !session.permissions?.cloud || paused || signingOut) return;
+const lastAccount = () => { try { const value = JSON.parse(localStorage.getItem("lattice-last-account") || "null"); return typeof value?.id === "string" ? value : null; } catch { return null; } };
+// What goes to the cloud: the research itself. Embeddings are rebuilt on each device, and the unused
+// stores stay empty, so typing in a project does not re-send hundreds of kilobytes of vectors.
+function upload(records) {
+  return Object.fromEntries(allStores.map(name => [name, localOnlyStores.includes(name) ? [] : name === "meta" ? records.meta.filter(item => item.key !== "cloud-sync") : records[name] || []]));
+}
+const syncedOf = records => Object.fromEntries(syncedStores.map(name => [name, Array.isArray(records?.[name]) ? records[name] : []]));
+// Replaces this device's research with the cloud copy. This device's embeddings are kept as a cache.
+async function installCloud(remote) {
+  const records = syncedOf(remote.records);
+  await replaceStores({ ...records, meta: [...records.meta.filter(item => item.key !== "cloud-sync"), { key: "cloud-sync", generation: remote.generation, seq: 0, dirty: false, base: fingerprints(records) }] }, false);
+}
+// Failures that may pass on their own: no connection, rate limits and server errors.
+const transient = error => error.status === undefined || error.status === 429 || error.status >= 500;
+function scheduleRetry(error) {
+  retryDelay = Math.min(retryDelay ? retryDelay * 2 : 10000, 300000);
+  const wait = Math.max(retryDelay, (Number(error?.retryAfter) || 0) * 1000);
+  clearTimeout(timer);
+  timer = setTimeout(() => { timer = null; syncCloud(); }, wait);
+}
+export async function syncCloud({ keepLocal = false } = {}) {
+  if (!session.user || !session.permissions?.cloud || signingOut || (paused && !keepLocal)) return;
   if (running) return running;
   running = (async () => {
-    const records = await readStores(allStores);
-    const info = records.meta.find(item => item.key === "cloud-sync");
-    if (!info?.dirty) return;
-    status("Saving to cloud…");
-    try {
-      // Refresh CSRF and session before writing; never save into a different account.
-      const fresh = await api("/api/auth/session");
-      if (fresh.user?.id !== session.user.id || fresh.epoch !== session.epoch || fresh.deleting) { paused = true; throw new Error("Your sign-in or account data changed. Reload this page to continue."); }
-      session.csrf = fresh.csrf;
-      session.permissions = fresh.permissions;
-      if (!session.permissions.cloud) { status("Saved on this device"); return; }
-      const saved = await api("/api/workspace", { method: "PUT", body: JSON.stringify({ generation: info.generation, records: clean(records) }) });
-      await syncInfo(current => ({ generation: saved.generation, dirty: current.seq !== info.seq }));
-      status("Saved to cloud"); message("");
-    } catch (error) {
-      if ([401, 403, 409, 413].includes(error.status)) paused = true;
-      status(error.status === 409 ? "Sync needs review" : "Saved on this device"); message(error.message);
-      if (error.status === 429 && !signingOut) {
-        clearTimeout(timer);
-        timer = setTimeout(() => { timer = null; syncCloud(); }, 10000);
-      }
-    }
+    // A merge with another device's changes is followed by one more upload; a few rounds settle any race.
+    for (let round = 0; round < 3; round++) if (await syncOnce(keepLocal && round === 0) !== "merged") return;
   })().finally(() => { running = null; });
   return running;
 }
-function queueSave() {
-  if (!session.user || !session.permissions?.cloud || paused || signingOut) return;
-  clearTimeout(timer); timer = setTimeout(() => { timer = null; syncCloud(); }, 2000);
+async function syncOnce(keepLocal) {
+  const records = await readStores(allStores);
+  const info = records.meta.find(item => item.key === "cloud-sync");
+  if (!info?.dirty) return "clean";
+  status("Saving to cloud…");
+  try {
+    // Refresh CSRF and session before writing; never save into a different account.
+    const fresh = await api("/api/auth/session");
+    if (fresh.user?.id !== session.user.id || fresh.epoch !== session.epoch || fresh.deleting) { paused = true; throw new Error("Your sign-in or account data changed. Reload this page to continue."); }
+    session.csrf = fresh.csrf;
+    session.permissions = fresh.permissions;
+    if (!session.permissions.cloud) { status("Saved on this device"); return "off"; }
+    if (keepLocal) throw Object.assign(new Error("Resolving with this device's version"), { status: 409 });
+    const { body, headers } = await encodeJson({ generation: info.generation, records: upload(records) });
+    const saved = await api("/api/workspace", { method: "PUT", body, headers });
+    // What was just uploaded is now the common starting point for the next merge.
+    await syncInfo(current => ({ generation: saved.generation, dirty: current.seq !== info.seq, base: fingerprints(records) }));
+    retryDelay = 0; paused = false; conflicts = null;
+    status("Saved to cloud"); message("");
+    return "saved";
+  } catch (caught) {
+    let error = caught;
+    if (error.status === 409) {
+      try { return await mergeWithCloud(keepLocal); }
+      catch (mergeError) { error = mergeError; }
+    }
+    if ([401, 403, 413].includes(error.status)) paused = true;
+    status(paused ? "Sync paused" : "Saved on this device"); message(error.message);
+    if (!paused && !signingOut && transient(error)) scheduleRetry(error);
+    return "failed";
+  }
 }
+// Another device saved first. Take each project from the side that changed it since the last sync; projects
+// changed on both sides wait for the user (or, with keepLocal, keep this device's version).
+async function mergeWithCloud(keepLocal) {
+  const remote = await api("/api/workspace");
+  const remoteRecords = syncedOf(remote.records);
+  const state = await import("./state.js");
+  if (!state.workspace) throw new Error("Lattice is still opening your projects.");
+  // Write the in-memory workspace first, so storage and memory match while the merge is worked out.
+  await state.flushSaves(); await state.saveNow();
+  const local = await readStores(allStores);
+  const info = local.meta.find(item => item.key === "cloud-sync") || {};
+  const localPrints = fingerprints(local), remotePrints = fingerprints(remoteRecords);
+  const plan = planMerge(localPrints, remotePrints, info.base || null);
+  if (plan.conflicts.length && !keepLocal) {
+    const titleOf = id => (local.projects.find(item => item.id === id) || remoteRecords.projects.find(item => item.id === id))?.title || "Untitled project";
+    conflicts = { ids: plan.conflicts, titles: plan.conflicts.map(titleOf) };
+    paused = true;
+    status("Sync needs review");
+    message(`${conflicts.titles.map(title => `“${title}”`).join(", ")} changed here and on another device. Download a backup, then choose Sync now to keep this device’s version, or load the cloud version.`);
+    return "conflict";
+  }
+  for (const id of plan.conflicts) plan.take[id] = localPrints[id] === undefined ? "drop" : "local";
+  if (plan.fromRemote.length && !(await applyRemote(state, plan, local, remoteRecords, localPrints))) {
+    // A project the other device changed was edited here meanwhile; look again after a short pause.
+    clearTimeout(timer); timer = setTimeout(() => { timer = null; syncCloud(); }, 3000);
+    status("Saved on this device");
+    return "retry";
+  }
+  // The cloud copy is now the common starting point; this device's merged state uploads against it.
+  await syncInfo(() => ({ generation: remote.generation, base: remotePrints, dirty: true }));
+  paused = false; conflicts = null; message("");
+  return "merged";
+}
+// Brings the other device's projects into this one: memory first, in one synchronous step, and only if none
+// of them changed here since they were read; then their source text and connections.
+async function applyRemote(state, plan, local, remoteRecords, localPrints) {
+  const incoming = new Map(joinWorkspace(remoteRecords).projects.map(project => [project.id, project]));
+  const projects = state.workspace.projects;
+  for (const id of plan.fromRemote) {
+    const current = projects.find(project => project.id === id);
+    if ((current ? projectFingerprint(current) : undefined) !== localPrints[id]) return false;
+  }
+  const next = projects.slice();
+  for (const id of plan.fromRemote) {
+    const index = next.findIndex(project => project.id === id);
+    if (plan.take[id] === "drop") { if (index >= 0) next.splice(index, 1); }
+    else if (index >= 0) next[index] = incoming.get(id);
+    else next.push(incoming.get(id));
+  }
+  state.setWorkspace({ activeId: state.workspace.activeId, projects: next });
+  if (!(await state.saveNow())) throw new Error("Lattice couldn't save the other device's changes on this one.");
+  const taken = plan.fromRemote.filter(id => plan.take[id] === "remote");
+  const arriving = recordsOf(remoteRecords, taken), leaving = recordsOf(local, plan.fromRemote);
+  const arrivingEdges = new Set(arriving.edges.map(edge => edge.id));
+  await deleteRecords("edges", leaving.edges.map(edge => edge.id).filter(id => !arrivingEdges.has(id)));
+  await putRecords("edges", arriving.edges);
+  for (const text of arriving.texts) await putText(text.sourceId, Array.isArray(text.pages) ? text.pages : []);
+  const dropped = new Set(plan.fromRemote.filter(id => plan.take[id] === "drop"));
+  if (dropped.size) await deleteRecords("embeddings", local.embeddings.filter(item => dropped.has(item.projectId)).map(item => item.id));
+  window.dispatchEvent(new CustomEvent("lattice:workspace-merged", { detail: { projects: plan.fromRemote } }));
+  return true;
+}
+function queueSave(delay = SAVE_DELAY) {
+  if (!session.user || !session.permissions?.cloud || paused || signingOut) return;
+  clearTimeout(timer); timer = setTimeout(() => { timer = null; syncCloud(); }, delay);
+}
+// Uploads soon, e.g. when the user leaves a text field, instead of after the usual pause.
+export function saveToCloudSoon() { queueSave(500); }
 async function startGoogle() {
   if (window.google?.accounts?.id) return;
   if (googleLoading) return googleLoading;
@@ -92,7 +196,7 @@ async function openAccount() {
       container.hidden = true; progress("Signing in securely…"); message("");
       try {
         const signed = await api("/api/auth/google", { method: "POST", body: JSON.stringify({ credential }) });
-        if (!Object.values(signed.permissions || {}).some(Boolean)) location.hash = "privacy";
+        if (!signed.consentChosen) location.hash = "privacy";
         location.reload();
       }
       catch (error) { progress(""); message(error.message); retry.hidden = false; }
@@ -107,33 +211,54 @@ export async function initAccount() {
   document.querySelector("#account-close").addEventListener("click", () => dialog().close());
   document.querySelector("#account-guest").addEventListener("click", () => dialog().close());
   document.querySelector("#account-google-retry").addEventListener("click", openAccount);
-  document.querySelector("#account-retry").addEventListener("click", event => action(event.currentTarget, async () => { if (paused) { message("Download a backup before loading the cloud version, or reload to sign in again."); return; } await syncCloud(); }));
+  document.querySelector("#account-retry").addEventListener("click", event => action(event.currentTarget, async () => {
+    if (conflicts) {
+      if (!confirm(`Keep this device’s version of ${conflicts.titles.map(title => `“${title}”`).join(", ")}? The other device’s changes to ${conflicts.ids.length === 1 ? "it" : "them"} will be replaced. Other projects are merged as usual.`)) return;
+      clearTimeout(timer); timer = null;
+      await syncCloud({ keepLocal: true }); return;
+    }
+    if (paused) { message("Download a backup before loading the cloud version, or reload to sign in again."); return; }
+    clearTimeout(timer); timer = null; retryDelay = 0;
+    await syncCloud();
+  }));
   document.querySelector("#account-backup").addEventListener("click", () => document.querySelector("#backup-button").click());
   document.querySelector("#account-load").addEventListener("click", event => action(event.currentTarget, async () => {
     if (!confirm("Replace this device’s account projects with the saved cloud version? Download a backup first if this device has unsynced changes.")) return;
     paused = true; clearTimeout(timer);
-    try { if (running) await running; const remote = await api("/api/workspace"); await installCloud(remote); location.reload(); } catch (error) { message(error.message); }
+    try { if (running) await running; const remote = await api("/api/workspace"); await installCloud(remote); conflicts = null; location.reload(); } catch (error) { message(error.message); }
   }));
   document.querySelector("#account-signout").addEventListener("click", () => { dialog().close(); requestSignOut(false); });
+  let offline = false;
   try { session = await api("/api/auth/session"); }
-  catch { throw new Error("Could not check your account. Please reload when you’re connected."); }
-  configureAccount(session.user?.id, session.epoch);
-  // Finish a previously confirmed cache removal even if the network response or reload was interrupted.
-  const lastAccount = JSON.parse(localStorage.getItem("lattice-last-account") || "null");
-  const oldEpoch = lastAccount?.id === session.user?.id && lastAccount?.epoch !== session.epoch;
-  const pendingRemoval = localStorage.getItem("lattice-clear-account") || ((!session.user || oldEpoch) && lastAccount && JSON.stringify(lastAccount));
+  catch { offline = true; session = { enabled: false, user: null }; }
+  const last = tutorialMode ? null : lastAccount();
+  // Offline (or the server could not check the account), open what this device has: the last account's copy
+  // if there is one, otherwise the browser-only projects. Nothing syncs until the check succeeds again.
+  if (offline) configureAccount(last?.id, last?.epoch);
+  else configureAccount(session.user?.id, session.epoch);
+  // Remove an account's browser copy only after an explicit sign-out or deletion (finished here if a reload
+  // interrupted it), or once the server confirms this account's data was deleted from another device.
+  // An expired or revoked session never removes anything: the work stays until the person signs in again.
+  const deletedElsewhere = Boolean(session.user) && last?.id === session.user.id && last.epoch !== session.epoch;
+  let pendingRemoval = null;
+  try { pendingRemoval = JSON.parse(localStorage.getItem("lattice-clear-account") || "null"); } catch { /* unreadable: ignore */ }
+  if (!pendingRemoval && deletedElsewhere) pendingRemoval = last;
   // The guided tour is always signed out; it must not act on the real app's account bookkeeping.
-  if (pendingRemoval && !tutorialMode) {
-    const saved = JSON.parse(pendingRemoval);
-    if (saved.id) {
-      configureAccount(saved.id, saved.epoch);
-      await removeAccountCache();
-      localStorage.removeItem("lattice-clear-account");
-      localStorage.removeItem("lattice-last-account");
-      location.reload(); return new Promise(() => {});
-    }
+  if (pendingRemoval?.id && !tutorialMode) {
+    configureAccount(pendingRemoval.id, pendingRemoval.epoch);
+    await removeAccountCache();
+    localStorage.removeItem("lattice-clear-account");
+    localStorage.removeItem("lattice-last-account");
+    location.reload(); return new Promise(() => {});
   }
-  if (session.user) localStorage.setItem("lattice-last-account", JSON.stringify({ id: session.user.id, epoch: session.epoch }));
+  if (session.user) try { localStorage.setItem("lattice-last-account", JSON.stringify({ id: session.user.id, epoch: session.epoch })); } catch { /* storage blocked */ }
+  if (offline) {
+    document.querySelector("#cloud-status").textContent = "Offline · saved on this device";
+    toast("Lattice couldn’t reach its server, so it opened what’s saved on this device. Cloud saving, AI and paper search are paused.", { label: "Retry", run: () => location.reload() });
+    window.addEventListener("online", () => toast("You’re back online. Reload to reconnect.", { label: "Reload", run: () => location.reload() }));
+  } else if (!session.user && last && !tutorialMode) {
+    toast("Your sign-in has ended. Your account’s projects are still on this device; sign in again to open them.", { label: "Sign in", run: openAccount });
+  }
   renderAccountPrivacy();
   document.querySelector("#privacy-signin").addEventListener("click", openAccount);
   document.querySelector("#privacy-signout").addEventListener("click", () => requestSignOut(false));
@@ -168,14 +293,20 @@ export async function initAccount() {
   document.querySelector("#signed-in-actions").hidden = !session.user;
   document.querySelector("#signed-out-actions").hidden = Boolean(session.user);
   document.querySelector("#account-local-note").textContent = session.user ? "Signing out clears this account’s research from this browser. Export any unsynced work first." : "AI, paper discovery and cloud saving are off until you enable them in Privacy & data.";
-  if (!session.user) return;
-  // One writer per account/browser prevents stale tabs overwriting local snapshots.
-  if (navigator.locks) await new Promise((resolve, reject) => {
-    navigator.locks.request(`lattice-account-${session.user.id}`, { ifAvailable: true }, lock => {
+  // One writer per account/browser prevents stale tabs overwriting local snapshots (offline copies included).
+  const writer = session.user?.id || (offline ? last?.id : null);
+  if (writer && navigator.locks) await new Promise((resolve, reject) => {
+    navigator.locks.request(`lattice-account-${writer}`, { ifAvailable: true }, lock => {
       if (!lock) { reject(new Error("This account is already open in another Lattice tab. Close that tab, then reload here.")); return; }
       resolve(); return new Promise(() => {});
     }).catch(reject);
   });
+  if (!session.user) return;
+  // Until the person has made their choices once, open Privacy & data to ask what Lattice may do.
+  if (session.consentChosen === false && !session.deleting) {
+    location.hash = "privacy";
+    document.querySelector("#privacy-feedback").textContent = "Choose what Lattice may do with your research. AI assistance, paper discovery and cloud saving stay off until you turn them on.";
+  }
   if (session.deleting) {
     paused = true;
     location.hash = "privacy";
@@ -185,9 +316,9 @@ export async function initAccount() {
   try {
     if (session.permissions.cloud && !session.deleting) {
     const remote = await api("/api/workspace");
+    // Unsynced changes here are merged with any newer cloud changes on the first upload.
     if (!info.dirty) await installCloud(remote);
-    else if (info.generation !== remote.generation) { paused = true; message("Another device has newer changes. Download a backup of this device before loading the cloud version."); }
-    status(paused ? "Sync needs review" : info.dirty ? "Changes waiting to sync" : "Saved to cloud");
+    status(info.dirty ? "Changes waiting to sync" : "Saved to cloud");
     } else status("Saved on this device");
   } catch (error) { status("Saved on this device"); message(error.message); }
   const guest = await readGuestStores();
@@ -197,10 +328,13 @@ export async function initAccount() {
   importButton.addEventListener("click", event => action(event.currentTarget, async () => {
     if (!confirm("Copy your browser-only projects, source text, and notes to this account? They will sync only if cloud saving is enabled.")) return;
     if ((await readStores(["projects"])).projects.length) { message("Export browser projects and import them individually to keep your account projects safe."); return; }
-    try { const info = await syncInfo(); await replaceStores({ ...guest, meta: [...guest.meta.filter(item => item.key !== "cloud-sync"), info] }); await syncCloud(); location.reload(); } catch (error) { message(error.message); }
+    // Reload straight away: the copy is marked unsynced and uploads once the page has loaded it.
+    try { clearTimeout(timer); timer = null; signingOut = true; if (running) await running; const info = await syncInfo(); await replaceStores({ ...guest, meta: [...guest.meta.filter(item => item.key !== "cloud-sync"), info] }); location.reload(); } catch (error) { signingOut = false; message(error.message); }
   }));
-  window.addEventListener("lattice:storage-changed", queueSave);
-  window.addEventListener("online", queueSave);
+  window.addEventListener("lattice:storage-changed", () => queueSave());
+  window.addEventListener("online", () => { retryDelay = 0; queueSave(1000); });
+  // Leaving the tab uploads at once rather than after the usual pause.
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && timer) { clearTimeout(timer); timer = null; syncCloud(); } });
   window.addEventListener("beforeunload", event => { if (running || timer) { event.preventDefault(); event.returnValue = ""; } });
   queueSave();
 }

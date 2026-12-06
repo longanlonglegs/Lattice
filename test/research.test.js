@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { researchRoute } = require("../server/routes/research");
+const { researchRoute, searches } = require("../server/routes/research");
 const { callRoute, withoutKey } = require("./helpers");
 
 test("research rejects invalid queries before contacting a provider", async t => {
@@ -36,6 +36,7 @@ test("research works without AI, sends only search terms, and returns deduplicat
 test("research handles empty results and provider failures", async t => {
   const mock = t.mock.method(globalThis, "fetch", async () => ({ ok: true, json: async () => ({ message: { items: [] } }) }));
   assert.deepEqual((await callRoute(researchRoute, { query: "some topic" })).body.papers, []);
+  searches.clear(); // identical searches are cached; this one must reach the failing provider
   mock.mock.mockImplementation(async () => ({ ok: false, status: 429 }));
   assert.equal((await callRoute(researchRoute, { query: "some topic" })).status, 502);
 });
