@@ -2,7 +2,7 @@
 
 Public URL: https://lattice-441375003667.asia-southeast1.run.app
 
-Current live revision (6 December 2026): `lattice-tour-01e3d03`, 100% traffic. Merged guided tour plus privacy changes; 149 tests and lint pass on Node 22. [Deployment and rollback record](deployments/2026-12-06-tour.md).
+Current live revision (6 December 2026): `lattice-limits-06a8c52`, 100% traffic. Sign-in is limited per visitor and account actions per account, so no one can block sign-in for everyone. [Deployment and rollback record](deployments/2026-12-06-limits.md).
 
 Lattice runs as a Node container, with Google sign-in and private account snapshots in Cloud Storage. Browser-only projects remain in IndexedDB.
 
