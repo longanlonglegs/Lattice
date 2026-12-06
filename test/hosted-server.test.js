@@ -247,5 +247,9 @@ test("Crossref requests carry the contact address and identical searches are ans
   assert.equal(calls.length, 2, "the repeat is cached; the 'recent' variant is a different search");
   await lookupDoi("10.1000/xyz");
   assert.equal(calls.length, 3);
-  for (const call of calls) assert.equal(call.agent, "Lattice research assistant (https://lattice.test; mailto:team@example.org)");
+  for (const call of calls) assert.equal(call.agent, "Lattice/0.1 (https://lattice.test; mailto:team@example.org)");
+  delete process.env.CROSSREF_MAILTO;
+  searches.clear();
+  await callRoute(researchRoute, { query: "vitamin C thermal degradation" });
+  assert.match(calls.at(-1).agent, /mailto:[^@\s]+@[^)]+\)$/, "without CROSSREF_MAILTO, the project's default contact is still sent");
 });

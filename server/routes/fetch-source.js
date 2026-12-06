@@ -74,9 +74,9 @@ function doiFromUrl(url) {
 }
 
 // Crossref fills in what the page didn't say, when a DOI is known. Failures are ignored.
-async function crossrefFor(meta) {
-  if (!meta.doi || (meta.authors?.length && meta.date && meta.venue)) return null;
-  return lookupDoi(meta.doi).catch(() => null);
+async function crossrefFor(meta, permissions, lookup = lookupDoi) {
+  if (permissions?.search !== true || !meta.doi || (meta.authors?.length && meta.date && meta.venue)) return null;
+  return lookup(meta.doi).catch(() => null);
 }
 
 function htmlToText(html) {
@@ -99,13 +99,13 @@ async function fetchSource(req, res) {
       const pdf = await pdfPages(fetched.bytes);
       if (!pdf.pages.length) throw new Error("That PDF has no selectable text (it may be scanned)");
       const meta = { doi: doiFromUrl(target) };
-      sendJson(res, 200, { title: pdf.pdfInfo.title || decodeURIComponent(fetched.url.pathname.split("/").pop() || fetched.url.hostname), finalUrl: fetched.url.href, format: "pdf", ...pdf, meta, crossref: await crossrefFor(meta) });
+      sendJson(res, 200, { title: pdf.pdfInfo.title || decodeURIComponent(fetched.url.pathname.split("/").pop() || fetched.url.hostname), finalUrl: fetched.url.href, format: "pdf", ...pdf, meta, crossref: await crossrefFor(meta, req.servicePermissions) });
       return;
     }
     const parsed = await htmlPage(fetched.bytes, fetched.url);
     const { title, meta, pdfUrl } = parsed;
     meta.doi = meta.doi || doiFromUrl(target);
-    const crossref = await crossrefFor(meta);
+    const crossref = await crossrefFor(meta, req.servicePermissions);
     if (pdfUrl) {
       try {
         const linked = await fetchWithLimits(new URL(pdfUrl, fetched.url));
@@ -123,4 +123,4 @@ async function fetchSource(req, res) {
   }
 }
 
-module.exports = { isPrivateHost, normalizeSourceUrl, decodeEntities, metaContent, metaAll, pageMeta, doiFromUrl, htmlToText, fetchSource };
+module.exports = { isPrivateHost, normalizeSourceUrl, decodeEntities, metaContent, metaAll, pageMeta, doiFromUrl, htmlToText, fetchSource, crossrefFor };

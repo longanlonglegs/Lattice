@@ -1,8 +1,21 @@
 # Lattice — Project Status
 
+## Main integration — 6 December 2026
+
+Merged `origin/main` (guided practice tour, `8533e14`) into `google_stuff`. Preserved account epochs, service permissions, privacy guidance and library notices. Practice mode skips real account cleanup, uses separate preferences/storage, and preserves guest backups during deletion. Included tutorial styles in the container. Validation: 149 tests and lint pass locally and on production Node 22 in Cloud Build. Deployed as `lattice-tour-01e3d03`, receiving 100% of traffic after preview and public checks. See [deployment record](docs/deployments/2026-12-06-tour.md).
+
+
 *Last updated: 2026-10-08 (web update indicator, How it works guide). A dated record of the vision and of how far the code has got. For how to run the app, see [README.md](README.md). For the plan to build what's missing, see [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md); known limitations kept for later are in [FUTURE_WORK.md](FUTURE_WORK.md). A fictional test project lives in [demo/vitamin-c/](demo/vitamin-c/).*
 
-> **Update, 2026-12-06.** Since the record below was written, Lattice gained: Research mode (paper discovery through Crossref), the reworked Insights tab, Google sign-in with cloud saving, per-account privacy controls (AI, paper discovery and cloud saving each opt-in; sign-out on all devices; account data deletion), the guided tour with a practice project, and the hosted deployment on Cloud Run ([docs/cloud-run.md](docs/cloud-run.md)). Cloud saving merges changes from two devices project by project and only asks when the same project changed on both. The server now serves only an allowlist of files, and a changed relation prompt re-judges old pairs (`JUDGE_VERSION`), so those two older known issues are fixed. CI runs lint and the tests on every push ([.github/workflows/ci.yml](.github/workflows/ci.yml)). The sections below describe the October state and have not been rewritten.
+## Current release note — 6 December 2026
+
+This note supersedes historical prototype descriptions below. Stage 1 server protections, Stage 2 privacy controls and Stage 4 technical changes from `google_stuff` are live as `lattice-privacy-6c30315` (6 December 2026). All 148 tests and lint passed on Node 22 in Cloud Build; preview and public smoke checks passed. See [deployment record](docs/deployments/2026-12-06-privacy.md). Commercial and school legal/operational approval remains outstanding. Stage 3 is skipped by request. Google accounts and optional cloud storage now exist. AI/search/cloud transfers require saved permissions; sign-in requires a 13+/guardian-permission self-declaration. There is no verified parental-consent or age-assurance service.
+
+Stage 2: durable session revocation, service opt-ins, safe account deletion with stale-device protection, export and cache cleanup. Follow-up fixed optional Crossref enrichment during link imports bypassing the search preference.
+
+Stage 4: removed third-party font requests and unlicensed publisher abstract redistribution; added source-rights/safe-use guidance, contact and privacy-request wording; generated licence notices (including bundled PDF.js components), a dependency inventory and release-container notice generation. No payment flow or binding customer terms added. [Commercial-readiness report](docs/commercial-readiness.md) lists unresolved legal, operational and teen-safety gates. Historical competitor comparisons and claims below are not current marketing evidence.
+
+**Since that release (on `main`, not yet deployed):** an expired or revoked session no longer deletes an account's browser copy; a failed account check opens this device's projects offline instead of blocking; sessions issued before revocable sessions are upgraded once rather than signing everyone out; cloud sync merges two devices' changes project by project (asking only when the same project changed on both), compresses uploads, leaves out embeddings and retries failed uploads; the AI quota ledger retries collisions and rate limits (`quota_busy`) and the app retries rate-limited work by itself; static files are cached and compressed and the CSP limits script sources; an optional `ALLOWED_EMAILS` sign-in allowlist; CI runs lint and the tests on every push ([.github/workflows/ci.yml](.github/workflows/ci.yml)). See [docs/cloud-run.md](docs/cloud-run.md).
 
 
 ---

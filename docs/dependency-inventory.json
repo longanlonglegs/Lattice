@@ -1,0 +1,960 @@
+{
+  "lockSha256": "601d6fcdf803b418028f69bcd1c746a9c7dd00ca5331e2ef3788940ec4b79303",
+  "platform": "darwin-arm64",
+  "scope": "Installed production npm packages; excludes OS/runtime and unlisted native-binary components",
+  "packages": [
+    {
+      "name": "@google-cloud/paginator",
+      "version": "7.2.0",
+      "location": "node_modules/@google-cloud/paginator",
+      "licence": "Apache-2.0",
+      "repository": "https://github.com/googleapis/google-cloud-node.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "@google-cloud/promisify",
+      "version": "6.2.1",
+      "location": "node_modules/@google-cloud/promisify",
+      "licence": "Apache-2.0",
+      "repository": "https://github.com/googleapis/google-cloud-node.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "@google-cloud/storage",
+      "version": "9.0.0",
+      "location": "node_modules/@google-cloud/storage",
+      "licence": "Apache-2.0",
+      "repository": "https://github.com/googleapis/google-cloud-node.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "@napi-rs/canvas",
+      "version": "0.1.100",
+      "location": "node_modules/@napi-rs/canvas",
+      "licence": "MIT",
+      "repository": "git+https://github.com/Brooooooklyn/canvas.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "@napi-rs/canvas-darwin-arm64",
+      "version": "0.1.100",
+      "location": "node_modules/@napi-rs/canvas-darwin-arm64",
+      "licence": "MIT",
+      "repository": "git+https://github.com/Brooooooklyn/canvas.git",
+      "noticeFiles": [
+        "Canvas upstream LICENSE v0.1.100 (wrapper and binary share the upstream repository)"
+      ]
+    },
+    {
+      "name": "@nodable/entities",
+      "version": "3.1.0",
+      "location": "node_modules/@nodable/entities",
+      "licence": "MIT",
+      "repository": "git+https://github.com/nodable/val-parsers.git",
+      "noticeFiles": [
+        "Upstream LICENSE at npm gitHead ac48e7ea591da372be023a481875c747535812b3 (https://github.com/nodable/val-parsers/blob/ac48e7ea591da372be023a481875c747535812b3/LICENSE)"
+      ]
+    },
+    {
+      "name": "agent-base",
+      "version": "7.1.4",
+      "location": "node_modules/agent-base",
+      "licence": "MIT",
+      "repository": "https://github.com/TooTallNate/proxy-agents.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "anynum",
+      "version": "1.0.1",
+      "location": "node_modules/anynum",
+      "licence": "MIT",
+      "repository": "https://github.com/NaturalIntelligence/anynum",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "async-retry",
+      "version": "1.3.3",
+      "location": "node_modules/async-retry",
+      "licence": "MIT",
+      "repository": "vercel/async-retry",
+      "noticeFiles": [
+        "LICENSE.md"
+      ]
+    },
+    {
+      "name": "base64-js",
+      "version": "1.5.1",
+      "location": "node_modules/base64-js",
+      "licence": "MIT",
+      "repository": "git://github.com/beatgammit/base64-js.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "bignumber.js",
+      "version": "9.3.1",
+      "location": "node_modules/bignumber.js",
+      "licence": "MIT",
+      "repository": "https://github.com/MikeMcl/bignumber.js.git",
+      "noticeFiles": [
+        "LICENCE.md"
+      ]
+    },
+    {
+      "name": "buffer-equal-constant-time",
+      "version": "1.0.1",
+      "location": "node_modules/buffer-equal-constant-time",
+      "licence": "BSD-3-Clause",
+      "repository": "git@github.com:goinstant/buffer-equal-constant-time.git",
+      "noticeFiles": [
+        "LICENSE.txt"
+      ]
+    },
+    {
+      "name": "commander",
+      "version": "7.2.0",
+      "location": "node_modules/commander",
+      "licence": "MIT",
+      "repository": "https://github.com/tj/commander.js.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3",
+      "version": "7.9.0",
+      "location": "node_modules/d3",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-array",
+      "version": "3.2.4",
+      "location": "node_modules/d3-array",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-array.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-axis",
+      "version": "3.0.0",
+      "location": "node_modules/d3-axis",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-axis.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-brush",
+      "version": "3.0.0",
+      "location": "node_modules/d3-brush",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-brush.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-chord",
+      "version": "3.0.1",
+      "location": "node_modules/d3-chord",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-chord.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-color",
+      "version": "3.1.0",
+      "location": "node_modules/d3-color",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-color.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-contour",
+      "version": "4.0.2",
+      "location": "node_modules/d3-contour",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-contour.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-delaunay",
+      "version": "6.0.4",
+      "location": "node_modules/d3-delaunay",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-delaunay.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-dispatch",
+      "version": "3.0.1",
+      "location": "node_modules/d3-dispatch",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-dispatch.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-drag",
+      "version": "3.0.0",
+      "location": "node_modules/d3-drag",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-drag.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-dsv",
+      "version": "3.0.1",
+      "location": "node_modules/d3-dsv",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-dsv.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-ease",
+      "version": "3.0.1",
+      "location": "node_modules/d3-ease",
+      "licence": "BSD-3-Clause",
+      "repository": "https://github.com/d3/d3-ease.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-fetch",
+      "version": "3.0.1",
+      "location": "node_modules/d3-fetch",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-fetch.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-force",
+      "version": "3.0.0",
+      "location": "node_modules/d3-force",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-force.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-format",
+      "version": "3.1.2",
+      "location": "node_modules/d3-format",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-format.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-geo",
+      "version": "3.1.1",
+      "location": "node_modules/d3-geo",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-geo.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-hierarchy",
+      "version": "3.1.2",
+      "location": "node_modules/d3-hierarchy",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-hierarchy.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-interpolate",
+      "version": "3.0.1",
+      "location": "node_modules/d3-interpolate",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-interpolate.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-path",
+      "version": "3.1.0",
+      "location": "node_modules/d3-path",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-path.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-polygon",
+      "version": "3.0.1",
+      "location": "node_modules/d3-polygon",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-polygon.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-quadtree",
+      "version": "3.0.1",
+      "location": "node_modules/d3-quadtree",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-quadtree.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-random",
+      "version": "3.0.1",
+      "location": "node_modules/d3-random",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-random.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-scale",
+      "version": "4.0.2",
+      "location": "node_modules/d3-scale",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-scale.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-scale-chromatic",
+      "version": "3.1.0",
+      "location": "node_modules/d3-scale-chromatic",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-scale-chromatic.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-selection",
+      "version": "3.0.0",
+      "location": "node_modules/d3-selection",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-selection.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-shape",
+      "version": "3.2.0",
+      "location": "node_modules/d3-shape",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-shape.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-time",
+      "version": "3.1.0",
+      "location": "node_modules/d3-time",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-time.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-time-format",
+      "version": "4.1.0",
+      "location": "node_modules/d3-time-format",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-time-format.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-timer",
+      "version": "3.0.1",
+      "location": "node_modules/d3-timer",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-timer.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-transition",
+      "version": "3.0.1",
+      "location": "node_modules/d3-transition",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-transition.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "d3-zoom",
+      "version": "3.0.0",
+      "location": "node_modules/d3-zoom",
+      "licence": "ISC",
+      "repository": "https://github.com/d3/d3-zoom.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "data-uri-to-buffer",
+      "version": "4.0.1",
+      "location": "node_modules/data-uri-to-buffer",
+      "licence": "MIT",
+      "repository": "git://github.com/TooTallNate/node-data-uri-to-buffer.git",
+      "noticeFiles": [
+        "README.md (licence section)"
+      ]
+    },
+    {
+      "name": "debug",
+      "version": "4.4.3",
+      "location": "node_modules/debug",
+      "licence": "MIT",
+      "repository": "git://github.com/debug-js/debug.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "delaunator",
+      "version": "5.1.0",
+      "location": "node_modules/delaunator",
+      "licence": "ISC",
+      "repository": "https://github.com/mapbox/delaunator.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "duplexify",
+      "version": "4.1.3",
+      "location": "node_modules/duplexify",
+      "licence": "MIT",
+      "repository": "git://github.com/mafintosh/duplexify",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "ecdsa-sig-formatter",
+      "version": "1.0.11",
+      "location": "node_modules/ecdsa-sig-formatter",
+      "licence": "Apache-2.0",
+      "repository": "git+ssh://git@github.com/Brightspace/node-ecdsa-sig-formatter.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "end-of-stream",
+      "version": "1.4.5",
+      "location": "node_modules/end-of-stream",
+      "licence": "MIT",
+      "repository": "git://github.com/mafintosh/end-of-stream.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "extend",
+      "version": "3.0.2",
+      "location": "node_modules/extend",
+      "licence": "MIT",
+      "repository": "https://github.com/justmoon/node-extend.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "fast-xml-builder",
+      "version": "1.3.2",
+      "location": "node_modules/fast-xml-builder",
+      "licence": "MIT",
+      "repository": "git+https://github.com/NaturalIntelligence/fast-xml-builder.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "fast-xml-parser",
+      "version": "5.12.1",
+      "location": "node_modules/fast-xml-parser",
+      "licence": "MIT",
+      "repository": "git+https://github.com/NaturalIntelligence/fast-xml-parser.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "fetch-blob",
+      "version": "3.2.0",
+      "location": "node_modules/fetch-blob",
+      "licence": "MIT",
+      "repository": "https://github.com/node-fetch/fetch-blob.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "formdata-polyfill",
+      "version": "4.0.10",
+      "location": "node_modules/formdata-polyfill",
+      "licence": "MIT",
+      "repository": "git+https://jimmywarting@github.com/jimmywarting/FormData.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "gaxios",
+      "version": "8.3.3",
+      "location": "node_modules/gaxios",
+      "licence": "Apache-2.0",
+      "repository": "https://github.com/googleapis/google-cloud-node.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "gcp-metadata",
+      "version": "9.2.3",
+      "location": "node_modules/gcp-metadata",
+      "licence": "Apache-2.0",
+      "repository": "https://github.com/googleapis/google-cloud-node.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "google-auth-library",
+      "version": "11.3.4",
+      "location": "node_modules/google-auth-library",
+      "licence": "Apache-2.0",
+      "repository": "https://github.com/googleapis/google-cloud-node.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "google-logging-utils",
+      "version": "2.2.0",
+      "location": "node_modules/google-logging-utils",
+      "licence": "Apache-2.0",
+      "repository": "https://github.com/googleapis/google-cloud-node.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "https-proxy-agent",
+      "version": "7.0.6",
+      "location": "node_modules/https-proxy-agent",
+      "licence": "MIT",
+      "repository": "https://github.com/TooTallNate/proxy-agents.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "iconv-lite",
+      "version": "0.6.3",
+      "location": "node_modules/iconv-lite",
+      "licence": "MIT",
+      "repository": "git://github.com/ashtuchkin/iconv-lite.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "inherits",
+      "version": "2.0.4",
+      "location": "node_modules/inherits",
+      "licence": "ISC",
+      "repository": "git://github.com/isaacs/inherits",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "internmap",
+      "version": "2.0.3",
+      "location": "node_modules/internmap",
+      "licence": "ISC",
+      "repository": "https://github.com/mbostock/internmap.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "is-unsafe",
+      "version": "2.0.3",
+      "location": "node_modules/is-unsafe",
+      "licence": "MIT",
+      "repository": "https://github.com/NaturalIntelligence/is-unsafe",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "json-bigint",
+      "version": "1.0.0",
+      "location": "node_modules/json-bigint",
+      "licence": "MIT",
+      "repository": "git@github.com:sidorares/json-bigint.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "jwa",
+      "version": "2.0.1",
+      "location": "node_modules/jwa",
+      "licence": "MIT",
+      "repository": "git://github.com/brianloveswords/node-jwa.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "jws",
+      "version": "4.0.1",
+      "location": "node_modules/jws",
+      "licence": "MIT",
+      "repository": "git://github.com/brianloveswords/node-jws.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "mime",
+      "version": "3.0.0",
+      "location": "node_modules/mime",
+      "licence": "MIT",
+      "repository": "https://github.com/broofa/mime",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "ms",
+      "version": "2.1.3",
+      "location": "node_modules/ms",
+      "licence": "MIT",
+      "repository": "vercel/ms",
+      "noticeFiles": [
+        "license.md"
+      ]
+    },
+    {
+      "name": "node-domexception",
+      "version": "1.0.0",
+      "location": "node_modules/node-domexception",
+      "licence": "MIT",
+      "repository": "git+https://github.com/jimmywarting/node-domexception.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "node-fetch",
+      "version": "3.3.2",
+      "location": "node_modules/node-fetch",
+      "licence": "MIT",
+      "repository": "https://github.com/node-fetch/node-fetch.git",
+      "noticeFiles": [
+        "LICENSE.md"
+      ]
+    },
+    {
+      "name": "once",
+      "version": "1.4.0",
+      "location": "node_modules/once",
+      "licence": "ISC",
+      "repository": "git://github.com/isaacs/once",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "p-limit",
+      "version": "3.1.0",
+      "location": "node_modules/p-limit",
+      "licence": "MIT",
+      "repository": "sindresorhus/p-limit",
+      "noticeFiles": [
+        "license"
+      ]
+    },
+    {
+      "name": "path-expression-matcher",
+      "version": "1.6.2",
+      "location": "node_modules/path-expression-matcher",
+      "licence": "MIT",
+      "repository": "https://github.com/NaturalIntelligence/path-expression-matcher",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "pdfjs-dist",
+      "version": "5.4.149",
+      "location": "node_modules/pdfjs-dist",
+      "licence": "Apache-2.0",
+      "repository": "git+https://github.com/mozilla/pdf.js.git",
+      "noticeFiles": [
+        "cmaps/LICENSE",
+        "iccs/LICENSE",
+        "LICENSE",
+        "standard_fonts/LICENSE_FOXIT",
+        "standard_fonts/LICENSE_LIBERATION",
+        "wasm/LICENSE_OPENJPEG",
+        "wasm/LICENSE_PDFJS_OPENJPEG",
+        "wasm/LICENSE_PDFJS_QCMS",
+        "wasm/LICENSE_QCMS"
+      ]
+    },
+    {
+      "name": "readable-stream",
+      "version": "3.6.2",
+      "location": "node_modules/readable-stream",
+      "licence": "MIT",
+      "repository": "git://github.com/nodejs/readable-stream",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "retry",
+      "version": "0.13.1",
+      "location": "node_modules/retry",
+      "licence": "MIT",
+      "repository": "git://github.com/tim-kos/node-retry.git",
+      "noticeFiles": [
+        "License"
+      ]
+    },
+    {
+      "name": "robust-predicates",
+      "version": "3.0.3",
+      "location": "node_modules/robust-predicates",
+      "licence": "Unlicense",
+      "repository": "https://github.com/mourner/robust-predicates.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "rw",
+      "version": "1.3.3",
+      "location": "node_modules/rw",
+      "licence": "BSD-3-Clause",
+      "repository": "http://github.com/mbostock/rw.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "safe-buffer",
+      "version": "5.2.1",
+      "location": "node_modules/safe-buffer",
+      "licence": "MIT",
+      "repository": "git://github.com/feross/safe-buffer.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "safer-buffer",
+      "version": "2.1.2",
+      "location": "node_modules/safer-buffer",
+      "licence": "MIT",
+      "repository": "git+https://github.com/ChALkeR/safer-buffer.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "stream-shift",
+      "version": "1.0.3",
+      "location": "node_modules/stream-shift",
+      "licence": "MIT",
+      "repository": "https://github.com/mafintosh/stream-shift.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "string_decoder",
+      "version": "1.4.0",
+      "location": "node_modules/string_decoder",
+      "licence": "MIT",
+      "repository": "https://github.com/nodejs/string_decoder.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "strnum",
+      "version": "2.5.1",
+      "location": "node_modules/strnum",
+      "licence": "MIT",
+      "repository": "https://github.com/NaturalIntelligence/strnum",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "util-deprecate",
+      "version": "1.0.2",
+      "location": "node_modules/util-deprecate",
+      "licence": "MIT",
+      "repository": "git://github.com/TooTallNate/util-deprecate.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "web-streams-polyfill",
+      "version": "3.3.3",
+      "location": "node_modules/web-streams-polyfill",
+      "licence": "MIT",
+      "repository": "git+https://github.com/MattiasBuelens/web-streams-polyfill.git",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "wrappy",
+      "version": "1.0.2",
+      "location": "node_modules/wrappy",
+      "licence": "ISC",
+      "repository": "https://github.com/npm/wrappy",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "xml-naming",
+      "version": "0.3.1",
+      "location": "node_modules/xml-naming",
+      "licence": "MIT",
+      "repository": "https://github.com/NaturalIntelligence/xml-naming",
+      "noticeFiles": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "yocto-queue",
+      "version": "0.1.0",
+      "location": "node_modules/yocto-queue",
+      "licence": "MIT",
+      "repository": "sindresorhus/yocto-queue",
+      "noticeFiles": [
+        "license"
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "location": "node_modules/@napi-rs/canvas-android-arm64",
+      "version": "0.1.100",
+      "reason": "Optional package not installed on this platform"
+    },
+    {
+      "location": "node_modules/@napi-rs/canvas-darwin-x64",
+      "version": "0.1.100",
+      "reason": "Optional package not installed on this platform"
+    },
+    {
+      "location": "node_modules/@napi-rs/canvas-linux-arm-gnueabihf",
+      "version": "0.1.100",
+      "reason": "Optional package not installed on this platform"
+    },
+    {
+      "location": "node_modules/@napi-rs/canvas-linux-arm64-gnu",
+      "version": "0.1.100",
+      "reason": "Optional package not installed on this platform"
+    },
+    {
+      "location": "node_modules/@napi-rs/canvas-linux-arm64-musl",
+      "version": "0.1.100",
+      "reason": "Optional package not installed on this platform"
+    },
+    {
+      "location": "node_modules/@napi-rs/canvas-linux-riscv64-gnu",
+      "version": "0.1.100",
+      "reason": "Optional package not installed on this platform"
+    },
+    {
+      "location": "node_modules/@napi-rs/canvas-linux-x64-gnu",
+      "version": "0.1.100",
+      "reason": "Optional package not installed on this platform"
+    },
+    {
+      "location": "node_modules/@napi-rs/canvas-linux-x64-musl",
+      "version": "0.1.100",
+      "reason": "Optional package not installed on this platform"
+    },
+    {
+      "location": "node_modules/@napi-rs/canvas-win32-arm64-msvc",
+      "version": "0.1.100",
+      "reason": "Optional package not installed on this platform"
+    },
+    {
+      "location": "node_modules/@napi-rs/canvas-win32-x64-msvc",
+      "version": "0.1.100",
+      "reason": "Optional package not installed on this platform"
+    }
+  ],
+  "review": [
+    "@napi-rs/canvas-darwin-arm64: verify additional native Skia and linked-library notices before distributing binaries; upstream MIT notice alone is not a complete native-component audit"
+  ]
+}

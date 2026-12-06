@@ -22,6 +22,8 @@
       <div id="signed-out-actions">
         <div class="account-benefits"><span>Private project storage</span><span>Access across devices</span></div>
         <p id="account-progress" role="status" hidden></p>
+        <label class="eligibility-check"><input id="account-eligibility" type="checkbox" /><span>I’m 13 or older. If I’m under 18, I have a parent or guardian’s permission to use Lattice.</span></label>
+        <p class="account-eligibility-note">Confirm above to continue with Google. <a href="/use.html" target="_blank" rel="noopener">Using Lattice safely ↗</a></p>
         <div id="google-signin"></div>
         <button id="account-google-retry" class="ghost-button" type="button" hidden>Try again</button>
         <button id="account-guest" class="ghost-button account-guest" type="button">Continue on this device</button>
@@ -303,7 +305,7 @@
               <li><h3>Explore the idea map</h3><p>Click an idea to read its evidence. Open <b>Attention</b> to compare conflicting findings or find hypotheses that need testing.</p></li>
               <li><h3>Choose your next step</h3><p>Open <b>Insights</b> for gaps and suggested actions. Use <b>Find papers</b> to explore related research, then update your hypothesis.</p></li>
             </ol>
-            <div class="quickstart-tip"><b>AI is included</b><p>Lattice’s server handles AI extraction and connections using OpenAI. No personal API key is needed. If the shared allowance is reached, try again later.</p></div>
+            <div class="quickstart-tip"><b>AI is included</b><p>Enable AI assistance in Privacy &amp; data to use Lattice’s server AI. No personal API key is needed. Check AI suggestions against your sources; they can be wrong.</p></div>
             <div class="quickstart-tour"><div><b>Prefer to be shown?</b><p>A three-minute guided tour walks through every step with a practice project. Nothing in it touches your own work.</p></div><button class="ghost-button" data-tour-launch type="button">Take the guided tour</button></div>
             <button class="primary" data-view="workspace" type="button">Back to workspace →</button>
           </section>
@@ -314,7 +316,7 @@
             <ol class="how-flow">
               <li><span class="how-step">1</span><b class="how-icon">＋</b><h3>Add evidence</h3><p>A link, arXiv paper, DOI, PDF, pasted text, or a passage captured in Chrome. You say whether it's an external source or your experiment.</p><em class="how-tag local">On your device</em></li>
               <li><span class="how-step">2</span><b class="how-icon">▤</b><h3>Read the text</h3><p>PDFs and pasted text are read in your browser. Links are downloaded by Lattice’s server. The full text is stored in your browser.</p><em class="how-tag local">On your device</em></li>
-              <li><span class="how-step">3</span><b class="how-icon">✦</b><h3>Find the main conclusions</h3><p>The text (up to about 60,000 characters) and your question and hypothesis go to OpenAI, which returns a few main conclusions, each with supporting quotes.</p><em class="how-tag cloud">Sent to OpenAI</em></li>
+              <li><span class="how-step">3</span><b class="how-icon">✦</b><h3>Find the main conclusions</h3><p>With AI assistance enabled, the text (up to about 60,000 characters) and your question and hypothesis go to OpenAI, which returns a few main conclusions, each with supporting quotes.</p><em class="how-tag cloud">Sent to OpenAI</em></li>
               <li><span class="how-step">4</span><b class="how-icon">✓</b><h3>Check every quote</h3><p>Each quote is checked word for word against the source text. Anything the AI paraphrased or invented is dropped before you see it.</p><em class="how-tag local">On your device</em></li>
               <li><span class="how-step">5</span><b class="how-icon">⇆</b><h3>You review</h3><p>New cards appear in a deck, one at a time. You accept or reject each one. Only accepted cards become part of your project.</p><em class="how-tag local">On your device</em></li>
               <li><span class="how-step">6</span><b class="how-icon">◎</b><h3>Connect the ideas</h3><p>Accepted claims are compared with your hypothesis and with each other, and the AI decides how they relate. The result is your idea web.</p><em class="how-tag cloud">Claims sent to OpenAI</em></li>
@@ -327,9 +329,9 @@
             <div class="how-data">
               <div class="how-box you"><p class="how-box-label">YOUR BROWSER</p><h3>Everything you keep</h3><ul><li>Projects, questions, and hypothesis versions</li><li>Sources and their full text</li><li>Cards, notes, and sticky notes</li><li>Relations between ideas and the web layout</li></ul><small>Stored in this browser (IndexedDB). When signed in, projects and source text also sync to your private account storage in Google Cloud. Browser-only projects stay separate until you copy them to your account.</small></div>
               <div class="how-arrow"><span>text to read · results back</span></div>
-              <div class="how-box server"><p class="how-box-label">LATTICE SERVER · GOOGLE CLOUD</p><h3>The go-between</h3><ul><li>Downloads the links you add</li><li>Keeps the shared AI key out of the browser</li><li>Checks quotes against the source text</li></ul><small>Handles AI requests and securely saves signed-in projects.</small></div>
+              <div class="how-box server"><p class="how-box-label">LATTICE SERVER · GOOGLE CLOUD</p><h3>The go-between</h3><ul><li>Downloads the links you add</li><li>Keeps the shared AI key out of the browser</li><li>Checks quotes against the source text</li></ul><small>Handles enabled AI requests and saves account projects when cloud saving is on.</small></div>
               <div class="how-arrow"><span>only what each job needs</span></div>
-              <div class="how-box outside"><p class="how-box-label">Outside services</p><h3>Called for specific tasks</h3><ul><li><b>OpenAI</b>: source text to find conclusions; claims to find relations; your hypothesis to split it into guesses</li><li><b>OpenAI, only if you opt in</b>: card excerpts, guesses, and relations for the stress-test</li><li><b>Crossref</b>: a DOI, to look up a paper's details</li><li><b>Websites</b>: the pages you link to</li></ul></div>
+              <div class="how-box outside"><p class="how-box-label">Outside services</p><h3>Called for specific tasks</h3><ul><li><b>OpenAI, with AI assistance enabled</b>: source text to find conclusions; claims to find relations; your hypothesis to split it into guesses</li><li><b>OpenAI, only if you opt in</b>: card excerpts, guesses, and relations for the stress-test</li><li><b>Crossref, with paper discovery enabled</b>: a DOI or search terms, to find papers</li><li><b>Websites</b>: the pages you link to</li></ul></div>
             </div>
           </section>
 
@@ -380,7 +382,7 @@
               <div><b>You decide</b><p>Every card is reviewed before it counts. Reject it and it leaves the web, the AI analysis, and your exports.</p></div>
               <div><b>Opt-in analysis</b><p>The AI stress-test only runs after you tick its consent box, every time it is set up for a project.</p></div>
               <div><b>Take it with you</b><p>Back up everything, export one project to a file, or export a readable Markdown report.</p></div>
-              <div><b>Delete any time</b><p>Privacy &amp; data lets you delete projects. When signed in, deletions also sync to your account.</p></div>
+              <div><b>Delete any time</b><p>Privacy &amp; data lets you delete projects. When cloud saving is enabled, project deletions also sync. Use Delete account data to remove all account research from active cloud storage.</p></div>
             </div>
             <div class="how-cta"><button class="primary" data-view="workspace" type="button">Back to your project →</button><button class="ghost-button" data-view="privacy" type="button">Privacy &amp; data</button></div>
           </section>
@@ -394,6 +396,7 @@
             <p id="privacy-guest-note">Sign in to enable these services. You can still organise projects on this device.</p>
             <form id="privacy-permissions">
               <fieldset id="privacy-permissions-fields"><legend class="sr-only">Choose connected services</legend>
+                <label id="privacy-eligibility-row" class="eligibility-check" hidden><input id="privacy-eligibility" type="checkbox" /><span>I’m 13 or older. If I’m under 18, I have a parent or guardian’s permission to use Lattice.</span></label>
                 <label class="privacy-setting" for="permission-ai"><span><strong>AI assistance</strong><span id="permission-ai-note">Send source text, questions and claims to OpenAI to extract cards and connect ideas. Applies to all account projects.</span></span><input id="permission-ai" type="checkbox" role="switch" aria-describedby="permission-ai-note" /></label>
                 <label class="privacy-setting" for="permission-search"><span><strong>Paper discovery</strong><span id="permission-search-note">Send search terms from your project to Crossref for paper suggestions. Source files stay here.</span></span><input id="permission-search" type="checkbox" role="switch" aria-describedby="permission-search-note" /></label>
                 <label class="privacy-setting" for="permission-cloud"><span><strong>Cloud saving</strong><span id="permission-cloud-note">Sync account projects and source text to private Google Cloud storage. Turning this off keeps existing cloud copies.</span></span><input id="permission-cloud" type="checkbox" role="switch" aria-describedby="permission-cloud-note" /></label>
@@ -412,7 +415,7 @@
             <p class="privacy-caption">Other devices lose server access. Offline browser copies cannot be erased remotely.</p>
           </section>
           <section class="privacy-section privacy-delete" aria-labelledby="delete-title"><div class="privacy-row"><div><h2 id="delete-title">Delete data</h2><p id="privacy-delete-note">Remove research from this browser.</p></div><button class="ghost-button" id="delete-workspace" type="button">Delete local data</button></div></section>
-          <details class="privacy-retention"><summary>What happens to my data?</summary><p>Requests already in progress may finish after you disable a service. Disabling a service does not delete information already sent.</p><p>AI response storage is off, but OpenAI normally retains abuse-monitoring logs for up to 30 days; legal or safety exceptions can apply. Cloud recovery copies can remain temporarily after deletion. Lattice keeps minimal account and security records to enforce session revocation and prevent old devices restoring deleted data.</p><p>Links you import are fetched from their host websites. Never add sensitive personal data or research you do not have permission to share.</p><a href="/privacy.html" target="_blank" rel="noopener">Read the privacy policy ↗</a></details>
+          <details class="privacy-retention"><summary>What happens to my data?</summary><p>Requests already in progress may finish after you disable a service. Disabling a service does not delete information already sent.</p><p>AI response storage is off, but OpenAI normally retains abuse-monitoring logs for up to 30 days; legal or safety exceptions can apply. Cloud recovery copies can remain temporarily after deletion. Lattice keeps minimal account and security records to enforce session revocation and prevent old devices restoring deleted data.</p><p>Links you import are fetched from their host websites. Never add sensitive personal data or research you do not have permission to share.</p><a href="/privacy.html" target="_blank" rel="noopener">Read the privacy policy ↗</a> · <a href="/use.html" target="_blank" rel="noopener">Safe use &amp; source rights ↗</a> · <a href="/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener">Library licences ↗</a></details>
         </section>
       </main>
     </div>
@@ -425,7 +428,7 @@
         <div class="hidden" id="text-panel"><textarea id="source-text" placeholder="Paste the abstract, paper text, or notes here…"></textarea><button class="primary text-button" id="text-button">Extract cards <span>→</span></button></div>
         <label class="origin-picker hidden" id="origin-picker" for="evidence-origin"><span>Where is this from?</span><select id="evidence-origin"><option value="external">External source</option><option value="experiment">My experiment</option></select></label>
         <p class="capture-tip"><span class="capture-icon">⌘</span><span>Browsing in Chrome? Select a passage, right-click, and choose <em>Save selection to Lattice</em>.</span></p>
-        <p class="drawer-note">You can keep working while sources are imported.</p>
+        <p class="drawer-note">Only add material you may use and share with your enabled services. Remove personal or confidential information first. <a href="/use.html" target="_blank" rel="noopener">Source rights ↗</a></p>
       </div>
     </div>
     <div class="nav-backdrop" id="nav-backdrop"></div>

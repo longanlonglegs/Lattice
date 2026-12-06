@@ -6,6 +6,7 @@ import { isProjectBundle, migrateWorkspace, remapProjectBundle } from "./records
 import { openProject } from "./projects.js";
 import { confirmDeleteAccountData, renderAccountPrivacy } from "./account.js";
 import { confirmAction } from "./confirm-action.js";
+import { tutorialMode } from "./tutorial/mode.js";
 
 // Stores outside the workspace itself (full texts now; embeddings, edges, annotations, and versions later).
 const extraStores = allStores.filter(name => !workspaceStores.includes(name));
@@ -98,7 +99,7 @@ export async function deleteWorkspace() {
   confirmAction({ title: "Delete local research?", description: "All guest projects, sources, cards and notes in this browser will be removed. Download a backup first. This cannot be undone.", typed: true, label: "Delete local data", run: async () => {
   await flushSaves();
   await clearAll();
-  if (!accountId) { localStorage.removeItem(storageKey); localStorage.removeItem("lattice-phase-zero-session"); }
+  if (!accountId && !tutorialMode) { localStorage.removeItem(storageKey); localStorage.removeItem("lattice-phase-zero-session"); }
   setWorkspace({ activeId: null, projects: [] });
   resetPipeline(); resetWeb();
   persist(); renderProject(); showView("projects"); toast("Local workspace deleted.");

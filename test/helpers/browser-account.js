@@ -42,7 +42,7 @@ function hostedServer({ accountStorage = memoryStorage(), sub = () => "researche
     const config = response(); await auth.route(request("GET"), config, "/api/auth/session"); nonce = config.body.csrf;
     const challenge = cookiePart(config.headers["Set-Cookie"]);
     const headers = { origin, "content-type": "application/json", "x-csrf-token": nonce, cookie: challenge };
-    const signed = response(); await auth.route(request("POST", headers, { credential: "google-id-token" }), signed, "/api/auth/google");
+    const signed = response(); await auth.route(request("POST", headers, { credential: "google-id-token", eligibilityConfirmed: true }), signed, "/api/auth/google");
     if (signed.status !== 200) return { refused: signed.status, error: signed.body?.error };
     return { id: signed.body.user.id, cookie: `${challenge}; ${cookiePart(signed.headers["Set-Cookie"])}`, epoch: signed.body.epoch, csrf: nonce };
   }

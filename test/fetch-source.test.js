@@ -88,3 +88,12 @@ test("htmlToText ignores a short <article> and keeps the whole page", () => {
   const text = htmlToText(`<div>Main page text</div><article><p>Teaser</p></article>`);
   assert.equal(text, "Main page text\nTeaser");
 });
+test("optional DOI enrichment respects saved search permission", async () => {
+  const { crossrefFor } = require("../server/routes/fetch-source");
+  const meta = { doi: "10.1234/example" }; let calls = 0;
+  const lookup = async doi => { calls++; return { doi }; };
+  for (const permissions of [undefined, {}, { search: false }, { search: "true" }]) assert.equal(await crossrefFor(meta, permissions, lookup), null);
+  assert.equal(calls, 0);
+  assert.deepEqual(await crossrefFor(meta, { search: true }, lookup), meta);
+  assert.equal(calls, 1);
+});

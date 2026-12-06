@@ -1,6 +1,14 @@
 # Future work
 
+## Main integration — 6 December 2026
+
+Merged `origin/main` (guided practice tour, `8533e14`) into `google_stuff`. Preserved account epochs, service permissions, privacy guidance and library notices. Practice mode skips real account cleanup, uses separate preferences/storage, and preserves guest backups during deletion. Included tutorial styles in the container. Validation: 149 tests and lint pass locally and on production Node 22 in Cloud Build. Deployed as `lattice-tour-01e3d03`, receiving 100% of traffic after preview and public checks. See [deployment record](docs/deployments/2026-12-06-tour.md).
+
+
 Known limitations recorded for later. These are not part of [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+
+## Commercial and school release blockers
+*Updated 2026-12-06.* See [docs/commercial-readiness.md](docs/commercial-readiness.md) for owners and evidence. Technical changes from `google_stuff` are live as `lattice-privacy-6c30315`; production Node 22 tests and non-destructive smoke checks passed. See [deployment record](docs/deployments/2026-12-06-privacy.md). Still required: legal/operator and business-registration review; contributor/IP and name clearance; DPO appointment; signed provider and school data-processing arrangements; stronger teen-safety controls and consent/age-assurance assessment; native binary/OS licence review before distribution; production rollback, retention and incident-response verification. Do not describe the product as legally cleared or certified. Stage 3 is intentionally skipped.
 
 ## Every save rewrites the whole workspace
 *Recorded 2026-10-06.*
@@ -19,11 +27,8 @@ Card extraction sends only the **first ~60,000 characters** of a source to the A
 
 A possible fix later: split long sources into chunks (for example by page or section), extract from each chunk, and merge or deduplicate the cards.
 
-## Fixed since recording
-
-- *The server served every file in the project folder* (recorded 2026-10-06): it now serves only an allowlist of public files and never dotfiles ([server/public-files.js](server/public-files.js)).
-- *Any website could trigger the API* (recorded 2026-10-06): server services now require a signed-in session, a same-origin `Origin`, `Content-Type: application/json` and a CSRF token ([server/auth.js](server/auth.js), [server/service-access.js](server/service-access.js)).
-- *Changing the relation prompt didn't re-judge old pairs*: each edge stores the judge version, and pairs judged by an older one are judged again once (`JUDGE_VERSION` in [src/pipeline.js](src/pipeline.js)).
+## Resolved: public file exposure and cross-site API calls
+*Updated 2026-12-06.* Stage 1 replaced arbitrary file serving with an allow-list and added Google authentication, account binding, Origin/CSRF checks and request bounds. Stage 2 adds durable session revocation and separate service permissions. These are no longer outstanding issues; regression tests cover them. A changed relation prompt also re-judges old pairs once: each edge stores the judge version (`JUDGE_VERSION` in [src/pipeline.js](src/pipeline.js)).
 
 ## Source details: gaps left on purpose
 *Recorded 2026-10-06 (Part 4B).*

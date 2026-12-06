@@ -2,6 +2,8 @@
 
 Public URL: https://lattice-441375003667.asia-southeast1.run.app
 
+Current live revision (6 December 2026): `lattice-tour-01e3d03`, 100% traffic. Merged guided tour plus privacy changes; 149 tests and lint pass on Node 22. [Deployment and rollback record](deployments/2026-12-06-tour.md).
+
 Lattice runs as a Node container, with Google sign-in and private account snapshots in Cloud Storage. Browser-only projects remain in IndexedDB.
 
 - Project: `river-key-455406-r2`
@@ -172,3 +174,11 @@ object versioning or retention lock. Active deletion does not purge provider
 recovery copies. Review the public privacy page if these settings change. There
 is no automatic project inactivity deletion. This release does not establish
 OpenAI Zero Data Retention or institutional/legal clearance for school deployment.
+
+## Stage 4 release preparation (6 December 2026)
+
+The `google_stuff` continuation adds age/guardian-permission self-declaration, fixes link-import DOI enrichment to honour paper-discovery permission, removes remote font imports and publisher abstract redistribution, and adds `/use.html` and `/THIRD_PARTY_NOTICES.txt`. Docker runs `scripts/third-party-notices.cjs` after installing production dependencies so notices match the release platform. Preserve `scripts/licences/` in build context. Review native Skia/linked-library and base-image notices separately; this generator is not legal clearance.
+
+Existing accounts without the declaration can still access privacy/export/deletion controls, but hosted services remain disabled until they confirm in Privacy & data or at sign-in. No birthday or identity document is collected. The declaration does not independently verify parental permission.
+
+Deployed on 6 December 2026 as `lattice-privacy-6c30315`, receiving 100% of traffic. Cloud Build passed all 148 tests and lint on Node 22, built the release container and generated Linux library notices; preview and live non-destructive checks passed. The previous revision `lattice-security-7fcb8de` is retained for rollback. See [deployment record](deployments/2026-12-06-privacy.md). The [commercial-readiness gates](commercial-readiness.md), retention/restore exercises and legal/operational reviews still apply. Draft customer terms in `docs/terms-draft.md` are intentionally not publicly served.

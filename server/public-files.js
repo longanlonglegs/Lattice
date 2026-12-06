@@ -1,6 +1,6 @@
 const path = require("node:path");
 const fs = require("node:fs");
-const files = new Set(["index.html", "landing.html", "privacy.html", "favicon.svg", "tokens.css", "styles.css", "workspace-polish.css", "typography.css", "landing.css", "tutorial.css", "node_modules/d3/dist/d3.min.js", "node_modules/pdfjs-dist/legacy/build/pdf.mjs", "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"]);
+const files = new Set(["index.html", "landing.html", "privacy.html", "use.html", "policy.css", "THIRD_PARTY_NOTICES.txt", "favicon.svg", "tokens.css", "styles.css", "workspace-polish.css", "typography.css", "landing.css", "tutorial.css", "node_modules/d3/dist/d3.min.js", "node_modules/pdfjs-dist/legacy/build/pdf.mjs", "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"]);
 function publicFile(root, pathname) {
   let name;
   try { name = decodeURIComponent(pathname).slice(1); } catch { return null; }

@@ -6,10 +6,10 @@ test("browser requests require an account and bind research to a refreshed match
   const { configureAccount } = await import("../src/db.js");
   const original = globalThis.fetch;
   t.after(() => { globalThis.fetch = original; configureAccount(null); });
-  const calls = []; let id = "a", permissions = { ai: true, search: true }, epoch = "legacy";
+  const calls = []; let id = "a", permissions = { ai: true, search: true }, epoch = "legacy", eligibilityRequired = false;
   globalThis.fetch = async (url, options) => {
     calls.push({ url, options });
-    return url === "/api/auth/session" ? { ok: true, json: async () => ({ enabled: true, user: { id }, csrf: "fresh", permissions, epoch }) } : { ok: true };
+    return url === "/api/auth/session" ? { ok: true, json: async () => ({ enabled: true, user: { id }, csrf: "fresh", permissions, epoch, eligibilityRequired }) } : { ok: true };
   };
   configureAccount(null);
   await assert.rejects(serverFetch("/api/embed"), error => error.status === 401);
@@ -29,4 +29,7 @@ test("browser requests require an account and bind research to a refreshed match
   id = "b";
   await assert.rejects(serverFetch("/api/embed", { body: "private research" }), error => error.status === 401);
   assert.equal(calls.length, 5); assert.equal(calls.at(-1).url, "/api/auth/session");
+  id = "a"; eligibilityRequired = true;
+  await assert.rejects(serverFetch("/api/fetch-source", { body: "private link" }), error => error.code === "consent_required");
+  assert.equal(calls.length, 6); assert.equal(calls.at(-1).url, "/api/auth/session");
 });

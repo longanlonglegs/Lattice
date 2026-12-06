@@ -1,10 +1,11 @@
 // Shared Crossref settings. Crossref serves clients that give a contact address from its faster "polite"
-// pool, so set CROSSREF_MAILTO to an address that can be contacted about the site's traffic.
+// pool. CROSSREF_MAILTO overrides the project's default contact address.
+const DEFAULT_MAILTO = "loganwduran@gmail.com";
 function crossrefHeaders() {
-  const mailto = String(process.env.CROSSREF_MAILTO || "").trim();
-  const contact = /^[^\s@;()]+@[^\s@;()]+\.[^\s@;()]+$/.test(mailto) ? `; mailto:${mailto}` : "";
-  const site = /^https?:\/\/[^\s;()]+$/.test(process.env.APP_ORIGIN || "") ? process.env.APP_ORIGIN : "self-hosted";
-  return { "User-Agent": `Lattice research assistant (${site}${contact})`, Accept: "application/json" };
+  const configured = String(process.env.CROSSREF_MAILTO || "").trim();
+  const mailto = /^[^\s@;()]+@[^\s@;()]+\.[^\s@;()]+$/.test(configured) ? configured : DEFAULT_MAILTO;
+  const site = /^https?:\/\/[^\s;()]+$/.test(process.env.APP_ORIGIN || "") ? `${process.env.APP_ORIGIN}; ` : "";
+  return { "User-Agent": `Lattice/0.1 (${site}mailto:${mailto})`, Accept: "application/json" };
 }
 
 // A small in-memory cache with a time limit and a size cap (oldest entries leave first).

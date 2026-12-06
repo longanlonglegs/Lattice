@@ -180,6 +180,7 @@ async function startGoogle() {
 async function openAccount() {
   if (!dialog().open) dialog().showModal();
   if (session.user || opening) return;
+  if (!document.querySelector("#account-eligibility").checked) return;
   opening = true;
   message(""); progress("Loading secure sign-in…");
   const retry = document.querySelector("#account-google-retry");
@@ -191,11 +192,11 @@ async function openAccount() {
     session = fresh;
     if (!session.enabled) throw new Error("Sign-in is temporarily unavailable. You can still work on this device.");
     await startGoogle();
-    if (!dialog().open) return;
+    if (!dialog().open || !document.querySelector("#account-eligibility").checked) return;
     window.google.accounts.id.initialize({ client_id: session.clientId, nonce: session.csrf, auto_select: false, callback: async ({ credential }) => {
       container.hidden = true; progress("Signing in securely…"); message("");
       try {
-        const signed = await api("/api/auth/google", { method: "POST", body: JSON.stringify({ credential }) });
+        const signed = await api("/api/auth/google", { method: "POST", body: JSON.stringify({ credential, eligibilityConfirmed: document.querySelector("#account-eligibility").checked }) });
         if (!signed.consentChosen) location.hash = "privacy";
         location.reload();
       }
@@ -211,6 +212,10 @@ export async function initAccount() {
   document.querySelector("#account-close").addEventListener("click", () => dialog().close());
   document.querySelector("#account-guest").addEventListener("click", () => dialog().close());
   document.querySelector("#account-google-retry").addEventListener("click", openAccount);
+  document.querySelector("#account-eligibility").addEventListener("change", event => {
+    document.querySelector("#google-signin").hidden = !event.target.checked;
+    if (event.target.checked) openAccount();
+  });
   document.querySelector("#account-retry").addEventListener("click", event => action(event.currentTarget, async () => {
     if (conflicts) {
       if (!confirm(`Keep this device’s version of ${conflicts.titles.map(title => `“${title}”`).join(", ")}? The other device’s changes to ${conflicts.ids.length === 1 ? "it" : "them"} will be replaced. Other projects are merged as usual.`)) return;
@@ -241,7 +246,8 @@ export async function initAccount() {
   // An expired or revoked session never removes anything: the work stays until the person signs in again.
   const deletedElsewhere = Boolean(session.user) && last?.id === session.user.id && last.epoch !== session.epoch;
   let pendingRemoval = null;
-  try { pendingRemoval = JSON.parse(localStorage.getItem("lattice-clear-account") || "null"); } catch { /* unreadable: ignore */ }
+  // The guided tour never reads or acts on the real app's account bookkeeping.
+  if (!tutorialMode) try { pendingRemoval = JSON.parse(localStorage.getItem("lattice-clear-account") || "null"); } catch { /* unreadable: ignore */ }
   if (!pendingRemoval && deletedElsewhere) pendingRemoval = last;
   // The guided tour is always signed out; it must not act on the real app's account bookkeeping.
   if (pendingRemoval?.id && !tutorialMode) {
@@ -264,7 +270,7 @@ export async function initAccount() {
   document.querySelector("#privacy-signout").addEventListener("click", () => requestSignOut(false));
   document.querySelector("#privacy-signout-all").addEventListener("click", () => requestSignOut(true));
   document.querySelector("#privacy-permissions").addEventListener("submit", savePermissions);
-  const preferenceKey = `lattice-user-preferences-${session.user?.id || "guest"}`;
+  const preferenceKey = `lattice-user-preferences-${tutorialMode ? "tutorial" : session.user?.id || "guest"}`;
   let nickname = "";
   try { nickname = localStorage.getItem(preferenceKey) || ""; } catch { /* Storage may be blocked. */ }
   const applyProfile = () => {
@@ -288,7 +294,7 @@ export async function initAccount() {
   });
   document.querySelector("#user-display-name").addEventListener("input", () => { document.querySelector("#user-preference-status").textContent = ""; });
   applyProfile();
-  document.querySelector("#account-name").textContent = nickname || session.user?.name || "Your research, together.";
+  document.querySelector("#account-name").textContent = session.user ? (nickname || session.user.name || "Your account") : "Sign in to Lattice";
   document.querySelector("#account-email").textContent = session.user?.email || "Sign in to keep your projects with you.";
   document.querySelector("#signed-in-actions").hidden = !session.user;
   document.querySelector("#signed-out-actions").hidden = Boolean(session.user);
@@ -303,9 +309,9 @@ export async function initAccount() {
   });
   if (!session.user) return;
   // Until the person has made their choices once, open Privacy & data to ask what Lattice may do.
-  if (session.consentChosen === false && !session.deleting) {
+  if ((session.consentChosen === false || session.eligibilityRequired) && !session.deleting) {
     location.hash = "privacy";
-    document.querySelector("#privacy-feedback").textContent = "Choose what Lattice may do with your research. AI assistance, paper discovery and cloud saving stay off until you turn them on.";
+    document.querySelector("#privacy-feedback").textContent = `${session.eligibilityRequired ? "Confirm the age and permission notice, then choose" : "Choose"} what Lattice may do with your research. AI assistance, paper discovery and cloud saving stay off until you turn them on.`;
   }
   if (session.deleting) {
     paused = true;
@@ -346,6 +352,7 @@ export function renderAccountPrivacy() {
   document.querySelector("#privacy-permissions-fields").disabled = !signedIn || session.deleting;
   document.querySelector("#privacy-access").hidden = !signedIn;
   document.querySelector("#privacy-guest-note").hidden = signedIn;
+  document.querySelector("#privacy-eligibility-row").hidden = !signedIn || !session.eligibilityRequired;
   for (const key of ["ai", "search", "cloud"]) document.querySelector(`#permission-${key}`).checked = Boolean(session.permissions?.[key]);
 }
 async function refreshIdentity() {
@@ -364,8 +371,9 @@ async function savePermissions(event) {
     const { flushSaves } = await import("./state.js");
     await flushSaves();
     await refreshIdentity();
-    const saved = await api("/api/auth/preferences", { method: "POST", body: JSON.stringify({ permissions }) });
+    const saved = await api("/api/auth/preferences", { method: "POST", body: JSON.stringify({ permissions, eligibilityConfirmed: document.querySelector("#privacy-eligibility").checked }) });
     session.permissions = saved.permissions;
+    session.eligibilityRequired = saved.eligibilityRequired;
     if (!permissions.cloud) { clearTimeout(timer); if (running) await running; status("Saved on this device"); }
     feedback.textContent = "Preferences saved.";
     window.dispatchEvent(new Event("lattice:permissions-changed"));

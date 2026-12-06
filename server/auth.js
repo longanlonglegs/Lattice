@@ -37,6 +37,8 @@ function createAuth({ clientId = process.env.GOOGLE_CLIENT_ID, secret = process.
   const cookies = req => Object.fromEntries((req.headers.cookie || "").split(";").map(item => item.trim().split(/=(.*)/s).slice(0, 2)));
   const cookie = (name, value, age) => `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${secure ? "; Secure" : ""}`;
   const digest = value => crypto.createHash("sha256").update(value).digest("hex");
+  const eligible = control => control.eligibility?.version === 1;
+  const effectivePermissions = control => eligible(control) ? control.permissions : { ai: false, search: false, cloud: false };
   async function identity(req, allowDeleting = false) {
     const session = enabled && decode(cookies(req)[sessionName]);
     if (session?.kind !== "session" || typeof session.sid !== "string" || !session.user?.id || !allowed(session.user.email)) return null;
@@ -62,7 +64,7 @@ function createAuth({ clientId = process.env.GOOGLE_CLIENT_ID, secret = process.
       return { session, control, cookie: cookie(sessionName, sign(session), Math.max(1, Math.floor((old.exp - now()) / 1000))) };
     } catch (error) { if (error.status === 401) return null; throw error; }
   }
-  async function user(req) { const found = await identity(req); return found ? { ...found.session.user, epoch: found.control.epoch, permissions: found.control.permissions } : null; }
+  async function user(req) { const found = await identity(req); return found ? { ...found.session.user, epoch: found.control.epoch, permissions: effectivePermissions(found.control), eligibilityRequired: !eligible(found.control) } : null; }
   function csrf(req) {
     const challenge = enabled && decode(cookies(req)[challengeName]);
     return req.headers.origin === origin && req.headers["content-type"]?.split(";")[0] === "application/json" && challenge?.kind === "challenge" && req.headers["x-csrf-token"] === challenge.nonce;
@@ -75,8 +77,9 @@ function createAuth({ clientId = process.env.GOOGLE_CLIENT_ID, secret = process.
       const challengeCookie = cookie(challengeName, sign(challenge), 3600);
       const found = await identity(req, true) || await upgradeLegacy(req);
       res.setHeader("Set-Cookie", found?.cookie ? [challengeCookie, found.cookie] : challengeCookie);
-      // consentChosen is false until the person has saved their AI, search and cloud choices at least once.
-      sendJson(res, 200, { enabled, clientId, user: found?.session.user || null, epoch: found?.control.epoch, permissions: found?.control.permissions, consentChosen: found ? Boolean(found.control.consentVersion) : undefined, deleting: found?.control.deleting || false, csrf: challenge.nonce }); return;
+      // consentChosen is false until the person has saved their AI, search and cloud choices at least once;
+      // eligibilityRequired until they have confirmed the age and permission notice.
+      sendJson(res, 200, { enabled, clientId, user: found?.session.user || null, epoch: found?.control.epoch, permissions: found ? effectivePermissions(found.control) : undefined, consentChosen: found ? Boolean(found.control.consentVersion) : undefined, eligibilityRequired: found ? !eligible(found.control) : true, deleting: found?.control.deleting || false, csrf: challenge.nonce }); return;
     }
     if (!["/api/auth/google", "/api/auth/logout", "/api/auth/logout-all", "/api/auth/preferences", "/api/auth/delete-data"].includes(pathname) || req.method !== "POST") { sendJson(res, 404, { error: "Not found" }); return; }
     if (!enabled) { sendJson(res, 503, { error: "Google sign-in is not available yet." }); return; }
@@ -95,9 +98,11 @@ function createAuth({ clientId = process.env.GOOGLE_CLIENT_ID, secret = process.
         if (!body.permissions || Object.keys(body.permissions).length !== 3 || !["ai", "search", "cloud"].every(key => typeof body.permissions[key] === "boolean")) { sendJson(res, 400, { error: "Choose a setting for each connected service." }); return; }
         const saved = await update(value => {
           if (value.deleting) throw Object.assign(new Error("Finish deleting your account data before changing settings."), { status: 409 });
-          return { ...value, permissions: body.permissions, consentVersion: 1, consentUpdatedAt: new Date(now()).toISOString() };
+          if (Object.values(body.permissions).some(Boolean) && !eligible(value) && body.eligibilityConfirmed !== true) throw Object.assign(new Error("Confirm you are 13 or older and have a parent or guardian’s permission if under 18."), { status: 403 });
+          const eligibility = eligible(value) ? value.eligibility : body.eligibilityConfirmed === true ? { version: 1, confirmedAt: new Date(now()).toISOString() } : undefined;
+          return { ...value, eligibility, permissions: body.permissions, consentVersion: 1, consentUpdatedAt: new Date(now()).toISOString() };
         });
-        sendJson(res, 200, { permissions: saved.permissions }); return;
+        sendJson(res, 200, { permissions: effectivePermissions(saved), eligibilityRequired: !eligible(saved) }); return;
       }
       if (pathname.endsWith("delete-data")) {
         if (body.confirm !== "DELETE") { sendJson(res, 400, { error: "Type DELETE to confirm." }); return; }
@@ -111,6 +116,7 @@ function createAuth({ clientId = process.env.GOOGLE_CLIENT_ID, secret = process.
     }
     try {
       const body = await readJson(req, 20000);
+      if (body.eligibilityConfirmed !== true) { sendJson(res, 403, { error: "Lattice is for ages 13 and up. If you are under 18, ask a parent or guardian for permission before signing in." }); return; }
       if (typeof body.credential !== "string" || body.credential.length > 16000) throw new Error("Invalid credential");
       const payload = await verifyToken(body.credential);
       if (!payload || payload.nonce !== req.headers["x-csrf-token"] || !/^[a-zA-Z0-9_-]{1,128}$/.test(payload.sub) || !payload.email_verified) throw new Error("Invalid identity");
@@ -120,7 +126,7 @@ function createAuth({ clientId = process.env.GOOGLE_CLIENT_ID, secret = process.
       const control = await accounts.update(account.id, value => {
         const sessions = Object.fromEntries(Object.entries(value.sessions).filter(([, expiry]) => expiry > now()).sort((a, b) => b[1] - a[1]).slice(0, 9));
         sessions[digest(sid)] = exp;
-        return { ...value, sessions };
+        return { ...value, sessions, eligibility: eligible(value) ? value.eligibility : { version: 1, confirmedAt: new Date(now()).toISOString() } };
       });
       res.setHeader("Set-Cookie", cookie(sessionName, sign({ kind: "session", user: account, sid, epoch: control.epoch, exp }), 7 * 86400));
       sendJson(res, 200, { user: account, epoch: control.epoch, permissions: control.permissions, consentChosen: Boolean(control.consentVersion) });
