@@ -19,7 +19,12 @@ import { initReviewKeys, requestReview } from "./review.js";
 import { downloadBackup, restoreBackup, deleteWorkspace, exportProject, importProject } from "./privacy.js";
 import { ob, renderOnboarding, openOnboarding, validateObStep, addObText, addObFiles, saveSettings, createProject, deleteProject, focusObStep, clearObError } from "./onboarding.js";
 import { addLocalFile, addPastedText, addUrlSource, receiveBrowserCapture } from "./ingest.js";
+import { tutorialMode } from "./tutorial/mode.js";
+import { installTutorialSandbox } from "./tutorial/sandbox.js";
+import { initTutorial } from "./tutorial/tutorial.js";
 
+// The guided tour runs this same app against a practice database and a stand-in for the AI server.
+if (tutorialMode) await installTutorialSandbox();
 await initAccount().catch(error => {
   const blocker = document.querySelector("#account-blocker");
   blocker.hidden = false;
@@ -28,7 +33,7 @@ await initAccount().catch(error => {
   return new Promise(() => {});
 });
 await initWorkspace();
-if (!location.hash && !accountId && !currentProject() && location.pathname === "/") {
+if (!tutorialMode && !location.hash && !accountId && !currentProject() && location.pathname === "/") {
   let welcomed = false;
   try { welcomed = localStorage.getItem("lattice-welcomed") === "1"; } catch { /* Show welcome when storage is unavailable. */ }
   if (!welcomed) { location.replace("/landing.html"); await new Promise(() => {}); }
@@ -138,6 +143,7 @@ renderProject();
 if (currentProject()) showTab(hashTab === "sources" ? "cards" : projectTabs.includes(hashTab) ? hashTab : "web");
 showView(Object.keys(viewSections).filter(view => view !== "onboarding").includes(hashView) ? hashView : "workspace");
 requestReview(); // cards left waiting in an earlier session
+initTutorial(); // the first-run offer, "Take the tour" buttons, or the tour itself
 
 // Native disclosure keeps occasional canvas controls out of the main toolbar.
 const mapOptions = $("#map-options");

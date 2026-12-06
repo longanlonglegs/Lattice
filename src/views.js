@@ -16,7 +16,8 @@ export function showView(view) {
   if (view === "workspace" && !currentProject()) view = "projects"; // nothing to open yet
   if (view !== "onboarding") currentView = view;
   const hash = view === "workspace" ? `#workspace/${currentTab}` : `#${view}`;
-  if (view !== "onboarding" && window.location.hash !== hash) history.replaceState(null, "", hash);
+  // Path and query are kept: <base href="/"> would otherwise resolve a bare hash to "/" and drop ?tutorial=1.
+  if (view !== "onboarding" && window.location.hash !== hash) history.replaceState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
   Object.entries(viewSections).forEach(([name, selector]) => $(selector).classList.toggle("hidden", name !== view));
   document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === (view === "onboarding" ? "projects" : view)));
   const tabs = $(".project-tabs");

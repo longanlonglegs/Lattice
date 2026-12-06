@@ -4,6 +4,7 @@ import { renderProjectNav } from "./projects.js";
 import { readStores, saveWorkspaceRecords, workspaceStores, accountId } from "./db.js";
 import { joinWorkspace, migrateWorkspace, splitWorkspace } from "./records.js";
 import { originOf } from "./origins.js";
+import { tutorialMode } from "./tutorial/mode.js";
 
 export const storageKey = "lattice-local-workspace-v1";
 export const defaultTitle = "Untitled project";
@@ -29,7 +30,7 @@ async function loadWorkspace() {
   const stored = await readStores(workspaceStores);
   let ready = false;
   try { ready = localStorage.getItem(migratedKey) === "1"; } catch { /* storage blocked: treat as not migrated */ }
-  if (accountId || stored.projects.length || ready) return { workspace: joinWorkspace(stored) };
+  if (accountId || tutorialMode || stored.projects.length || ready) return { workspace: joinWorkspace(stored) };
   let saved = null;
   let legacy = null;
   try { saved = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch { /* unreadable: ignore */ }
@@ -50,7 +51,7 @@ export async function initWorkspace() {
   const before = workspace.projects.length;
   workspace.projects = workspace.projects.filter(project => !isPristinePlaceholder(normalizeProject(project)));
   if (loaded.migrated || workspace.projects.length !== before) await saveNow();
-  try { if (!accountId) localStorage.setItem(migratedKey, "1"); } catch { /* storage blocked */ }
+  try { if (!accountId && !tutorialMode) localStorage.setItem(migratedKey, "1"); } catch { /* storage blocked */ }
 }
 
 export function normalizeProject(project) {
