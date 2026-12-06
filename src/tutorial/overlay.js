@@ -1,5 +1,5 @@
 // The tour's overlay: a spotlight that dims the page around the element being explained, a breathing blue ring
-// around it, a ghost cursor that glides over and taps it, and a guide card that follows it and types its text.
+// around it, a ghost cursor that glides over and taps it, and a guide card that follows it.
 // Modelled on the grammy_overlay_Test prototype and restyled in Lattice's tokens: white floating chrome, ink text,
 // the one blue for focus and the primary action. It lives in a Shadow DOM so the app's styles can't reach in, and the
 // layer itself ignores the pointer, so the element in the spotlight stays clickable.
@@ -78,7 +78,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mark { flex: none; width: 24px; height: 24px; border-radius: var(--radius-sm); display: grid; place-items: center; background: var(--ink); color: var(--card); }
 .mark svg { width: 18px; height: 18px; }
 .mark .node { fill: var(--accent-soft); transform-origin: 21.5px 10px; transition: fill .3s; }
-.thinking .mark .node { fill: var(--accent-soft); animation: node 1s ease-in-out infinite; }
 .b-name { font-weight: 600; color: var(--ink-soft); }
 .b-step { font: 500 var(--type-caption, 12px)/1.4 var(--font-mono); font-variant-numeric: tabular-nums; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--sunken); color: var(--muted-strong); }
 .b-step:empty { display: none; }
@@ -95,13 +94,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .b-text { position: relative; margin: 6px 0 0; color: var(--ink-body); }
 .b-ghost { visibility: hidden; }
 .b-typed { position: absolute; inset: 0; }
-.b-typed.typing::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; border-radius: 1px; background: var(--accent); animation: blink .9s steps(2) infinite; }
-.dots { display: none; position: absolute; left: 0; top: .45em; gap: 4px; }
-.b-text.thinking .b-typed { visibility: hidden; }
-.b-text.thinking .dots { display: flex; }
-.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-line-strong); animation: dot 1s ease-in-out infinite; }
-.dots i:nth-child(2) { animation-delay: .15s; }
-.dots i:nth-child(3) { animation-delay: .3s; }
 .b-wait { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; padding: 8px 10px; border-radius: var(--radius-md); background: var(--raised); color: var(--muted-strong); font-size: var(--type-caption, 12px); }
 .b-wait svg { flex: none; width: 14px; height: 14px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; animation: spin .8s linear infinite; }
 .b-progress { height: 3px; margin: 14px 0 0; border-radius: var(--radius-pill); background: var(--track); overflow: hidden; }
@@ -146,15 +138,12 @@ kbd { font: 500 var(--type-caption, 12px) var(--font-mono); padding: 1px 5px; bo
 @keyframes pop { 0% { transform: scale(1); opacity: 1; } 40% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
 @keyframes tap { 0%, 45%, 100% { transform: scale(1); } 55% { transform: scale(.82) translate(1px, 1px); } 68% { transform: scale(1.04); } 76% { transform: scale(1); } }
 @keyframes tapring { 0%, 52% { transform: scale(.3); opacity: 0; } 57% { opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
-@keyframes blink { to { opacity: 0; } }
-@keyframes dot { 0%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-3px); opacity: 1; } }
-@keyframes node { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
 @keyframes nudge { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
 @keyframes spark { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
 @keyframes shock { from { transform: scale(.5); opacity: 1; } to { transform: scale(4.5); opacity: 0; border-width: 1px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .ring-inner, .pulse, .border::before, .cursor-inner, .tap-ring, .dots i, .mark .node, .b-wait svg, .b-typed.typing::after { animation: none !important; }
+  .ring-inner, .pulse, .border::before, .cursor-inner, .tap-ring, .mark .node, .b-wait svg { animation: none !important; }
   .bubble-pop, .spot, .ring, .veil, .cursor { transition: none !important; }
   .bubble.nudge .bubble-pop { animation: none; }
 }
@@ -182,7 +171,7 @@ const HTML = `
       <div class="b-head"><span class="mark">${MARK}</span><span class="b-name">Lattice guide</span><span class="b-step"></span><button class="b-close" type="button" aria-label="Skip tour">${CLOSE}</button></div>
       <p class="b-chapter"></p>
       <h2 class="b-title" id="tour-title"></h2>
-      <p class="b-text" aria-hidden="true"><span class="b-ghost"></span><span class="b-typed"></span><span class="dots"><i></i><i></i><i></i></span></p>
+      <p class="b-text" aria-hidden="true"><span class="b-ghost"></span><span class="b-typed"></span></p>
       <p class="sr" id="tour-desc"></p>
       <p class="b-wait" role="status" hidden>${SPIN}<span></span></p>
       <div class="b-progress" aria-hidden="true"><i></i></div>
@@ -252,7 +241,7 @@ export function createOverlay({ onNext, onAlt, onSkip, onExit }) {
   const $ = selector => shadow.querySelector(selector);
   const root = $(".root"), spot = $(".spot"), ring = $(".ring"), cursor = $(".cursor"), fx = $(".fx");
   const sheetInset = () => { const banner = $(".banner"); return innerWidth < 640 && !banner.hidden ? banner.offsetHeight + 8 : 0; };
-  const bubble = $(".bubble"), card = $(".card"), text = $(".b-text"), ghost = $(".b-ghost"), typed = $(".b-typed");
+  const bubble = $(".bubble"), card = $(".card"), ghost = $(".b-ghost"), typed = $(".b-typed");
   const next = $(".b-next"), alt = $(".b-alt"), skip = $(".b-skip"), wait = $(".b-wait"), live = $(".live");
 
   const state = {
@@ -365,27 +354,11 @@ export function createOverlay({ onNext, onAlt, onSkip, onExit }) {
   }
 
   // ---------- text ----------
-  let typeTimer = 0;
   function type(value) {
-    clearTimeout(typeTimer);
     ghost.textContent = value;
     $("#tour-desc").textContent = value;
-    if (reducedMotion()) { typed.textContent = value; typed.classList.remove("typing"); text.classList.remove("thinking"); card.classList.remove("thinking"); return; }
-    const chars = Array.from(value);
-    typed.textContent = "";
-    typed.classList.add("typing");
-    text.classList.add("thinking"); card.classList.add("thinking");
-    let index = 0;
-    const tick = () => {
-      text.classList.remove("thinking"); card.classList.remove("thinking");
-      index = Math.min(chars.length, index + 2);
-      typed.textContent = chars.slice(0, index).join("");
-      if (index < chars.length) typeTimer = setTimeout(tick, /[.!?]/.test(chars[index - 1]) ? 120 : 9 + Math.random() * 14);
-      else typed.classList.remove("typing");
-    };
-    typeTimer = setTimeout(tick, 380);
+    typed.textContent = value;
   }
-  const finishTyping = () => { if (typed.classList.contains("typing")) { clearTimeout(typeTimer); typed.textContent = ghost.textContent; typed.classList.remove("typing"); text.classList.remove("thinking"); card.classList.remove("thinking"); } };
 
   // ---------- burst ----------
   function burst() {
@@ -459,14 +432,12 @@ export function createOverlay({ onNext, onAlt, onSkip, onExit }) {
       next.setAttribute("aria-disabled", String(on));
     },
     focus() { (next.getAttribute("aria-disabled") === "true" ? card : next).focus({ preventScroll: true }); },
-    finishTyping,
     success() { root.classList.add("success"); cursor.classList.remove("tap"); burst(); },
     nudge(message) {
       bubble.classList.remove("nudge"); void bubble.offsetWidth; bubble.classList.add("nudge");
       if (message) live.textContent = message;
     },
     hide() {
-      clearTimeout(typeTimer);
       root.classList.remove("active", "has-target", "lost", "success", "centered");
       bubble.classList.remove("show");
       state.getTarget = null; state.target = null; state.cur.shown = false; state.bub.init = false;

@@ -182,7 +182,6 @@ function runTour() {
     const mine = token;
     busy = true;
     ctx.fast = true;
-    overlay.finishTyping();
     try {
       if (entering) await entering;
       if (mine !== token) return;

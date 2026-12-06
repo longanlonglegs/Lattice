@@ -16,7 +16,7 @@
   --ink-soft: #243c58;     /* strong secondary text */
   --ink-body: #40546d;     /* running text in panels and explanations */
   --muted-strong: #52657d; /* secondary text, ghost-button labels */
-  --muted: #607188;        /* the quietest readable text: metadata, footnotes, hints */
+  --muted: #596a80;        /* the quietest readable text: metadata, footnotes, hints */
   --ornament: #9aabc0;     /* decorative glyphs only; never for words */
 
   /* ---------- Surfaces ---------- */

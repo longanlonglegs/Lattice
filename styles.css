@@ -600,8 +600,8 @@ body{caret-color:transparent}input,textarea,select,[contenteditable]:not([conten
 .ins-loading>span:first-child{color:var(--ink-soft);font-size:var(--fs-body);line-height:1.45}
 .ins-loading small{color:var(--muted);font:var(--fs-label) var(--font-ui);text-align:right}
 .ins-loading-bar{position:relative;grid-column:1/-1;height:3px;border-radius:var(--radius-pill);background:var(--track);overflow:hidden}
-.ins-loading-bar i{position:absolute;top:0;bottom:0;left:0;width:30%;border-radius:inherit;background:var(--sage);animation:ins-slide 1.4s cubic-bezier(.4,0,.2,1) infinite}
-@keyframes ins-slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+.ins-loading-bar i{position:absolute;inset:0;border-radius:inherit;background:var(--sage);animation:ins-breathe 1.4s ease-in-out infinite alternate}
+@keyframes ins-breathe{from{opacity:.35}to{opacity:.85}}
 .ins-ai-message{grid-column:1/-1;margin:0;padding:10px 12px;border-radius:var(--radius-md);background:var(--sunken);color:var(--ink-soft);font-size:var(--fs-body);line-height:1.5}
 .ins-ai-message[data-tone=error]{border:1px solid var(--line);background:var(--against-tint);color:var(--against-text)}
 .ins-ai-message.hidden{display:none}
