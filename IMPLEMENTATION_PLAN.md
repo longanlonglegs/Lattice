@@ -4,7 +4,7 @@
 
 Owner instruction: complete the remaining Stage 2 work, skip Stage 3, then assess Stage 4 for commercial use. Scope: Singapore; operated by Logan and Daozhen; users 13+. Work stays on `google_stuff`; main is not modified.
 
-- Stage 2 implementation and regression coverage complete locally, including the link-import/Crossref permission gap found during this audit. Deployment verification remains.
+- Stage 2 implementation and regression coverage complete locally, including the link-import/Crossref permission gap found during this audit. Deployed as `lattice-privacy-6c30315` on 6 December 2026, after production Node 22 tests and preview/live smoke checks. See [deployment record](docs/deployments/2026-12-06-privacy.md).
 - Stage 3 intentionally skipped.
 - Stage 4 technical mitigations, public safety/privacy notices, dependency inventory and draft terms prepared. Legal clearance and commercial/school release remain blocked by the items in [docs/commercial-readiness.md](docs/commercial-readiness.md). A clean test/audit result does not establish legal compliance.
 

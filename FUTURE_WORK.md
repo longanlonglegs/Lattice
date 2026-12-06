@@ -3,7 +3,7 @@
 Known limitations recorded for later. These are not part of [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 ## Commercial and school release blockers
-*Updated 2026-12-06.* See [docs/commercial-readiness.md](docs/commercial-readiness.md) for owners and evidence. Technical changes are on `google_stuff`, not yet deployed. Still required: legal/operator and business-registration review; contributor/IP and name clearance; DPO appointment; signed provider and school data-processing arrangements; stronger teen-safety controls and consent/age-assurance assessment; native binary/OS licence review before distribution; production rollback, retention and incident-response verification. Do not describe the product as legally cleared or certified. Stage 3 is intentionally skipped.
+*Updated 2026-12-06.* See [docs/commercial-readiness.md](docs/commercial-readiness.md) for owners and evidence. Technical changes from `google_stuff` are live as `lattice-privacy-6c30315`; production Node 22 tests and non-destructive smoke checks passed. See [deployment record](docs/deployments/2026-12-06-privacy.md). Still required: legal/operator and business-registration review; contributor/IP and name clearance; DPO appointment; signed provider and school data-processing arrangements; stronger teen-safety controls and consent/age-assurance assessment; native binary/OS licence review before distribution; production rollback, retention and incident-response verification. Do not describe the product as legally cleared or certified. Stage 3 is intentionally skipped.
 
 ## Every save rewrites the whole workspace
 *Recorded 2026-10-06.*

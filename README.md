@@ -115,7 +115,7 @@ Paper search returns bibliographic metadata and publisher links, not publisher a
 
 ## Launch preparation
 
-`landing.html` is the public-facing introduction. There is no payment flow. The current commercial-readiness audit is [docs/commercial-readiness.md](docs/commercial-readiness.md); draft customer terms are in [docs/terms-draft.md](docs/terms-draft.md) and are not published or accepted by users. Stage 3 was skipped at the owner’s request. Stage 2 and Stage 4 work is on `google_stuff`, pending live deployment and release review.
+`landing.html` is the public-facing introduction. There is no payment flow. The current commercial-readiness audit is [docs/commercial-readiness.md](docs/commercial-readiness.md); draft customer terms are in [docs/terms-draft.md](docs/terms-draft.md) and are not published or accepted by users. Stage 3 was skipped at the owner’s request. Stage 2 privacy controls and Stage 4 technical changes from `google_stuff` are deployed as `lattice-privacy-6c30315` (6 December 2026). Commercial/school release review remains outstanding. See [deployment record](docs/deployments/2026-12-06-privacy.md).
 
 Run `npm run notices` after dependency changes. It produces public third-party notices and a lockfile-linked inventory. Docker regenerates them for the actual release platform. Review native binary notices and OS/runtime licences separately before distributing an image or installer. Lattice’s own package is marked `UNLICENSED`; this does not change the licences of its dependencies or resolve contributor ownership. Older launch notes from the earlier framing are archived in [docs/archive/](docs/archive/).
 

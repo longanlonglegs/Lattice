@@ -2,7 +2,7 @@
 
 Review date: 6 December 2026. Intended operators: Logan and Daozhen, Singapore. Intended minimum age: 13. This is an engineering assessment and release checklist, not legal advice, certification or a guarantee against claims. Stage 3 was skipped at the owners’ request.
 
-**Release status:** technical changes are on `google_stuff`. Stage 2 and this Stage 4 continuation have not been deployed. The live service remains on the earlier Stage 1 revision. Do not advertise the service as school-approved, PDPA-certified or cleared for commercial sale based on this work.
+**Release status:** Stage 2 privacy controls and Stage 4 technical changes from `google_stuff` were deployed on 6 December 2026 as `lattice-privacy-6c30315`, serving 100% of traffic after preview and live checks. See [deployment record](deployments/2026-12-06-privacy.md). Do not advertise the service as school-approved, PDPA-certified or cleared for commercial sale based on this work.
 
 ## Changes and problems addressed
 
@@ -21,10 +21,10 @@ Review date: 6 December 2026. Intended operators: Logan and Daozhen, Singapore. 
 
 ## Validation and scope
 
-- Full local suite on Node 26.10.0: 148 passing tests; lint and whitespace checks pass. The production image uses Node 22 and still needs its container/staging checks. Includes legacy consent, rejection before Google verification, revocation, deletion races, cloud permission and DOI enrichment regressions.
+- Full local suite on Node 26.10.0: 148 passing tests; lint and whitespace checks pass. Cloud Build also passed all 148 tests and lint on Node 22 and built the release container; preview and public smoke checks passed. Includes legacy consent, rejection before Google verification, revocation, deletion races, cloud permission and DOI enrichment regressions.
 - `npm audit --omit=dev`: zero reported vulnerabilities on the review date. This is an advisory snapshot, not penetration testing or proof of security.
 - Licence inventory: 89 installed production packages on macOS ARM64, 10 uninstalled platform-specific optional packages recorded. Declared npm licences are MIT, Apache-2.0, BSD-3-Clause, ISC and Unlicense. PDF.js also bundles separate font, character-map, colour-profile and decoder notices; declarations alone do not capture these.
-- The Docker build regenerates notices for its Linux packages. That build and a full native/OS component audit were not executed in this review. Native Skia/linked-library attribution remains explicitly flagged. Do not distribute an installer/container to customers until that audit is complete.
+- The release Docker build regenerated notices for 90 installed Linux production packages, with nine optional platform packages skipped. Two native canvas packages remain flagged for additional linked-component review. The container build was executed successfully; a full native/OS component audit has not been completed. Native Skia/linked-library attribution remains explicitly flagged. Do not distribute an installer/container to customers until that audit is complete.
 - Browser checked with an isolated dummy account: older-account declaration is visible, enabling a service without it is rejected, and the safe-use guide fits a 390px viewport. No real account data was deleted or sent to providers.
 
 ## Gates before a paid or school release

@@ -4,7 +4,7 @@
 
 ## Current release note — 6 December 2026
 
-This note supersedes historical prototype descriptions below. Stage 1 server protections are live; Stage 2 privacy controls and Stage 4 commercial-readiness changes are on `google_stuff`, not yet deployed. Stage 3 is skipped by request. Google accounts and optional cloud storage now exist. AI/search/cloud transfers require saved permissions; sign-in requires a 13+/guardian-permission self-declaration. There is no verified parental-consent or age-assurance service.
+This note supersedes historical prototype descriptions below. Stage 1 server protections, Stage 2 privacy controls and Stage 4 technical changes from `google_stuff` are live as `lattice-privacy-6c30315` (6 December 2026). All 148 tests and lint passed on Node 22 in Cloud Build; preview and public smoke checks passed. See [deployment record](docs/deployments/2026-12-06-privacy.md). Commercial and school legal/operational approval remains outstanding. Stage 3 is skipped by request. Google accounts and optional cloud storage now exist. AI/search/cloud transfers require saved permissions; sign-in requires a 13+/guardian-permission self-declaration. There is no verified parental-consent or age-assurance service.
 
 Stage 2: durable session revocation, service opt-ins, safe account deletion with stale-device protection, export and cache cleanup. Follow-up fixed optional Crossref enrichment during link imports bypassing the search preference.
 
