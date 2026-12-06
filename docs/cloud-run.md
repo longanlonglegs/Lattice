@@ -2,7 +2,7 @@
 
 Public URL: https://lattice-441375003667.asia-southeast1.run.app
 
-Current live revision (6 December 2026): `lattice-sync-4d9f45e`, 100% traffic. Includes session-expiry, offline startup, cloud-sync and hosted-server fixes; 192 tests and lint passed on Node 22. [Deployment record](deployments/2026-12-06-sync.md).
+Current live revision (7 December 2026): `lattice-00021-wik`, 100% traffic. Includes the shared project toolbar, consistent Research navigation, and the Research keyboard shortcut; 192 tests and lint passed. [Deployment record](deployments/2026-12-07-layout.md).
 
 Lattice runs as a Node container, with Google sign-in and private account snapshots in Cloud Storage. Browser-only projects remain in IndexedDB.
 
