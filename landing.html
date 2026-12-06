@@ -9,31 +9,29 @@
 <script type="module" src="/src/landing.js"></script>
 </head>
 <body>
-<header class="site-header"><a class="logo" href="/landing.html"><img src="/favicon.svg" width="32" height="32" alt="">Lattice</a><nav aria-label="Explore Lattice"><a href="#possibilities">Why Lattice</a><a href="#how">How it works</a></nav><a class="button small" href="/#settings">Sign in</a></header>
+<header class="site-header"><a class="logo" href="/landing.html"><img src="/favicon.svg" width="32" height="32" alt="">Lattice</a><nav aria-label="Explore Lattice"><a href="#why">Why Lattice</a><a href="#how">How it works</a></nav><a class="button small" href="/#settings">Sign in</a></header>
 <main>
 <section class="hero">
-<div class="hero-copy"><p class="eyebrow">For the question you can’t stop thinking about.</p><h1>Find the connections.<br><span>Build your next idea.</span></h1><p class="intro">Your papers are full of ideas. Bring them together in one place—and see what they mean for your research.</p><div class="hero-actions"><a class="button primary" href="/#projects">Start exploring</a><a class="text-link" href="#how">See how it works</a></div><p class="microcopy">AI included. No API key needed. New here? <a href="/?tutorial=1">Take the three-minute guided tour</a>.</p></div>
-<div class="idea-demo" aria-label="Illustrative evidence map">
-<div class="demo-top"><span>A little clarity, from a lot of reading.</span><span class="demo-label">Example</span></div>
+<div class="hero-copy"><h1>Find the connections.<br><span>Build your next idea.</span></h1><p class="intro">Your papers are full of ideas. Bring them together in one place—and see what they mean for your research.</p><a class="button primary" href="/#projects">Start exploring</a><p class="microcopy">AI included. No API key needed. New here? <a href="/?tutorial=1">Take the three-minute guided tour</a>.</p></div>
+<figure class="idea-demo" aria-label="Interactive, illustrative evidence map">
 <div class="map-stage">
-<svg class="map-lines" viewBox="0 0 540 350" preserveAspectRatio="none" aria-hidden="true"><path d="M120 70 Q240 60 270 175 M420 80 Q320 80 270 175 M130 280 Q230 290 270 175 M420 280 Q320 280 270 175"/></svg>
-<div class="map-node node-a"><span>Paper A</span>Lower temperatures slow vitamin C loss.</div>
-<div class="map-node node-b"><span>Paper B</span>Oxygen exposure matters too.</div>
+<svg class="map-lines" viewBox="0 0 540 350" preserveAspectRatio="none" aria-hidden="true"><path class="map-connection" data-connection="a" pathLength="1" d="M120 70 Q240 60 270 175"/><path class="map-connection" data-connection="b" pathLength="1" d="M420 80 Q320 80 270 175"/><path class="map-connection" data-connection="c" pathLength="1" d="M130 280 Q230 290 270 175"/><path class="map-connection" data-connection="d" pathLength="1" d="M420 280 Q320 280 270 175"/><path class="map-trace" data-connection="a" pathLength="1" d="M120 70 Q240 60 270 175"/><path class="map-trace" data-connection="b" pathLength="1" d="M420 80 Q320 80 270 175"/><path class="map-trace" data-connection="c" pathLength="1" d="M130 280 Q230 290 270 175"/><path class="map-trace" data-connection="d" pathLength="1" d="M420 280 Q320 280 270 175"/></svg>
+<button class="map-node node-a" data-connection="a" type="button" aria-pressed="false"><span>Paper A</span>Lower temperatures slow vitamin C loss.</button>
+<button class="map-node node-b" data-connection="b" type="button" aria-pressed="false"><span>Paper B</span>Oxygen exposure matters too.</button>
 <div class="map-center">What keeps<br>vitamin C fresh?</div>
-<div class="map-node node-c"><span>Your experiment</span>The biggest drop happens on day one.</div>
-<div class="map-node node-d"><span>Next question</span>Could storage conditions explain the difference?</div>
+<button class="map-node node-c" data-connection="c" type="button" aria-pressed="false"><span>Your experiment</span>The biggest drop happens on day one.</button>
+<button class="map-node node-d" data-connection="d" type="button" aria-pressed="false"><span>Next question</span>Could storage conditions explain the difference?</button>
 </div>
-<div class="demo-bottom"><span class="demo-symbol">✧</span><p>One question. A clearer view of the evidence.</p></div>
-</div>
+<figcaption id="map-caption" aria-live="polite">Illustrative example · Select a finding to trace its link</figcaption>
+</figure>
 </section>
-<section class="audience"><p>For students, independent researchers, and anyone who wants to go beyond the summary.</p></section>
-<section id="possibilities" class="possibilities">
-<div class="section-heading"><p class="eyebrow">Less scattered reading. More connected thinking.</p><h2>Make room for<br>the bigger picture.</h2></div>
-<div class="feature-list"><article><span class="feature-symbol">↗</span><div><h3>See how ideas connect</h3><p>Turn papers and your own work into evidence cards. Explore the links around your hypothesis in an idea map.</p></div></article><article><span class="feature-symbol">≠</span><div><h3>Notice what doesn’t add up</h3><p>Compare findings that disagree, follow their source quotes, and spot questions your evidence hasn’t answered.</p></div></article><article><span class="feature-symbol">⌕</span><div><h3>Find a direction worth exploring</h3><p>Discover papers related to your project and evidence gaps. Keep refining your question as your understanding grows.</p></div></article></div>
+<section id="why" class="possibilities">
+<div class="section-heading"><h2>Make room for<br>the bigger picture.</h2><p>For students, independent researchers, and anyone who wants to go beyond the summary.</p></div>
+<div class="feature-list"><article><h3>See how ideas connect</h3><p>Turn papers and your own work into evidence cards. Explore the links around your hypothesis in an idea map.</p></article><article><h3>Notice what doesn’t add up</h3><p>Compare findings that disagree, follow their source quotes, and spot questions your evidence hasn’t answered.</p></article><article><h3>Find a direction worth exploring</h3><p>Discover papers related to your project and evidence gaps. Keep refining your question as your understanding grows.</p></article></div>
 </section>
-<section class="workflow" id="how"><div class="section-heading"><p class="eyebrow">Start with curiosity.</p><h2>Leave with a direction.</h2></div><div class="steps"><article><div class="step-art question-art">What if…?</div><h3>Ask your question</h3><p>Add what you want to understand and a working hypothesis, if you have one.</p></article><article><div class="step-art papers-art"><span>Paper</span><span>Notes</span><span>Ideas</span></div><h3>Bring your evidence</h3><p>Add PDFs, links or notes. Review the ideas Lattice finds and the quotes behind them.</p></article><article><div class="step-art connect-art">Read <span>·</span> Connect <span>·</span> Refine</div><h3>Follow the connections</h3><p>Explore your map, review insights and find the next paper to move your thinking forward.</p></article></div></section>
-<section class="trust" id="privacy"><div><p class="eyebrow">Your work. Your judgement.</p><h2>A research companion.<br>You make the call.</h2></div><div><p>AI can help you find connections. You review the claims, check the sources and decide what holds up.</p><p>Work in your browser. Sign in to choose AI assistance, paper discovery and cloud saving—each starts off. If you enable AI, relevant research text goes to OpenAI through Lattice’s server.</p><a class="text-link" href="/privacy.html">Read our privacy policy</a></div></section>
-<section class="closing"><p class="eyebrow">Every good idea starts somewhere.</p><h2>Start with your question.</h2><a class="button primary" href="/#projects">Open Lattice</a><p class="microcopy">For ages 13 and up. Under 18? Ask a parent or guardian first.</p></section>
+<section class="workflow" id="how"><h2>How it works</h2><ol class="steps"><li><h3>Ask your question</h3><p>Add what you want to understand and a working hypothesis, if you have one.</p></li><li><h3>Bring your evidence</h3><p>Add PDFs, links or notes. Review the ideas Lattice finds and the quotes behind them.</p></li><li><h3>Follow the connections</h3><p>Explore your map, review insights and find the next paper to move your thinking forward.</p></li></ol></section>
+<section class="trust" id="privacy"><h2>Your work.<br>Your judgement.</h2><div><p>AI can help you find connections. You review the claims, check the sources and decide what holds up.</p><p>Work in your browser. Sign in to choose AI assistance, paper discovery and cloud saving—each starts off. If you enable AI, relevant research text goes to OpenAI through Lattice’s server.</p><a class="text-link" href="/privacy.html">Read our privacy policy</a></div></section>
+<section class="closing"><h2>Start with your question.</h2><a class="button primary" href="/#projects">Open Lattice</a><p class="microcopy">For ages 13 and up. Under 18? Ask a parent or guardian first.</p></section>
 </main>
-<footer><a class="logo" href="/landing.html"><img src="/favicon.svg" width="28" height="28" alt="">Lattice</a><span>Research, connected.</span><a href="/privacy.html">Privacy</a><a href="/use.html">Safe use</a><a href="/THIRD_PARTY_NOTICES.txt">Licences</a><a href="/#how">Quick start guide</a><a href="/?tutorial=1">Guided tour</a></footer>
+<footer><a class="logo" href="/landing.html"><img src="/favicon.svg" width="28" height="28" alt="">Lattice</a><span>Research, connected.</span><a href="/privacy.html">Privacy</a><a href="/use.html">Safe use</a><a href="/THIRD_PARTY_NOTICES.txt">Licences</a></footer>
 </body></html>

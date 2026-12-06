@@ -12,6 +12,12 @@ Lattice is a deliberately focused, local-first research workflow:
 
 Choose **Take the tour** from the menu or visit `/?tutorial=1`. Practice uses a separate database and simulated server responses; no real AI calls or account syncing are performed. The merged tour preserves account cleanup records and real guest backups. The integration from `google_stuff` is live as `lattice-tour-01e3d03` (6 December 2026). See [deployment record](docs/deployments/2026-12-06-tour.md).
 
+## Impeccable project context
+
+`PRODUCT.md` records confirmed product facts; `DESIGN.md` records the established visual system. The current priority is ongoing public and school use. `.impeccable/config.json` sets code-first for future landing/showcase work; app screens also build directly in code. Preserve the current interface unless a redesign is explicitly requested.
+
+Share `PRODUCT.md`, `DESIGN.md`, `.impeccable/config.json`, `.impeccable/surfaces/`, `.impeccable/design.json` and `.impeccable/critique/ignore.md` in version control, plus `.impeccable/live/config.json` if live editing is configured later. Avoid a blanket `.impeccable/` ignore. Machine-local `config.local.json` and runtime question, mock, review and critique-snapshot data stay local. Init does not enable live injection or change production security headers.
+
 ## Run it
 
 Use Node 22 (matching the Cloud Run image).

@@ -8,68 +8,81 @@ web
 
 ## Users
 
-People who are new to research: students and members of the general public who have just stepped into a field and are trying to investigate a question in it. They read papers they only partly understand, and run their own experiments, often without a supervisor showing them how researchers keep track of evidence. Lattice's job is to raise the level of their research: to show them how their sources, their own results, and their own claims fit together, and where they don't.
+Students and members of the general public who are new to research or entering an unfamiliar field. They need help understanding papers, organising sources and experiments, and relating evidence to a question and working hypothesis. School users include students preparing research projects or ARP. The aim is to make rigorous research practices more approachable; do not promise professional equivalence or guaranteed research outcomes.
 
-They mostly work on a laptop or desktop; phones are secondary.
+The intended minimum age is 13. Users under 18 are asked to have a parent or guardian’s permission. This is currently a self-declaration, not verified age assurance or a complete parental-consent system.
+
+Laptop and desktop use is primary; phones are secondary. Clear language matters for people who do not yet know the field’s terminology.
 
 ## Product Purpose
 
-Lattice is a local-first research workspace. It turns papers, PDFs, pasted text, browser captures, and the user's own experiment notes into evidence cards, each one claim anchored to verbatim quotes that are checked word-for-word against the source. It then maps how every idea relates to the others and to the user's hypothesis in an idea web, and records how the hypothesis changes over time.
+Lattice is a local-first research workspace that helps people understand how their reading and their own findings fit together. It turns papers, PDFs, pasted text, browser captures and experiment notes into evidence cards, proposes connections around the user’s hypothesis, and records how the question and hypothesis change over time.
 
-One-liner (from PROJECT_STATUS.md): identify, organise, and connect ideas to make research faster.
+The primary focus, confirmed on 6 December 2026, is ongoing public and school use. Success means a newcomer can organise evidence, examine disagreements, identify what they need to investigate next, and return to the sources behind a claim. Competition and showcase demos remain useful examples rather than the primary product goal.
 
-Success right now: Lattice is being prepared as a **competition / showcase** entry. It succeeds when a demo makes the mechanism obvious and convincing within minutes: a newcomer's scattered reading becomes a verifiable map of their thinking.
+One-liner: identify, organise and connect ideas to make research easier to follow.
 
 ## Positioning
 
-- **Grounded, not generated.** Every card rests on exact quotes that Lattice verifies against the stored source text; nothing is paraphrased into existence. A chatbot summary cannot make that promise.
-- **Built around *your* hypothesis and *your* work.** Evidence is related to the user's own hypothesis guesses and experiments, not just to other papers. The AI draws the relationships (supports, contradicts, refines, same claim, explains) automatically.
-- **Lattice remembers.** Hypothesis versions, the research trail, and every judged relationship persist, unlike a chat session.
-- **Private by default.** No account and no cloud database; projects live in the browser's IndexedDB. Only the text needed for extraction and relationship-finding goes to OpenAI, and only when a key is configured.
+- **Evidence linked to sources.** Cards pair a claim with source quotations and locations. Quote checks help verify wording against stored source text; they do not prove the claim is true, the paper is reliable, or the interpretation is correct.
+- **The user’s question is the anchor.** Connections relate published findings and the user’s own work to hypothesis parts, rather than producing an isolated summary of each paper.
+- **A persistent research record.** Hypothesis versions, notes, evidence and judged relationships remain part of the project so users can revisit their reasoning.
+- **Proactive research support.** Insights surface disagreements and gaps within the project’s evidence. Research suggests relevant papers based on the current question, hypothesis and sources. Recommendations are topic matches, not proof that a hypothesis is right or an area is unexplored.
+- **Explicit data choices.** Guest work stays in the browser. Signed-in users choose AI assistance, paper discovery and cloud saving separately; these services start off. Avoid absolute claims that Lattice has no accounts, no cloud database, or never transfers research.
 
-Differentiation recorded in PROJECT_STATUS.md: versus ChatGPT, the idea web of AI-drawn relationships between your evidence, hypothesis history; versus Elicit, hypothesis history, relating evidence to your own hypothesis and experiments, and local-first privacy.
+Do not make unsupported competitor comparisons, novelty claims, privacy guarantees or claims of scientific validation.
 
 ## Operating Context
 
-The workflow: create a project (name, colour, research question, working hypothesis, any finished work, privacy acknowledgement) → add evidence by link, DOI, PDF, paste, or the Chrome extension, labelling each as **External source** or **My experiment** → review generated cards one at a time in the review deck (accept, reject, edit) → explore the **Web** tab → act on **Needs attention** (contradictions, untested guesses) → revise the hypothesis and **Record this version** → export Markdown.
+The core workflow is: create a project and question → add a working hypothesis if available → import sources or experiment notes → review and edit the evidence cards → explore their connections in the idea map → examine disagreements and gaps in Insights → find relevant papers in Research → revise and record the hypothesis → export or back up the research record.
 
-Project tabs: Web (default), Cards, Sources, Question & history, Insights. Other views: Projects, Library, Privacy & data, How it works.
+Current project views are **Idea map**, **Evidence** (sources and cards together), **Question**, **Insights** and **Research**. Shared navigation also includes Projects, Settings, Privacy & data and How it works. Keep product names aligned with the visible interface rather than historical tab names.
 
-Sessions are long and reading-heavy; in a showcase setting they are short guided demos, usually run from the fictional demo project.
+Sources may be added through a link, DOI, PDF, pasted text or the optional Chrome capture extension. The capture extension supports the hosted app and localhost. It sends the selected passage, page title, URL and source-origin choice to Lattice; it does not imply unrestricted rights to reuse the material.
+
+The hosted app runs on Google Cloud Run with private account storage in Singapore. Google sign-in requests basic identity rather than Gmail or Drive access. Logan and Daozhen operate the project in Singapore. Commercial and school release readiness is an active workstream; deployment does not imply school approval or legal clearance.
+
+A guided tour at `/?tutorial=1` uses a separate practice database and prepared server responses. Practice work must not reach real account storage, trigger account cleanup, overwrite guest backups or consume real AI allowance.
 
 ## Capabilities and Constraints
 
-- Vanilla JS ES modules, no build step, no framework; d3 v7 for the idea web; pdfjs-dist for PDFs; a plain Node `http` server on `127.0.0.1:4173` proxying OpenAI (`gpt-5-mini`, `text-embedding-3-small`).
-- Works without an AI key via rule-based "basic extraction"; the UI must label that state honestly.
-- Origins are a core vocabulary, each with its own colour and shape: External source, My experiment, My hypothesis. ("My draft" was retired on 2026-10-08; old draft cards load as My experiment.) Relation types: supports, contradicts, refines, same claim, explains.
-- Cards are not labelled as supporting or contradicting by hand (removed 2026-10-05); relationships come from the pipeline.
-- Insights must not claim a research area is unexplored or infer facts beyond the saved project corpus.
-- Only the first ~60,000 characters of a source are read; the app must say when a source was truncated.
-- Known open issues are tracked in FUTURE_WORK.md.
+- Existing implementation: vanilla JavaScript ES modules, HTML/CSS, d3 for the idea map, pdfjs-dist for PDFs, and a plain Node HTTP server. There is no frontend framework or frontend build step. Development uses `npm start` on `http://localhost:4173`; the production container uses Node 22.
+- Hosted AI uses a server-held OpenAI key. Users are not asked to supply their own key. AI, search and cloud services require appropriate authentication and saved permissions. Manual/local work and labelled basic extraction remain available when AI is unavailable.
+- AI assistance can send source text, research context, claims and relevant quotes to OpenAI. Paper discovery sends search terms or DOI lookups to Crossref. Cloud saving syncs account research to private Google Cloud storage. Show the relevant choice before enabling a service.
+- Source processing is bounded to approximately 60,000 characters; longer sources may be incomplete, and the interface must disclose truncation.
+- Quote verification checks text against the imported source. AI-generated claims, relationships, explanations and next steps still require human review. Do not equate a matched quotation with a verified scientific conclusion.
+- Origins include External source, My experiment and My hypothesis. Historical draft records may be migrated to experiment records. Relation types are supports, contradicts, refines, same claim and explains; users review the claims rather than manually assigning stance labels.
+- Paper discovery returns bibliographic metadata and publisher links. It does not redistribute publisher abstracts or grant permission to upload, process or share a paper. Importing a link is a user-requested fetch; optional Crossref enrichment follows the paper-discovery permission.
+- Account research is cached separately by account and storage epoch. A session merely expiring must preserve unsynced work. Offline startup can reopen the last account’s local copy while cloud and other server services are paused. Signing out or explicitly deleting data has a separate, confirmed cleanup path.
+- Cloud syncing merges independent project changes and surfaces conflicting edits for a user decision. A single-writer browser lock protects an account’s local workspace. This is not simultaneous collaborative editing.
+- Privacy controls include separate service choices, export, backup, sign-out of one or all devices, and confirmed account-data deletion. Stale devices must not automatically restore deleted research. Remote sign-out cannot erase offline copies, exports or browser backups.
+- Cloud recovery retention and provider/security logs have separate lifecycles. OpenAI response storage is disabled in requests, which does not establish zero data retention. Keep public notices consistent with actual configuration.
+- Remaining legal, child-safety, school-contract, licence and operational work is tracked in `docs/commercial-readiness.md` and `FUTURE_WORK.md`. Do not turn those open items into compliance claims, endorsements or guarantees. Pricing and payment terms have not been confirmed; no payment flow exists.
 
 ## Brand Commitments
 
 - Name: **Lattice**.
-- Voice in existing copy: plain, specific, unhyped; explains what happens to the user's data. Examples: "Your unpublished work is not the product." "Build a map of your thinking, not another pile of summaries."
-- Visual standard (chosen 2026-10-08, after two direction rounds): Lattice looks like the category standard executed at full craft, sitting alongside canvas-first tools such as Figma, Miro, and Obsidian's graph view. The web is a first-class canvas; conventions are embraced, not themed.
-- Must not feel playful or childish. Must read well projected on a big screen.
-- Privacy transparency is part of the identity: the How it works guide marks each step *on your device* or *sent to OpenAI*.
+- Voice: clear, specific and calm. Explain technical ideas and what happens to the user’s data. Keep titles meaningful, summaries concise and longer evidence available when requested. Avoid hype and unnecessary subtitles.
+- Preserve the established interface: the user confirmed on 6 December 2026 that most UI design is already fixed and good. Init records context; it is not permission for a redesign. The incumbent visual system is documented in `DESIGN.md`, `tokens.css` and `typography.css`.
+- A professional research tool suitable for students and the general public. It must not feel childish; it should remain legible in longer reading sessions and demonstrations.
+- Privacy transparency and clear source attribution are part of the identity. Do not fabricate approvals, proof of reliability or exclusivity.
 
 ## Evidence on Hand
 
-- Fictional demo project: [demo/vitamin-c/](demo/vitamin-c/) (sources S1–S5, lab notebook, experiment anomaly) with an answer key of built-in tensions. It is fictional and must be presented as such.
-- Idea web screenshot: [docs/images/idea-web.png](docs/images/idea-web.png).
-- Landing page copy: [landing.html](landing.html) (partly outdated: still advertises stance labels and Anki export).
-- **No** real users, testimonials, usage numbers, institutional endorsements, or published results exist. Do not fabricate them.
+- Fictional vitamin-C research project and answer key: `demo/vitamin-c/`. Label it as fictional rather than presenting it as published scientific evidence.
+- Fictional bean-plant guided tour and prepared examples: `src/tutorial/content.js`. Its AI-like responses are simulated; do not present them as live provider results.
+- Historical idea-map capture: `docs/images/idea-web.png`. Check freshness against the running interface before using it as a current screenshot.
+- Existing public content: `landing.html`, `privacy.html`, `use.html` and the in-app guide. Current operational and deployment details: `docs/cloud-run.md` and `docs/deployments/`.
+- No independently verified customer testimonials, usage metrics, institutional endorsements or research outcomes have been supplied for marketing. Do not invent them or infer them from the existence of accounts or a deployed app.
 
 ## Product Principles
 
-1. **Every claim traceable.** Anything Lattice shows should lead back to the exact words it came from.
-2. **Teach by showing structure.** Newcomers learn research practice by seeing how evidence relates to a hypothesis, not by reading advice.
-3. **The user's thinking is the centre.** The hypothesis and the user's own work anchor everything; sources orbit them.
-4. **Honest about the machine.** Say when the AI is off, when a source was cut short, when a quote can't be found, and what leaves the device.
-5. **Legible in a demo.** The core idea must be understandable to a judge or newcomer within minutes.
+1. **Make reasoning traceable.** Important claims should lead to their source context and quotations, with limitations visible.
+2. **Support the researcher’s judgement.** Suggestions are leads to evaluate, and the user’s question, hypothesis and experiments remain central.
+3. **Help newcomers act.** Show the disagreement, missing evidence and useful next action without overwhelming users with prose or controls.
+4. **Keep work safe and recoverable.** Respect service choices, preserve unsynced work and distinguish account access problems from deliberate deletion.
+5. **Be honest about uncertainty.** Clearly identify AI suggestions, basic extraction, incomplete sources, simulated examples and unresolved release constraints.
 
 ## Accessibility & Inclusion
 
-Laptop-first. No product-specific requirements beyond sensible defaults. The audience is new to research, so jargon should be explained or avoided.
+Laptop-first with usable mobile layouts. Explain unfamiliar research language. Keep text readable, allow long names and claims to wrap, and provide access to full content rather than relying on unexplained ellipses. Maintain keyboard access, visible focus and meaningful labels for icon controls. Colours must have accompanying text, shape or line-style cues. These are product requirements, not a claim of completed accessibility certification.

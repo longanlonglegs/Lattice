@@ -71,9 +71,10 @@
           <div class="top-actions"><button class="ghost-button topbar-help" type="button" data-view="how" aria-label="Quick start guide" title="Quick start guide">?</button><span id="cloud-status" role="status"></span><button class="ghost-button" id="account-button" data-view="settings" type="button" aria-label="User settings" title="User settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></button><span class="page-save-status"><span class="status-dot"></span><span id="topbar-status">Saved locally</span></span></div>
         </header>
         <section class="settings-view hidden" id="settings-view" aria-labelledby="settings-title">
-          <p class="eyebrow">Settings</p><h1 id="settings-title">Users</h1>
+          <header class="settings-heading"><h1 id="settings-title">Users</h1></header>
           <section class="user-settings-card">
             <div class="user-profile-heading"><span class="account-mark" id="settings-avatar" aria-hidden="true">L</span><div><h2 id="settings-user-name">Your profile</h2><p id="settings-user-email">Using this device</p></div></div>
+            <div class="user-account-row user-account-primary"><div><h3>Account &amp; storage</h3><p id="settings-storage">Projects stay on this device.</p></div><button class="ghost-button" id="settings-account" type="button">Sign in with Google</button></div>
             <form id="user-preferences-form">
               <label class="field-label" for="user-display-name">Display name</label>
               <input class="ob-input" id="user-display-name" maxlength="80" autocomplete="nickname" placeholder="What should we call you?" aria-describedby="user-preference-note" />
@@ -81,7 +82,6 @@
               <div class="user-settings-actions"><button class="primary" type="submit">Save preferences</button><span id="user-preference-status" role="status"></span></div>
             </form>
             <div class="user-account-row"><div><h3>Privacy &amp; data</h3><p>Manage connected services, backups and device access.</p></div><button class="ghost-button" data-view="privacy" type="button">Manage privacy →</button></div>
-            <div class="user-account-row"><div><h3>Account &amp; storage</h3><p id="settings-storage">Projects stay on this device.</p></div><button class="ghost-button" id="settings-account" type="button">Sign in with Google</button></div>
           </section>
         </section>
 
@@ -164,8 +164,8 @@
 
         <section class="workspace" id="workspace" data-active-tab="web">
           <header class="ws-header">
-            <div class="ws-title"><p class="eyebrow"><i class="color-dot" id="ws-colour-dot"></i>Research project</p><label class="sr-only" for="project-title">Project name</label><input id="project-title" class="project-title" value="Untitled project" /></div>
-            <div class="ws-header-actions"><button class="pipeline-chip" id="pipeline-status" type="button" title="Lattice finds how your ideas relate in the background">Connecting ideas…</button><span class="saved-label" id="save-status">Saved locally</span><button class="icon-control ghost-button has-tip" id="project-settings" type="button" aria-label="Project settings" title="Project settings" data-tip="Project settings: name, colour, and privacy"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.77 2.86L9.63 1.71L11.3 2.4L11.09 3.82L12.18 4.91L13.6 4.7L14.29 6.37L13.14 7.23L13.14 8.77L14.29 9.63L13.6 11.3L12.18 11.09L11.09 12.18L11.3 13.6L9.63 14.29L8.77 13.14L7.23 13.14L6.37 14.29L4.7 13.6L4.91 12.18L3.82 11.09L2.4 11.3L1.71 9.63L2.86 8.77L2.86 7.23L1.71 6.37L2.4 4.7L3.82 4.91L4.91 3.82L4.7 2.4L6.37 1.71L7.23 2.86ZM8 10.1a2.1 2.1 0 1 0 0-4.2 2.1 2.1 0 0 0 0 4.2Z"/></svg></button><button class="icon-control ghost-button has-tip" id="markdown-export" type="button" aria-label="Export Markdown" title="Export Markdown" data-tip="Download this project as a Markdown file: question, hypothesis versions, sources, evidence with quotes and connections, notes, and sticky notes"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button><button class="primary add-evidence" data-add-evidence type="button">+ Add evidence</button><button class="icon-control quickstart-help" data-view="how" type="button" aria-label="How to use Lattice: quick start guide" title="Quick start guide"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M6.2 6a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.7.6-.7 1.3M8 11.5v.1"/></svg></button></div>
+            <div class="ws-title"><i class="color-dot hidden" id="ws-colour-dot" aria-hidden="true"></i><label class="sr-only" for="project-title">Project name</label><input id="project-title" class="project-title" value="Untitled project" /></div>
+            <div class="ws-header-actions"><button class="pipeline-chip" id="pipeline-status" type="button" title="Lattice finds how your ideas relate in the background">Connecting ideas…</button><span class="saved-label" id="save-status">Saved locally</span><button class="icon-control ghost-button has-tip" id="project-settings" type="button" aria-label="Project settings" title="Project settings" data-tip="Project settings: name, colour, and privacy"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.77 2.86L9.63 1.71L11.3 2.4L11.09 3.82L12.18 4.91L13.6 4.7L14.29 6.37L13.14 7.23L13.14 8.77L14.29 9.63L13.6 11.3L12.18 11.09L11.09 12.18L11.3 13.6L9.63 14.29L8.77 13.14L7.23 13.14L6.37 14.29L4.7 13.6L4.91 12.18L3.82 11.09L2.4 11.3L1.71 9.63L2.86 8.77L2.86 7.23L1.71 6.37L2.4 4.7L3.82 4.91L4.91 3.82L4.7 2.4L6.37 1.71L7.23 2.86ZM8 10.1a2.1 2.1 0 1 0 0-4.2 2.1 2.1 0 0 0 0 4.2Z"/></svg></button><button class="icon-control ghost-button has-tip" id="markdown-export" type="button" aria-label="Export Markdown" title="Export Markdown" data-tip="Download this project as a Markdown file: question, hypothesis versions, sources, evidence with quotes and connections, notes, and sticky notes"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button><button class="primary add-evidence" data-add-evidence type="button">+ Add evidence</button></div>
           </header>
 
           <nav class="stepper project-tabs" aria-label="Project views">
@@ -182,7 +182,7 @@
                 <div class="web-empty" id="web-empty">
                   <span class="web-empty-mark"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.2v0M4 11.5v0M12 11.5v0M8 4.2 4 11.5h8Z"/></svg></span>
                   <h2 id="web-title">Add evidence to start your web</h2>
-                  <p id="web-empty-text">Every claim from your sources, experiments, and hypothesis appears here as an idea, with lines showing how they relate.</p>
+                  <p id="web-empty-text">See how your findings connect as you add sources.</p>
                   <div class="web-start hidden" id="web-start" aria-live="polite"></div>
                   <div class="web-empty-actions"><button class="primary" data-add-evidence type="button">+ Add evidence</button></div>
                 </div>
@@ -196,14 +196,14 @@
               </section>
 
               <section class="step-panel hidden" data-panel="cards" aria-labelledby="review-title">
-                <div class="panel-heading"><div><div class="heading-row"><h2 id="review-title">Evidence</h2><span class="evidence-count"><span id="source-count">0 sources</span> · <span id="card-count">0 cards</span></span><span class="help-tip"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-1">?</button><span class="help-tip-text" role="tooltip" id="tip-1">Your sources and their idea cards. Open a source to review its ideas, quotes, and details.</span></span></div></div></div>
+                <div class="panel-heading"><div class="heading-row"><h2 id="review-title">Evidence</h2><span class="evidence-count"><span id="source-count">0 sources</span> · <span id="card-count">0 cards</span></span></div></div>
                 <div class="review-banner hidden" id="cards-review-banner"><span><b id="cards-review-count">0 new cards</b> to review.</span><button class="primary" id="cards-review-button" type="button">Review now</button></div>
-                <label class="origin-picker cards-filter" for="cards-origin-filter"><span>Showing</span><select id="cards-origin-filter"><option value="all">All origins</option><option value="external">External source</option><option value="experiment">My experiment</option><option value="hypothesis">My hypothesis</option></select></label>
+                <label class="origin-picker cards-filter" for="cards-origin-filter"><span class="sr-only">Filter by origin</span><select id="cards-origin-filter"><option value="all">All origins</option><option value="external">External source</option><option value="experiment">My experiment</option><option value="hypothesis">My hypothesis</option></select></label>
                 <div id="source-list"><div class="cards-groups" id="cards-grid"></div></div>
               </section>
 
               <section class="step-panel hidden" data-panel="history" aria-labelledby="frame-title">
-                <div class="panel-heading"><div><div class="heading-row"><h2 id="frame-title">Question &amp; hypothesis</h2><span class="help-tip"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-3">?</button><span class="help-tip-text" role="tooltip" id="tip-3">Your question and hypothesis give the evidence something to answer. Edit them whenever your thinking changes.</span></span></div></div></div>
+                <div class="panel-heading"><h2 id="frame-title">Question &amp; hypothesis</h2></div>
                 <section class="brief-panel" aria-label="Your current question and hypothesis">
                 <label class="field-label" for="research-question">Research question</label>
                 <textarea id="research-question" class="brief-input" rows="2" placeholder="What are you trying to find out?"></textarea>
@@ -216,7 +216,7 @@
                   <input class="ob-input" id="version-note" maxlength="300" placeholder="What changed your thinking?" />
                   <details class="version-links"><summary>Link the evidence behind this change <span id="version-link-count">(0 selected)</span></summary><div id="version-link-list"></div></details>
                   </details>
-                  <div class="record-row"><div><strong class="record-label">Save a milestone</strong><span id="version-status" role="status">Record your starting point.</span></div><button class="primary" id="record-version" type="button">Record this version</button></div>
+                  <div class="record-row"><span id="version-status" role="status">Record your starting point.</span><button class="primary" id="record-version" type="button">Save version</button></div>
                 </section>
                 </section>
                 <h3 class="subhead">Version history</h3>
@@ -229,7 +229,7 @@
               </section>
 
               <section class="step-panel hidden insights-panel" data-panel="insights" aria-labelledby="judge-title">
-                <div class="panel-heading"><div><div class="heading-row"><h2 id="judge-title">Insights</h2><span class="help-tip"><button class="help-tip-btn" type="button" aria-label="About this" aria-describedby="tip-4">?</button><span class="help-tip-text" role="tooltip" id="tip-4">How each part of your hypothesis is holding up, where your sources clash, and what to research next. Open any card to see the quote it rests on.</span></span></div></div><button class="ghost-button ai-open" id="ai-open" type="button" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v3M8 11v3M2 8h3M11 8h3M4 4l2 2M10 10l2 2M12 4l-2 2M6 10l-2 2"/></svg><span id="ai-open-label">Run AI read</span></button></div>
+                <div class="panel-heading"><h2 id="judge-title">Insights</h2><button class="ghost-button ai-open" id="ai-open" type="button" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v3M8 11v3M2 8h3M11 8h3M4 4l2 2M10 10l2 2M12 4l-2 2M6 10l-2 2"/></svg><span id="ai-open-label">Run AI read</span></button></div>
                 <div class="ins-setup hidden" id="ins-setup"></div>
                 <section class="ins-section ins-next hidden" id="ins-next" aria-label="Your next step"></section>
                 <section class="ins-section ins-section-first" aria-labelledby="ins-overview-title">
@@ -295,7 +295,7 @@
           <div class="source-library-list" id="source-library-list"></div>
         </section>
         <section class="how-view hidden" id="how-view" aria-labelledby="how-view-title">
-          <div class="how-heading"><p class="eyebrow">Help &amp; guide</p><h1 id="how-view-title">Start your research with Lattice</h1><p>Turn a question and a few sources into a map of the evidence.</p></div>
+          <div class="how-heading"><h1 id="how-view-title">Start your research with Lattice</h1><p>Turn a question and a few sources into a map of the evidence.</p></div>
           <section class="quickstart" aria-labelledby="quickstart-title">
             <h2 id="quickstart-title">Quick start</h2>
             <ol class="quickstart-steps">
@@ -311,7 +311,6 @@
           </section>
           <details class="guide-more"><summary>How processing, privacy, and evidence checks work</summary>
           <section class="how-section" aria-labelledby="how-journey-title">
-            <p class="eyebrow">1 · THE JOURNEY OF A SOURCE</p>
             <h2 id="how-journey-title">Six steps from a paper to your web</h2>
             <ol class="how-flow">
               <li><span class="how-step">1</span><b class="how-icon">＋</b><h3>Add evidence</h3><p>A link, arXiv paper, DOI, PDF, pasted text, or a passage captured in Chrome. You say whether it's an external source or your experiment.</p><em class="how-tag local">On your device</em></li>
@@ -324,7 +323,6 @@
           </section>
 
           <section class="how-section" aria-labelledby="how-data-title">
-            <p class="eyebrow">2 · WHERE YOUR DATA GOES</p>
             <h2 id="how-data-title">Stored with you; sent out only to do a job</h2>
             <div class="how-data">
               <div class="how-box you"><p class="how-box-label">YOUR BROWSER</p><h3>Everything you keep</h3><ul><li>Projects, questions, and hypothesis versions</li><li>Sources and their full text</li><li>Cards, notes, and sticky notes</li><li>Relations between ideas and the web layout</li></ul><small>Stored in this browser (IndexedDB). When signed in, projects and source text also sync to your private account storage in Google Cloud. Browser-only projects stay separate until you copy them to your account.</small></div>
@@ -336,7 +334,6 @@
           </section>
 
           <section class="how-section" aria-labelledby="how-connect-title">
-            <p class="eyebrow">3 · HOW CONNECTIONS ARE DECIDED</p>
             <h2 id="how-connect-title">Lattice compares only what's worth comparing</h2>
             <div class="how-connect">
               <div class="how-connect-step"><span class="how-mini claim">“Copper speeds up vitamin C loss”</span><p>Each accepted claim is turned into a list of numbers (an <i>embedding</i>) that captures its meaning.</p></div>
@@ -357,7 +354,6 @@
           </section>
 
           <section class="how-section" aria-labelledby="how-web-title">
-            <p class="eyebrow">4 · READING THE WEB</p>
             <h2 id="how-web-title">Your hypothesis in the middle, evidence around it</h2>
             <div class="how-web">
               <div class="how-web-cards">
@@ -376,7 +372,6 @@
           </section>
 
           <section class="how-section how-control" aria-labelledby="how-control-title">
-            <p class="eyebrow">5 · YOU STAY IN CONTROL</p>
             <h2 id="how-control-title">Nothing joins your project without you</h2>
             <div class="how-grid">
               <div><b>You decide</b><p>Every card is reviewed before it counts. Reject it and it leaves the web, the AI analysis, and your exports.</p></div>
@@ -389,7 +384,7 @@
           </details>
         </section>
         <section class="privacy-view hidden" id="privacy-view" aria-labelledby="privacy-view-title">
-          <header class="privacy-heading"><p class="eyebrow">Settings</p><h1 id="privacy-view-title">Privacy &amp; data</h1><p>Choose what leaves your device. Keep control of your research.</p></header>
+          <header class="privacy-heading"><h1 id="privacy-view-title">Privacy &amp; data</h1><p>Choose what leaves your device. Keep control of your research.</p></header>
           <div class="privacy-identity"><span id="privacy-account-state">Working on this device</span><button class="ghost-button" id="privacy-signin" type="button">Sign in</button></div>
           <section class="privacy-section" aria-labelledby="services-title">
             <h2 id="services-title">Connected services</h2>
