@@ -1,5 +1,10 @@
 # Lattice — Implementation Plan
 
+## Live update — 6 December 2026
+
+Latest `main` changes incorporated into `google_stuff` at `4d9f45e` are deployed as `lattice-sync-4d9f45e`, serving 100% of traffic. All 192 tests and lint passed on production Node 22; public release assets and access protections passed live checks. [Deployment and rollback record](docs/deployments/2026-12-06-sync.md).
+
+
 ## Main integration — 6 December 2026
 
 Merged `origin/main` (guided practice tour, `8533e14`) into `google_stuff`. Preserved account epochs, service permissions, privacy guidance and library notices. Practice mode skips real account cleanup, uses separate preferences/storage, and preserves guest backups during deletion. Included tutorial styles in the container. Validation: 149 tests and lint pass locally and on production Node 22 in Cloud Build. Deployed as `lattice-tour-01e3d03`, receiving 100% of traffic after preview and public checks. See [deployment record](docs/deployments/2026-12-06-tour.md).
