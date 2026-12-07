@@ -21,6 +21,7 @@
   letter-spacing: -.03em;
 }
 .projects-controls, .source-library-controls { margin-top: 22px; }
+.projects-controls[hidden] { display: none; }
 .projects-controls input, .source-library-controls input { min-height: 44px; }
 .projects-grid:has(> .empty-sources) { grid-template-columns: 1fr; }
 .projects-grid > .empty-sources {
@@ -33,7 +34,7 @@
   background: var(--raised);
 }
 .projects-grid > .empty-sources strong { font-size: var(--fs-lead); color: var(--ink); }
-.projects-grid > .empty-sources p { max-width: 48ch; line-height: 1.6; }
+.projects-grid > .empty-sources p { max-width: 48ch; line-height: 1.6; text-wrap: pretty; }
 .library-source h2 { font-weight: 700; line-height: 1.35; }
 .library-source-main > p { line-height: 1.55; }
 

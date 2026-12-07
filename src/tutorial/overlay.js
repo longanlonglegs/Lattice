@@ -64,7 +64,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- guide card ---------- */
 .bubble { position: absolute; left: 0; top: 0; width: 340px; max-width: calc(100vw - 28px); will-change: transform; }
-.bubble-pop { opacity: 0; transform: scale(.94) translateY(6px); transition: opacity .25s ease, transform .45s cubic-bezier(.34, 1.4, .64, 1); }
+.bubble-pop { opacity: 0; transform: scale(.96) translateY(6px); transition: opacity .25s ease, transform .35s cubic-bezier(.16, 1, .3, 1); }
 .bubble.show { pointer-events: auto; }
 .bubble.show .bubble-pop { opacity: 1; transform: none; }
 .bubble.nudge .bubble-pop { animation: nudge .45s ease; }

@@ -23,6 +23,7 @@ export function renderProjectsGrid() {
   const query = $("#projects-search").value.trim().toLowerCase();
   const projects = projectsByRecent();
   const matches = projects.filter(item => [item.title, item.question].some(value => value.toLowerCase().includes(query)));
+  $(".projects-controls").hidden = projects.length === 0;
   $("#projects-summary").textContent = plural(projects.length, "project");
   $("#projects-grid").innerHTML = matches.length ? matches.map(item => {
     const waiting = item.cards.filter(entry => entry.state === "pending" && !entry.superseded).length;
