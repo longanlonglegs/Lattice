@@ -1,5 +1,22 @@
 /* ---------- OpenAI client ---------- */
 
+// Provider messages can contain user input or key fragments. Only a fixed
+// set of machine codes and the HTTP status belong in operational logs.
+const knownErrors = new Set([
+  "insufficient_quota", "credit_balance_exhausted", "organization_spend_limit_exceeded",
+  "project_spend_limit_exceeded", "api_key_spend_limit_exceeded", "organization_usage_limit_exceeded",
+  "invalid_api_key", "invalid_request_error", "model_not_found", "rate_limit_exceeded",
+  "rate_limit_error", "permission_denied", "unsupported_country_region_territory",
+  "invalid_json_schema", "context_length_exceeded", "server_error", "billing_hard_limit_reached"
+]);
+async function checkResponse(response, operation) {
+  if (response.ok) return;
+  const body = await response.json().catch(() => null);
+  const code = [body?.error?.code, body?.error?.type].find(value => knownErrors.has(value)) || "other";
+  console.warn(JSON.stringify({ severity: "WARNING", event: "ai_provider_error", operation, status: response.status, code }));
+  throw Object.assign(new Error("provider"), { provider: true });
+}
+
 function outputText(response) {
   if (typeof response.output_text === "string") return response.output_text;
   return (response.output || [])
@@ -23,11 +40,7 @@ async function callOpenAI(instructions, payload, name, schema) {
       text: { format: { type: "json_schema", name, strict: true, schema } }
     })
   });
-  if (!response.ok) {
-    const error = new Error("provider");
-    error.provider = true;
-    throw error;
-  }
+  await checkResponse(response, "responses");
   return JSON.parse(outputText(await response.json()));
 }
 
@@ -39,11 +52,7 @@ async function callEmbeddings(texts) {
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
     body: JSON.stringify({ model: process.env.OPENAI_EMBEDDING_MODEL || "text-embedding-3-small", input: texts, dimensions: 512 })
   });
-  if (!response.ok) {
-    const error = new Error("provider");
-    error.provider = true;
-    throw error;
-  }
+  await checkResponse(response, "embeddings");
   const body = await response.json();
   return body.data.slice().sort((a, b) => a.index - b.index).map(item => item.embedding);
 }

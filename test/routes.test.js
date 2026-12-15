@@ -74,6 +74,21 @@ test("extract-cards returns 400 when no page has text", async t => {
   assert.equal(calls.length, 0);
 });
 
+test("AI diagnostics never include submitted text, unrecognised codes or credential details", async t => {
+  const { callEmbeddings, callOpenAI } = require("../server/openai");
+  const logs = [];
+  t.mock.method(console, "warn", entry => logs.push(JSON.parse(entry)));
+  t.mock.method(globalThis, "fetch", async url => ({
+    ok: false, status: 429, json: async () => ({ error: {
+      message: "sensitive-input", code: url.endsWith("/responses") ? "insufficient_quota" : "sensitive-key", type: "unknown"
+    } })
+  }));
+  await assert.rejects(callEmbeddings(["sensitive-input"]), { provider: true });
+  await assert.rejects(callOpenAI("", {}, "x", {}), { provider: true });
+  assert.deepEqual(logs.map(item => item.code), ["other", "insufficient_quota"]);
+  assert.doesNotMatch(JSON.stringify(logs), /sensitive/);
+});
+
 test("extract-cards returns 502 when the provider rejects the request", async t => {
   stubOpenAI(t, () => ({ status: 401 }));
   const { status, body } = await callRoute(extractCards, request());
