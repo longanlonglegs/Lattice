@@ -8,7 +8,8 @@ import { nextCardId, card, currentProject, persist, saveWorkspace, recordActivit
 import { renderProject } from "./workspace.js";
 import { closeDrawer } from "./project-shell.js";
 import { requestReview } from "./review.js";
-import { mergeMeta, pdfInfoMeta, sentencesOf } from "./records.js";
+import { mergeMeta, pdfInfoMeta } from "./records.js";
+import { basicPassages } from "./basic-passages.js";
 import { putText } from "./db.js";
 import { enqueueImport, throwIfCancelled } from "./imports.js";
 import { webCards } from "./pipeline.js";
@@ -65,9 +66,12 @@ export function initSourceTabs() {
 export const maxAiChars = 60000;
 
 // Basic (rule-based) extraction, used only when AI extraction is unavailable.
+function basicCards(pages, source, limit) {
+  return basicPassages(pages, source, limit).map(({ text, label }) =>
+    card(nextCardId(), text, [{ text, location: `${label || "Source"} · ${source.title}` }], source.id, source.origin));
+}
 export function claimsFromText(text, source, page = "") {
-  const sentences = sentencesOf(text).filter(sentence => sentence.length >= 20).slice(0, 3);
-  return sentences.map(sentence => card(nextCardId(), sentence.trim(), [{ text: sentence.trim(), location: `${page || "Source"} · ${source.title}` }], source.id, source.origin));
+  return basicCards([{ text, label: page }], source, 3);
 }
 export function capPages(pages) {
   const capped = [];
@@ -91,7 +95,7 @@ export async function extractCards(project, source, pages, mode, signal) {
     return { method: "ai", truncated: payload.truncated, info: payload.source_info, cards: payload.cards.map(item => ({ ...card(nextCardId(), item.claim, item.quotes.map(quote => ({ text: quote.quote, location: `${quote.page} · ${source.title}` })), source.id, source.origin), ...(item.short ? { short: item.short } : {}) })) };
   } catch (error) {
     if (signal?.aborted) throw error; // cancelled: don't fall back to basic extraction
-    return { method: "basic", reason: error.message, cards: pages.flatMap(({ label, text }) => claimsFromText(text, source, label)).slice(0, 6) };
+    return { method: "basic", reason: error.message, cards: basicCards(pages, source, 6) };
   }
 }
 // Adds a source and its extracted cards to a project. Cards accumulate; nothing is replaced.

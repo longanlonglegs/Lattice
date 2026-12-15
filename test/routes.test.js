@@ -26,6 +26,20 @@ for (const [mode, prompt] of [["content", "contentExtractionPrompt"], ["experime
   });
 }
 
+test("extraction uses the supported default model while honouring a server override", async t => {
+  const previous = process.env.OPENAI_MODEL;
+  t.after(() => {
+    if (previous == null) delete process.env.OPENAI_MODEL;
+    else process.env.OPENAI_MODEL = previous;
+  });
+  const calls = stubOpenAI(t, () => ({ cards: [] }));
+  delete process.env.OPENAI_MODEL;
+  await callRoute(extractCards, request());
+  process.env.OPENAI_MODEL = "configured-model";
+  await callRoute(extractCards, request());
+  assert.deepEqual(calls.map(call => call.model), ["gpt-6.1-terra", "configured-model"]);
+});
+
 test("extract-cards falls back to the content prompt for an unknown mode", async t => {
   const calls = stubOpenAI(t, () => ({ cards: [] }));
   await callRoute(extractCards, request({ mode: "something-else" }));
