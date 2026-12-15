@@ -1,4 +1,4 @@
-// The project shell: tabs (Web · Cards · Sources · Question & history · Insights) and the Add evidence drawer.
+// The project shell: tabs (Question · Research · Evidence · Idea map · Insights · Report) and the Add evidence drawer.
 import { $, plural } from "./util.js";
 import { currentProject } from "./state.js";
 import { currentView } from "./views.js";
@@ -18,22 +18,21 @@ export function showTab(tab) {
     button.classList.toggle("active", button.dataset.projectTab === currentTab);
     if (button.dataset.projectTab === currentTab) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
   });
-  if (currentView === "workspace") history.replaceState(null, "", `#workspace/${currentTab}`);
+  if (currentView === "workspace") history.replaceState(null, "", `${location.pathname}${location.search}#workspace/${currentTab}`);
   if (currentTab === "web") { webShown(); $("#toast").classList.remove("show"); } else $("#web-back-insights")?.classList.add("hidden");
-  if ($(".project-tabs").getBoundingClientRect().top < 0) $(".project-tabs").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (currentView === "workspace") window.scrollTo({ top: 0 });
 }
 
-// Number keys 1–5 switch project views, except while typing, with a modifier held, or when a dialog or drawer is open.
+// Number keys 1–6 switch project views, except while typing, with a modifier held, or when a dialog or drawer is open.
 export function initTabHotkeys() {
   document.addEventListener("keydown", event => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.repeat || event.isComposing) return;
-    if (!/^[1-5]$/.test(event.key)) return;
-    const index = Number(event.key) - 1;
+    if (!/^[1-6]$/.test(event.key)) return;
     const target = event.target;
     if (target.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) return;
-    if (!currentProject() || (currentView !== "workspace" && currentView !== "research") || document.querySelector("dialog[open], .drawer:not(.hidden), .review-deck:not(.hidden)")) return;
+    if (!currentProject() || $(".project-tabs").classList.contains("hidden") || document.body.classList.contains("nav-open") || document.querySelector("dialog[open], .drawer:not(.hidden), .review-deck:not(.hidden)")) return;
     event.preventDefault();
-    const button = index === projectTabs.length ? document.querySelector('.project-tabs [data-view="research"]') : document.querySelector(`[data-project-tab="${projectTabs[index]}"]`);
+    const button = document.querySelector(`.project-tabs [aria-keyshortcuts="${event.key}"]`);
     button?.click();
     button?.focus({ preventScroll: true });
   });
@@ -45,6 +44,9 @@ export function renderTabs() {
   const cards = project.cards.filter(item => item.state === "approved" && !item.superseded);
   const accepted = project.cards.filter(item => item.state === "approved").length;
   const waiting = project.cards.filter(item => item.state === "pending" && !item.superseded).length;
+  const evidenceTab = $('.project-tabs [data-project-tab="cards"]');
+  if (waiting) evidenceTab.dataset.waiting = String(waiting);
+  else delete evidenceTab.dataset.waiting;
   const question = project.question.trim();
   const hypothesis = project.hypothesis.trim();
   $("#tab-web-status").textContent = cards.length ? plural(cards.length, "idea") : "Empty";
@@ -80,6 +82,7 @@ export function renderPipelineStatus() {
 }
 
 export function openDrawer() {
+  if ($("#link-panel.requires-account") && $('.source-tab.selected[data-tab="link"]')) $('.source-tab[data-tab="text"]').click();
   $("#evidence-drawer").classList.remove("hidden");
   $("#drawer-close").focus();
 }

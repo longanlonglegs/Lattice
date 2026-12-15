@@ -11,7 +11,7 @@ import { renderTabs, showTab, openDrawer } from "./project-shell.js";
 import { originOf } from "./origins.js";
 import { projectEdges, webCards, pipelineStatus } from "./pipeline.js";
 import { relationTypes, dashArray, needsAttention, edgeEnds, describeRelation, shortText } from "./relations.js";
-import { shortCitation } from "./records.js";
+import { shortCitation, usableQuotes, sourceDoi } from "./records.js";
 import { pendingCards, requestReview } from "./review.js";
 import { select, focusPair } from "./web/web-view.js";
 
@@ -54,7 +54,7 @@ let lastNextStep = null;
 // ---------- What the web says, without AI ----------
 
 function readWeb(project) {
-  const cards = webCards(project);
+  const cards = webCards(project).map(item => ({ ...item, quotes: usableQuotes(item) }));
   const byId = new Map(cards.map(card => [card.id, card]));
   const edges = projectEdges(project);
   const guesses = cards.filter(card => card.origin === "hypothesis");
@@ -121,9 +121,11 @@ function standChart(web, aiGuesses) {
 // What a part's evidence rests on, for the line that explains its verdict.
 function basisOf(item, project) {
   const backing = [...item.for, ...item.against];
-  const sourceIds = new Set(backing.map(({ card }) => card.sourceId));
+  const sources = new Map(project.sources.map(source => [source.id, source]));
+  // A second upload of the same publication is not independent corroboration.
+  const sourceIds = new Set(backing.map(({ card }) => sourceDoi(sources.get(card.sourceId)).toLowerCase() || card.sourceId));
   const ownOnly = backing.length && backing.every(({ card }) => card.origin === "experiment");
-  const source = sourceIds.size === 1 ? project.sources.find(entry => entry.id === [...sourceIds][0]) : null;
+  const source = sourceIds.size === 1 ? sources.get(backing[0].card.sourceId) : null;
   return { backing, sourceIds, ownOnly, source };
 }
 
@@ -150,7 +152,8 @@ function projectGaps(web, ai, project) {
 export function projectResearchNeeds(project) {
   if (!project) return [];
   const web = readWeb(project);
-  const gaps = projectGaps(web, currentRead(project), project);
+  const read = currentRead(project);
+  const gaps = projectGaps(web, read && !isStale(read, project) ? read : null, project);
   const untested = web.attention.unsupportedGuesses.map(card => ({
     title: `Find evidence: ${(card.short || card.claim)}`,
     explanation: "No linked evidence tests this hypothesis yet.",
@@ -366,7 +369,8 @@ export function renderInsights({ tabs = true } = {}) {
     ? [...panel.querySelectorAll("details[open][data-detail]")].map(node => node.dataset.detail) : [];
   panel.dataset.project = project.id;
   const web = readWeb(project);
-  const ai = currentRead(project);
+  const read = currentRead(project);
+  const ai = read && !isStale(read, project) ? read : null;
   const aiGuesses = new Map((ai?.guesses || []).map(item => [String(item.guess_id), item]));
   if (!openParts.has(project.id) && web.guesses.length) openParts.set(project.id, new Set());
 
@@ -376,13 +380,12 @@ export function renderInsights({ tabs = true } = {}) {
 
   // Where the sources stand
   const sourceCount = new Set(web.cards.filter(card => card.origin !== "hypothesis").map(card => card.sourceId)).size;
-  const stale = ai && isStale(ai, project);
   // The for/against chart is always shown (it is counted, not written); the AI read adds its summary beside it.
   const totals = `${plural(web.cards.length - web.guesses.length, "idea")} from ${plural(sourceCount, "source")}${web.attention.contradictions.length ? ` · ${plural(web.attention.contradictions.length, "contradiction")}` : ""}`;
   $("#ins-overview").classList.remove("has-chart");
   $("#ins-overview").innerHTML = `
     <div class="ins-overview-text">
-      ${ai ? `<p class="ins-overview-prose">${escapeHtml(totals)}</p><p class="ins-overview-note">${aiTag} ${escapeHtml(ai.confidence || "unknown")} confidence${stale ? " · Out of date" : ""}</p><details class="ins-detail" data-detail="overview"><summary>Evidence summary</summary><p>${escapeHtml(ai.overview)}</p></details>`
+      ${ai ? `<p class="ins-overview-prose">${escapeHtml(totals)}</p><p class="ins-overview-note">${aiTag} ${escapeHtml(ai.confidence || "unknown")} confidence</p><details class="ins-detail" data-detail="overview"><summary>Evidence summary</summary><p>${escapeHtml(ai.overview)}</p></details>`
         : web.around.length ? `<p class="ins-overview-prose">${escapeHtml(totals)}.</p><p class="ins-overview-note">Counts show connections, not evidence quality.</p>`
         : `<p class="ins-overview-prose">${escapeHtml(countOverview(web, sourceCount))}</p>`}
     </div>
@@ -398,7 +401,7 @@ export function renderInsights({ tabs = true } = {}) {
   const clashes = contradictions(web, ai);
   const gaps = projectGaps(web, ai, project);
   $("#ins-contradictions").innerHTML = `<h4 class="ins-sub">Contradictions <b>${clashes.length}</b></h4>${clashes.length ? clashes.map(item => clashHtml(item, project)).join("") : `<p class="ins-none">No conflicts detected.</p>`}`;
-  $("#ins-gaps").innerHTML = `<h4 class="ins-sub">Evidence gaps <b>${gaps.length}</b></h4>${gaps.length ? `<ul class="ins-gap-list">${gaps.map(gapHtml).join("")}</ul>` : `<p class="ins-none">${web.cards.length ? "No gaps flagged." : "Add evidence to find gaps."}</p>`}`;
+  $("#ins-gaps").innerHTML = `<h4 class="ins-sub">Gaps in this project <b>${gaps.length}</b></h4>${gaps.length ? `<ul class="ins-gap-list">${gaps.map(gapHtml).join("")}</ul>` : `<p class="ins-none">${web.cards.length ? "No gaps flagged in your evidence." : "Add evidence to find gaps."}</p>`}`;
 
   // Your next step
   lastNextStep = lastSteps.length ? null : nextStep(web, ai, aiGuesses, clashes, gaps);
@@ -535,10 +538,9 @@ const originForAi = origin => (origin === "experiment" ? "researcher's own exper
 
 // What the AI read sees: the current hypothesis guesses, up to 24 accepted, source-grounded cards (those in a
 // contradiction first, then those most strongly tied to a guess), and the strongest relations between them.
-export function inputsForAi() {
-  const project = currentProject();
+export function inputsForAi(project = currentProject()) {
   const sourceById = new Map(project.sources.map(source => [source.id, source]));
-  const cards = webCards(project);
+  const cards = webCards(project).map(item => ({ ...item, quotes: usableQuotes(item) }));
   const edges = projectEdges(project);
   const guessIds = new Set(cards.filter(item => item.origin === "hypothesis").map(item => item.id));
   const weight = new Map();
@@ -572,7 +574,7 @@ let noKey = false; // the server said AI isn't configured
 let aiMessage = null; // { projectId, text, tone: "error" | "note" }, shown in the AI box until the next read
 
 const signatureOf = (project, inputs) => JSON.stringify({ question: project.question, hypothesis: project.hypothesis, ...inputs });
-const isStale = (ai, project) => Boolean(ai.signature && ai.signature !== signatureOf(project, inputsForAi()));
+const isStale = (ai, project) => Boolean(ai.signature && ai.signature !== signatureOf(project, inputsForAi(project)));
 
 // What has changed since a read, in a few words ("hypothesis edited, 2 cards added").
 function changesSince(ai, project, inputs) {

@@ -4,7 +4,6 @@ import { projectColours, workspace, currentProject, projectsByRecent, persist } 
 import { showView } from "./views.js";
 import { renderProject } from "./workspace.js";
 import { showTab } from "./project-shell.js";
-import { requestReview } from "./review.js";
 
 export function renderProjectNav() {
   const project = currentProject();
@@ -38,10 +37,16 @@ export function renderProjectsGrid() {
       </button>
       <div class="project-card-footer"><small>${current ? `Edited ${relativeTime(item.updatedAt)}` : `Created ${new Date(item.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`}</small><button data-project-settings="${escapeHtml(item.id)}" type="button">Settings</button></div>
     </article>`;
-  }).join("") : !projects.length ? `<div class="empty-sources"><strong>Start with a question.</strong><p>Create a project to keep your sources, evidence, and ideas together.</p></div>` : `<div class="empty-sources"><strong>No matching projects.</strong><p>Try another name or research question.</p></div>`;
+  }).join("") : !projects.length ? `<div class="empty-sources"><strong>What would you like to investigate?</strong><p>Start a project or follow a sample from the first paper to the report.</p><div class="empty-links"><button class="primary" type="button" data-new-project>Start a project</button><a href="/?tutorial=1&amp;sample=1#workspace/web">Explore sample →</a></div></div>` : `<div class="empty-sources"><strong>No matching projects.</strong><p>Try another name or research question.</p></div>`;
 }
-export function openProject(id, tab = "web") {
+export function openProject(id, tab) {
+  const project = workspace.projects.find(item => item.id === id);
+  if (!project) return;
+  tab ||= project.cards.some(item => item.state === "pending" && !item.superseded) ? "cards" :
+    project.sources.length ? "web" : "research";
   workspace.activeId = id;
-  persist(); renderProject(); showTab(tab); showView("workspace");
-  requestReview(); // cards still waiting from an earlier session
+  persist(); renderProject();
+  if (tab === "research") showView("research");
+  else { showTab(tab); showView("workspace"); }
+
 }

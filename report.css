@@ -1,0 +1,146 @@
+/* A single reading surface, with section labels in the margin on wide screens. */
+.report-content {
+  max-width: 920px;
+  margin-inline: auto;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.report-print, .report-row[hidden] { display: none; }
+.report-toolbar, .report-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.report-toolbar { justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.report-content h1, .report-content h2, .report-content p, .report-content ul,
+.report-content ol, .report-content blockquote { margin: 0; }
+.report-content h1, .report-content h2 { color: var(--ink); text-wrap: balance; font-weight: 700 !important; }
+.report-content #report-practice { margin: 0 0 20px; color: var(--ink-body); }
+.report-actions { gap: 10px; }
+.report-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 15px;
+  border-radius: var(--radius-md);
+}
+.report-actions button:disabled { background: var(--raised); border-color: var(--line); color: var(--muted); cursor: default; }
+.report-row {
+  display: grid;
+  grid-template-columns: minmax(152px, 1fr) minmax(0, 3.4fr);
+  gap: 24px;
+  padding-block: 24px;
+  border-top: 1px solid var(--line);
+}
+.report-row > * { min-width: 0; }
+.report-row > :last-child { max-width: 76ch; }
+.report-row p, .report-row li, .report-row blockquote { color: var(--ink-soft); line-height: 1.65 !important; }
+.report-prose { white-space: pre-wrap; }
+.report-row textarea {
+  display: block;
+  min-width: 0;
+  min-height: 92px;
+  width: 100%;
+  padding: 12px 14px;
+  resize: vertical;
+  field-sizing: content;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--field);
+  color: var(--ink);
+  caret-color: var(--accent-strong);
+}
+.report-row textarea::placeholder { color: var(--muted); opacity: 1; }
+.report-row textarea:hover { border-color: var(--line-bold); }
+.report-content :is(a, button, textarea):focus-visible, .report-sources li:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.report-content .report-link {
+  border: 0;
+  background: transparent;
+  color: var(--accent-strong);
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  min-height: 24px;
+}
+.report-row p + button, .report-row ul + button { margin-top: 8px; }
+.report-content a { display: block; color: var(--accent-strong); }
+.report-content a, .report-content .report-link { text-underline-offset: 3px; }
+.report-content a:hover, .report-content .report-link:hover { text-decoration: underline; color: var(--accent-rust); }
+.report-hint { color: var(--ink-body); }
+.report-hint button { margin-inline-start: 4px; }
+.report-count { display: block; margin-top: 4px; color: var(--muted-strong); }
+.report-group + .report-group, .report-hint + .report-group {
+  padding-top: 18px;
+  margin-top: 18px;
+  border-top: 1px solid var(--line-soft);
+}
+.report-finding + .report-finding { margin-top: 16px; }
+.report-row .report-ref { font-variant-numeric: tabular-nums; min-width: 24px; text-align: center; }
+.report-location, .report-passages cite { color: var(--muted-strong); font-style: normal; }
+.report-row .report-toggle { display: inline-flex; align-items: center; gap: 5px; }
+.report-toggle .icon { width: 14px; height: 14px; }
+.report-toggle[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.report-toggle[aria-expanded="false"] + .report-passages { display: none; }
+.report-passages { margin-top: 8px; background: var(--raised); padding: 14px 16px; border-radius: var(--radius-md); }
+.report-passages blockquote + blockquote { margin-top: 12px; }
+.report-passages cite { display: block; margin-top: 4px; }
+.report-row ul { padding-left: 18px; }
+.report-row li + li { margin-top: 10px; }
+.report-sources { padding: 0; list-style: none; }
+.report-sources li { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding-block: 3px; }
+.report-sources li > span { font-variant-numeric: tabular-nums; color: var(--ink-body); }
+
+@media (max-width: 680px) {
+  .report-toolbar { margin-bottom: 18px; }
+  .report-row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 20px; }
+  .report-count { margin-top: 0; }
+  .report-actions { gap: 6px; }
+  .report-actions button { padding-inline: 10px; min-height: 42px; }
+  .report-row textarea { font-size: 16px !important; }
+}
+
+/* Use real paragraphs for print, so long student responses can't be clipped by a textarea.
+   Scope this to the open Report tab, including when print is opened with the keyboard. */
+@media print {
+  body:has(#report-view:not(.hidden)) {
+    background: white;
+    color: black;
+    --ink: black;
+    --ink-soft: black;
+    --muted-strong: #333;
+  }
+  body:has(#report-view:not(.hidden)) > :not(.app-shell),
+  .app-shell:has(#report-view:not(.hidden)) > :not(main),
+  main:has(#report-view:not(.hidden)) > :not(#report-view),
+  #report-view > :not(.report-content),
+  #report-view .report-screen,
+  #report-view .report-no-print { display: none !important; }
+  body:has(#report-view:not(.hidden)) :is(.app-shell, main, #report-view, .report-content) {
+    display: block !important;
+    position: static !important;
+    max-width: none !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+  }
+  #report-view .report-print { display: block; }
+  #report-view span.report-print { display: inline; }
+  #report-view .report-row:not([hidden]) { display: block; padding: 14px 0; }
+  #report-view .report-row > * { max-width: none; }
+  #report-view h1 { margin-bottom: 16px; }
+  #report-view h2 { margin-bottom: 5px; }
+  #report-view :is(h1, h2) { break-after: avoid; }
+  #report-view :is(.report-finding, li) { break-inside: avoid; }
+  #report-view .report-passages { display: block; padding: 0 0 0 18px; background: none; }
+  #report-view .report-passages cite { display: inline; margin-left: 8px; }
+  #report-view a { color: inherit; text-decoration: none; }
+}

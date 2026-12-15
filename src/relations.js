@@ -88,10 +88,10 @@ export function visibleEdges(edges, isHypothesis) {
   const anchored = new Set();
   edges.filter(touchesHypothesis).forEach(edge => { anchored.add(edge.a); anchored.add(edge.b); });
   const important = edge => IMPORTANT.has(edge.relation) && edge.confidence >= IMPORTANT_CONFIDENCE;
-  const candidates = edges.filter(edge => !touchesHypothesis(edge) && (important(edge) || !anchored.has(edge.a) || !anchored.has(edge.b)))
+  const candidates = edges.filter(edge => !edge.manual && !touchesHypothesis(edge) && (important(edge) || !anchored.has(edge.a) || !anchored.has(edge.b)))
     .sort((p, q) => important(q) - important(p) || q.confidence - p.confidence);
   const used = new Map();
-  const shown = edges.filter(touchesHypothesis);
+  const shown = edges.filter(edge => edge.manual || touchesHypothesis(edge));
   for (const edge of candidates) {
     if ((used.get(edge.a) || 0) >= MAX_EVIDENCE_LINKS || (used.get(edge.b) || 0) >= MAX_EVIDENCE_LINKS) continue;
     used.set(edge.a, (used.get(edge.a) || 0) + 1);

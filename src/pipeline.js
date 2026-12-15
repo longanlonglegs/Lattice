@@ -1,9 +1,11 @@
+import { recordedLinks, updateLink } from "./manual-connections.js";
 import { serverFetch } from "./server-api.js";
 // The relationship pipeline: finds how the project's ideas relate, in the background, with no button.
 // 1. embed ideas that have no embedding for their current wording, 2. pick each idea's most similar
 // ideas from other sources, 3. skip pairs already judged, 4. ask the AI about the rest, 20 at a time.
 // Embeddings and edges are stored in IndexedDB, so a reload makes no new API calls.
 import { currentProject } from "./state.js";
+import { usableQuotes } from "./records.js";
 import { readProjectRecords, putRecords, deleteRecords } from "./db.js";
 import { candidatePairs, edgeIsCurrent, hypothesisPairs } from "./relations.js";
 
@@ -36,7 +38,11 @@ export const pipelineStatus = () => status;
 
 // The ideas that take part in the web: accepted cards, except superseded hypothesis guesses.
 // Cards waiting in the review deck, and rejected ones, are left out everywhere.
-export const webCards = project => project.cards.filter(item => item.state === "approved" && !item.superseded && String(item.claim || "").trim());
+export const webCards = project => project.cards.filter(item => item.state === "approved" && !item.superseded && String(item.claim || "").trim() && (item.origin === "hypothesis" || !item.quotes?.length || usableQuotes(item).length));
+// Invalidate judgments based on older evidence even if the claim stayed the same.
+// Older, unedited cards retain the original cache key.
+const judgeText = item => item.quoteRevision || item.quotes?.some(quote => quote.missing)
+  ? JSON.stringify([item.claim, item.quoteRevision || 0, usableQuotes(item).length]) : item.claim;
 const groupOf = item => item.sourceId || `hypothesis:${item.versionId || ""}`;
 
 async function graphFor(projectId) {
@@ -50,9 +56,18 @@ async function graphFor(projectId) {
 // Edges between the given project's current ideas (judged "none" excluded). Loads them on first use.
 export function projectEdges(project) {
   const graph = graphs.get(project.id);
-  if (!graph) { graphFor(project.id).then(notify); return []; }
+  if (!graph) graphFor(project.id).then(notify);
   const cards = new Map(webCards(project).map(item => [item.id, item]));
-  return [...graph.edges.values()].filter(edge => edge.relation !== "none" && edge.confidence >= MIN_CONFIDENCE && cards.has(edge.a) && cards.has(edge.b) && edgeIsCurrent(edge, cards.get(edge.a).claim, cards.get(edge.b).claim));
+  const automated = [...(graph?.edges.values() || [])].filter(edge => edge.relation !== "none" && edge.confidence >= MIN_CONFIDENCE && cards.has(edge.a) && cards.has(edge.b) && edgeIsCurrent(edge, judgeText(cards.get(edge.a)), judgeText(cards.get(edge.b))));
+  return recordedLinks(project, cards, automated, judgeText);
+}
+
+export function connectIdeas(project, from, to, relation) {
+  const cards = new Map(webCards(project).map(card => [card.id, card]));
+  if (!updateLink(project, cards, from, to, relation, judgeText)) return false;
+  project.updatedAt = new Date().toISOString();
+  notify();
+  return true;
 }
 
 async function post(url, body) {
@@ -74,7 +89,8 @@ async function run() {
   const project = currentProject();
   if (!project) return;
   const graph = await graphFor(project.id);
-  const cards = webCards(project);
+  // Snapshot each request so edits during the network call cannot mark stale results as current.
+  const cards = webCards(project).map(item => ({ ...item, cacheKey: judgeText(item), quotes: usableQuotes(item).map(quote => ({ ...quote })) }));
   const byId = new Map(cards.map(item => [item.id, item]));
 
   // Forget embeddings and edges of cards that no longer exist.
@@ -102,7 +118,7 @@ async function run() {
   const candidates = new Map([...hypothesisPairs(nodes), ...candidatePairs(nodes, { k: NEAREST })].map(pair => [pair.id, pair]));
   const todo = [...candidates.values()].filter(pair => {
     const edge = graph.edges.get(pair.id);
-    return !edge || edge.judge !== JUDGE_VERSION || !edgeIsCurrent(edge, byId.get(pair.a).claim, byId.get(pair.b).claim);
+    return !edge || edge.judge !== JUDGE_VERSION || !edgeIsCurrent(edge, byId.get(pair.a).cacheKey, byId.get(pair.b).cacheKey);
   });
 
   // 4. Judge them in batches (a few at once) and store every verdict, "none" included, so it isn't asked again.
@@ -118,7 +134,7 @@ async function run() {
     const resultById = new Map(results.map(item => [item.id, item]));
     const edges = batch.map(pair => ({
       ...resultById.get(pair.id),
-      id: pair.id, projectId: project.id, a: pair.a, b: pair.b, aText: byId.get(pair.a).claim, bText: byId.get(pair.b).claim, judge: JUDGE_VERSION, similarity: Math.round(pair.similarity * 1000) / 1000
+      id: pair.id, projectId: project.id, a: pair.a, b: pair.b, aText: byId.get(pair.a).cacheKey, bText: byId.get(pair.b).cacheKey, judge: JUDGE_VERSION, similarity: Math.round(pair.similarity * 1000) / 1000
     }));
     edges.forEach(edge => graph.edges.set(edge.id, edge));
     await putRecords("edges", edges);

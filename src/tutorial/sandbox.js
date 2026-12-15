@@ -2,13 +2,15 @@
 // Every /api request is answered here with the practice project's pre-written results, after a delay close to the
 // real thing, so the app shows its real progress: the import queue, the review deck, "Connecting your ideas",
 // and the AI read's timer. Nothing leaves the browser.
-import { clearTutorialStore } from "./mode.js";
+import { clearTutorialStore, sampleMode } from "./mode.js";
+import { researchTerms } from "../research-recommendations.js";
 import { practice, extracted, practiceSourceOf, splits, relations, topics, guessReads, overviews, contradiction, gaps, papers, claims } from "./content.js";
 
 const key = text => String(text || "").toLowerCase().replace(/\s+/g, " ").trim();
 const jitter = (ms, spread = 0.25) => Math.round(ms * (1 - spread + Math.random() * spread * 2));
 
 function wait(ms, signal) {
+  if (sampleMode) ms = Math.min(80, ms);
   return new Promise((resolve, reject) => {
     if (signal?.aborted) return reject(new DOMException("Cancelled", "AbortError"));
     const timer = setTimeout(resolve, ms);
@@ -91,6 +93,16 @@ function evidenceAnalysis(body) {
 
 // ---------- Routes ----------
 
+// Keep practice queries on the device, including when no example paper matches.
+export function searchPracticePapers(query) {
+  const terms = researchTerms(query);
+  if (!terms.length) terms.push(key(query));
+  return papers.map(paper => {
+    const fields = key([paper.title, paper.abstract, paper.venue, ...paper.authors, paper.year, paper.doi].join(" "));
+    return { paper, hits: terms.filter(term => fields.includes(term)).length };
+  }).filter(item => item.hits).sort((a, b) => b.hits - a.hits).map(item => item.paper);
+}
+
 let splitCount = 0;
 const routes = {
   "/api/auth/session": async () => [200, { enabled: false, user: null, csrf: "" }],
@@ -114,7 +126,7 @@ const routes = {
   "/api/embed": async (body, signal) => { await wait(jitter(900), signal); return [200, { vectors: (body.texts || []).map(vectorFor) }]; },
   "/api/relate": async (body, signal) => { await wait(jitter(1700), signal); return [200, { results: (body.pairs || []).map(judge) }]; },
   "/api/evidence-analysis": async (body, signal) => { await wait(jitter(5200, 0.1), signal); return evidenceAnalysis(body); },
-  "/api/research": async (body, signal) => { await wait(jitter(900), signal); return [200, { papers }]; },
+  "/api/research": async (body, signal) => { await wait(jitter(900), signal); return [200, { papers: searchPracticePapers(body.query) }]; },
   "/api/lookup-doi": async () => [404, { error: "Not found in the practice project" }]
 };
 
@@ -145,6 +157,6 @@ function softenDialogs() {
 export async function installTutorialSandbox() {
   await clearTutorialStore();
   installFetch();
-  softenDialogs();
+  if (!sampleMode) softenDialogs();
   document.documentElement.classList.add("tutorial-mode");
 }

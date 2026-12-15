@@ -20,8 +20,6 @@ import { setAttentionOpen } from "../web/attention.js";
 const $ = selector => document.querySelector(selector);
 const shown = selector => { const node = $(selector); return Boolean(node && !node.classList.contains("hidden") && !node.hidden); };
 const webCard = claim => [...document.querySelectorAll("#web-cards .web-card")].find(node => node.__data__?.card?.claim === claim) || null;
-const obStep = number => $("#onboarding-view").dataset.obStep === String(number) && shown("#onboarding-view");
-const obSection = () => $(`[data-ob-section="${$("#onboarding-view").dataset.obStep || 1}"]`);
 const deckVisible = () => !$("#review-deck").classList.contains("hidden");
 const deckDone = ctx => ctx.pending() === 0 && !ctx.deckOpen();
 // The deck's Accept all button once cards are waiting; the import queue while they're still being read.
@@ -49,37 +47,29 @@ export const steps = [
   {
     chapter: 1,
     prepare: async ctx => { if (!shown("#onboarding-view")) { showView("projects"); ctx.click(".new-project-cta"); await ctx.wait(300); } },
-    target: obSection,
+    target: '[data-ob-section="2"]',
     pointing: false,
-    allow: [".ob-footer"],
-    title: "A question and your best guess",
-    text: "Every project is one question you want to answer, plus your hypothesis: what you currently expect. Ours is simple: more sun means taller beans, and pot colour doesn’t matter. Lattice reads every piece of evidence against it.",
+    title: "Start with a question",
+    text: "We’ll test whether sunlight makes bean plants taller. A working hypothesis records what we expect to find.",
     enter: async ctx => {
-      if (obStep(1)) {
-        await ctx.type("#ob-name", practice.name);
-        ctx.click(`#ob-colours [data-colour="${practice.colour}"]`);
-        ctx.click("#ob-next");
-      }
+      await ctx.type("#ob-name", practice.name);
+      ctx.click(`#ob-colours [data-colour="${practice.colour}"]`);
       await ctx.type("#ob-question", practice.question);
       await ctx.type("#ob-hypothesis", practice.hypothesis);
-    },
-    action: ctx => ctx.click("#ob-next"),
-    until: () => obStep(3)
+    }
   },
   {
     chapter: 1,
+    prepare: () => { $('[data-ob-section="3"]').open = true; },
     target: '[data-ob-section="3"]',
     pointing: false,
-    allow: [".ob-footer"],
-    title: "Add work you’ve already done",
-    text: "Got notes from an experiment? Add them here. These are from a small one: a bean on a sunny windowsill and a bean in a dark cupboard. Lattice tags them as My experiment, so they stay separate from published sources.",
+    title: "Bring your own results",
+    text: "Here we compare a bean on a sunny windowsill with one in a cupboard. Lab notes and published papers stay distinct throughout the project.",
     enter: async ctx => {
       await ctx.type("#ob-work-label", practice.experiment.label);
       await ctx.type("#ob-work-text", practice.experiment.text);
       if (!$("#ob-work-list li")) ctx.click("#ob-add-text");
-    },
-    action: ctx => ctx.click("#ob-next"),
-    until: () => obStep(4)
+    }
   },
   {
     chapter: 1,
@@ -270,9 +260,17 @@ export const steps = [
   // ---------- Finish ----------
   {
     chapter: 8,
+    prepare: () => showView("report"),
+    target: "#report-view",
+    pointing: false,
+    title: "Take your findings into a report",
+    text: "Check which findings have references. Write your own methods and conclusion, then print or download the report. All sources in this tour are fictional."
+  },
+  {
+    chapter: 8,
     final: true,
     title: "That’s the whole loop",
-    text: "A question and a guess, evidence checked against its quotes, a map of how ideas relate, an AI read, and a better hypothesis. Sign in from the person icon to sync across devices, export a report from the project header, and replay this tour from the ? button or the menu.",
+    text: "A question and a guess, evidence checked against its quotes, a map of how ideas relate, an AI read, and a better hypothesis. Sign in from the person icon to sync across devices, print or download your draft in Report, and replay this tour from the ? button or the menu.",
     nextLabel: "Start my own project",
     altLabel: "Keep exploring",
     skipLabel: false

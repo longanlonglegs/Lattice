@@ -4,6 +4,7 @@ import { $, escapeHtml, plural, toast } from "./util.js";
 import { currentProject, persist, recordActivity } from "./state.js";
 import { originOf } from "./origins.js";
 import { shortCitation } from "./records.js";
+import { editQuote, quoteWarning } from "./quote-editor.js";
 import { renderProject } from "./workspace.js";
 import { icon } from "./icons.js";
 
@@ -38,7 +39,7 @@ export function closeReview() {
   // Said once per session; after that the Cards tab and the web's starting point carry the count.
   // Not over the web canvas: there the Cards tab count already says it.
   const onCanvas = $("#workspace")?.dataset.activeTab === "web";
-  if (left && !remindedLater && !onCanvas) { remindedLater = true; toast(`${plural(left, "card")} still waiting for review. Use “Review” in the Cards tab when you're ready.`); }
+  if (left && !remindedLater && !onCanvas) { remindedLater = true; toast(`${plural(left, "card")} still waiting for review. Use “Review” in Evidence when you're ready.`); }
 }
 
 function decide(state) {
@@ -77,7 +78,12 @@ function saveEdits(item) {
   if (!editing || !item) return;
   const claim = $("#deck-claim-input")?.value.trim();
   if (claim && claim !== item.claim) { item.claim = claim; delete item.short; }
-  document.querySelectorAll("#review-deck [data-deck-quote]").forEach(area => { item.quotes[+area.dataset.deckQuote].text = area.value; });
+  document.querySelectorAll("#review-deck [data-deck-quote]").forEach(area => {
+    editQuote(item, +area.dataset.deckQuote, area.value, () => {
+      if (!open) renderProject();
+      else if (!editing && pendingCards(currentProject())[0] === item) renderReview();
+    });
+  });
   editing = false;
 }
 
@@ -98,7 +104,7 @@ function renderReview() {
     : `<p class="deck-meta"><span class="origin-badge" style="--origin:${originOf(item.origin).colour}">${escapeHtml(originOf(item.origin).label)}</span> ${escapeHtml(citation || source?.meta?.title || source?.title || "")}</p>`;
   const quotes = item.quotes.map((quote, index) => editing
     ? `<textarea class="deck-quote-input" data-deck-quote="${index}" aria-label="Quote ${index + 1}">${escapeHtml(quote.text)}</textarea>`
-    : `<blockquote>“${escapeHtml(quote.text)}”<small>${escapeHtml(quote.location)}</small></blockquote>`).join("");
+    : `<blockquote>“${escapeHtml(quote.text)}”<small>${escapeHtml(quote.location)}</small>${quote.missing ? `<small class="quote-badge" role="status">${quoteWarning(quote)}</small>` : ""}</blockquote>`).join("");
   deck.innerHTML = `
     <div class="deck-panel" role="dialog" aria-modal="true" aria-labelledby="deck-title">
       <div class="deck-top"><div><p class="deck-progress" id="deck-title">Review new cards · ${queue.length} left${done ? ` · ${tally.accepted} accepted, ${tally.rejected} rejected` : ""}</p><div class="deck-bar"><i style="width:${done / (done + queue.length) * 100}%"></i></div></div><button class="ghost-button" type="button" data-deck="later">Later</button></div>

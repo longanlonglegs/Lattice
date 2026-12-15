@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 560 520" fill="none" stroke="#f1f8ff" stroke-linejoin="round" stroke-linecap="round">
+  <title>Common bean study</title>
+  <defs>
+    <pattern id="grain" width="3.8" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+      <path d="M0 0V5" stroke-width=".9" opacity=".75"/>
+    </pattern>
+    <pattern id="fine" width="2.7" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(46)">
+      <path d="M0 0V4" stroke-width="1" opacity=".68"/>
+    </pattern>
+    <path id="blade" d="M0 0C-9-19 4-43 25-49C40-54 55-52 66-49C80-44 98-39 111-29C123-22 136-12 147-6Q155-2 166-1C147 4 140 12 130 19C106 36 84 47 61 50Q44 54 22 47C6 42-9 24 0 0Z"/>
+    <g id="veins">
+      <path stroke-width="1.4" d="M0 0Q31-15 53-39L61-50M2-1Q12-22 19-39L22-48M36-4C56-11 72-26 83-42M70-6Q94-16 104-33M103-5Q118-12 125-20M129-3L144-8"/>
+      <g stroke-width=".83">
+        <path d="M4-6Q-1-14 1-28M8-15Q4-26 9-38M13-27L15-42M13-26Q23-29 28-36M8-15Q18-17 27-24M15-8Q26-25 30-48M26-15Q36-28 38-50M36-23Q44-34 48-49M44-30Q58-33 68-46M27-15Q42-16 57-28M15-8Q27-10 39-12"/>
+        <path d="M38-5Q51-12 57-21M45-8Q62-16 71-37M56-15Q61-23 62-29M65-21Q72-32 75-44M66-21Q77-21 92-34M55-14Q71-14 87-22M48-9Q58-8 70-13M70-6Q83-11 89-21M81-11Q94-22 97-34M89-17Q101-18 110-28M83-12Q99-12 106-19M78-8Q97-9 105-12M104-5Q113-9 117-21M112-10L128-15M108-7L124-9M130-3L150-5"/>
+      </g>
+      <g stroke-width=".58" opacity=".92">
+        <path d="M-1-7L-2-20M2-8Q0-20 5-34M4-12L7-32M6-9L19-24M8-19L21-34M9-23L20-38M16-15L25-23M19-21L29-30M20-26L29-36M22-32L28-42M25-18L34-34M28-23L36-41M30-31L36-48M28-17L43-31M33-21L44-38M37-27L45-43M41-32L51-46M43-34L57-47M50-35L64-46"/>
+        <path d="M12-5L30-12M19-6L37-12M28-6L42-13M32-6L51-15M39-7L54-17M47-10L58-21M55-18L61-29M60-21L71-41M67-30L70-44M69-31L77-43M60-15L78-23M64-14L83-23M69-13L87-22M73-11L88-20M84-14L93-28M93-21L99-31M95-22L106-30M98-19L111-27M84-8L100-12M91-8L107-14M97-7L110-13M108-5L124-13M114-6L134-12M122-4L139-9"/>
+      </g>
+    </g>
+    <g id="leaf">
+      <use xlink:href="#blade" fill="#255da6" stroke-width="2"/>
+      <path d="M0 0C-9-19 4-43 25-49C40-54 55-52 66-49C80-44 98-39 111-29C123-22 136-12 147-6Q155-2 166-1Q88-10 0 0" fill="url(#grain)" stroke-width=".8"/>
+      <path d="M0 0Q57-8 166-1Q149 4 130 19C106 36 84 47 61 50Q44 54 22 47C6 42-9 24 0 0Z" fill="url(#fine)" stroke-width=".8"/>
+      <use xlink:href="#veins"/>
+      <use xlink:href="#veins" transform="matrix(1 0.018 0 -1 0 -1)"/>
+      <path d="M-3 2Q62-10 155-1Q57-6-3 3Z" fill="white" stroke-width=".9"/>
+      <path d="M-2 1Q13-7 29-6M3 3Q33 1 44-2" stroke-width=".7"/>
+    </g>
+    <g id="root" stroke-width="1.05">
+      <path d="M0 0Q-6 16-20 22T-47 44L-60 48M-19 22Q-33 23-39 31L-56 34M-32 31L-37 45L-46 52M-12 16L-23 16L-37 24M-47 44L-52 54"/>
+      <path d="M-10 14L-19 25M-31 23L-40 25M-43 32L-49 39M-26 28L-33 40M-39 48L-40 57M-26 18L-30 14M-39 31L-54 28M-55 46L-64 54" stroke-width=".6"/>
+    </g>
+  </defs>
+  <g opacity=".77">
+    <path d="M39 73H83M39 375H212M39 73V375M33 73H45M33 375H45" stroke-width=".9"/>
+    <path d="M39 90h5M39 107h5M39 124h5M39 141h5M39 158h9M39 175h5M39 192h5M39 209h5M39 226h5M39 243h9M39 260h5M39 277h5M39 294h5M39 311h5M39 328h9M39 345h5M39 362h5"/>
+    <text x="26" y="243" transform="rotate(-90 26 243)" fill="white" stroke="none" font-size="13" font-family="monospace">18 cm</text>
+    <path d="M90 73H316M221 375H465" stroke-dasharray="2 6"/>
+  </g>
+  <g stroke-width="1.6">
+    <path fill="#24569b" d="M213 377C218 333 248 326 238 279C229 249 236 228 249 203Q262 176 263 138L266 139Q265 184 254 206C241 235 238 249 245 278Q256 312 230 351Q220 365 220 378Z"/>
+    <path d="M217 373C223 342 255 326 241 279C232 245 241 227 253 203Q264 174 264 143M240 282Q254 308 229 341" stroke-width="1"/>
+    <path fill="#265da6" d="M237 269Q222 247 190 242L157 237L157 234C193 236 219 240 237 263ZM243 272Q257 257 280 242Q309 225 349 229L351 233Q288 226 244 278ZM251 201Q227 171 194 163L196 160Q234 168 253 196ZM258 189C283 170 300 164 323 160L325 164Q280 172 258 194Z"/>
+    <path d="M241 275L227 267L225 258M245 270L261 263L252 274L245 278M255 198L267 184L266 195L255 202M247 208L236 202L240 192"/>
+    <path d="M218 374Q216 397 201 424Q191 442 192 463Q191 480 180 495M214 375Q214 397 198 422Q189 445 191 470M215 390Q232 413 230 434Q229 453 248 477M209 404Q180 404 163 431M201 425Q215 444 206 464L210 487"/>
+    <use xlink:href="#root" transform="translate(213 380) rotate(16) scale(1.3 .97)"/>
+    <use xlink:href="#root" transform="translate(211 392) rotate(-5) scale(1.52 1.13)"/>
+    <use xlink:href="#root" transform="translate(202 415) rotate(-4) scale(1.1 .88)"/>
+    <use xlink:href="#root" transform="translate(193 433) rotate(-15) scale(.77 .8)"/>
+    <use xlink:href="#root" transform="translate(190 455) rotate(-9) scale(.54 .69)"/>
+    <use xlink:href="#root" transform="translate(220 381) scale(-1.3 .85)"/>
+    <use xlink:href="#root" transform="translate(220 401) scale(-.96 1.16)"/>
+    <use xlink:href="#root" transform="translate(228 427) scale(-.9 .9)"/>
+    <use xlink:href="#root" transform="translate(205 453) scale(-.45 .73)"/>
+  </g>
+  <use xlink:href="#leaf" transform="translate(266 148) rotate(-63) scale(.61 .58)"/>
+  <use xlink:href="#leaf" transform="translate(196 164) rotate(215) scale(.85 .86)"/>
+  <use xlink:href="#leaf" transform="translate(318 164) rotate(-20) scale(1.07 1.03)"/>
+  <use xlink:href="#leaf" transform="translate(157 237) rotate(134) scale(.78 .72)"/>
+  <use xlink:href="#leaf" transform="translate(337 230) rotate(18) scale(1.06 1.1)"/>
+  <use xlink:href="#leaf" transform="translate(249 272) rotate(51) scale(.42 .41)"/>
+  <path d="M188 236q-16-28-9-37q19 8 9 37Zm0-2q4-28 19-28q-1 11-19 28Z" fill="url(#fine)" stroke-width="1.4"/>
+  <g stroke-width="1.1">
+    <circle cx="199" cy="352" r="3" fill="white"/>
+    <path d="M199 352H154L118 396H69"/>
+    <text x="67" y="416" font-size="13" font-family="monospace" fill="white" stroke="none">Day 21</text>
+    <path d="M493 186h22m-11-11v22M72 469h16m-8-8v16" opacity=".7"/>
+    <circle cx="385" cy="239" r="3.2" fill="white"/>
+    <path d="M385 239L384 313L361 354" stroke-dasharray="3 5"/>
+  </g>
+</svg>

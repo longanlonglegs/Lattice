@@ -5,8 +5,8 @@ import { renderActivityList, renderSourceList } from "./workspace.js";
 import { renderInsights } from "./insights.js";
 import { pendingCards } from "./review.js";
 import { originOf } from "./origins.js";
-import { getText } from "./db.js";
-import { cardLocation, quoteInPages, shortCitation } from "./records.js";
+import { editQuote, quoteWarning } from "./quote-editor.js";
+import { cardLocation, usableQuotes, shortCitation } from "./records.js";
 import { projectEdges } from "./pipeline.js";
 import { relationTypes, describeRelation } from "./relations.js";
 import { icon } from "./icons.js";
@@ -24,7 +24,7 @@ function relationsHtml(item, edges, cardById) {
     const other = cardById.get(otherId);
     if (!other) return "";
     const title = other.short || other.claim;
-    return `<li class="card-connection"><div class="card-connection-label"><span class="rel-dot" style="--rel:${relationTypes[edge.relation].colour}"></span><b>${escapeHtml(label)}</b><span>${escapeHtml(originOf(other.origin).label)}</span></div><p>${escapeHtml(title)}</p><details><summary>Reason & source</summary>${title !== other.claim ? `<p>${escapeHtml(other.claim)}</p>` : ""}${edge.rationale ? `<p>${escapeHtml(edge.rationale)}</p>` : "<p>No explanation recorded for this connection.</p>"}${(other.quotes || []).map(quote => `<blockquote>${escapeHtml(quote.text)}<cite>${escapeHtml(quote.location || "Location not recorded")}</cite></blockquote>`).join("")}</details></li>`;
+    return `<li class="card-connection"><div class="card-connection-label"><span class="rel-dot" style="--rel:${relationTypes[edge.relation].colour}"></span><b>${escapeHtml(label)}</b><span>${escapeHtml(originOf(other.origin).label)}</span></div><p>${escapeHtml(title)}</p><details><summary>Reason & source</summary>${title !== other.claim ? `<p>${escapeHtml(other.claim)}</p>` : ""}${edge.rationale ? `<p>${escapeHtml(edge.rationale)}</p>` : "<p>No explanation recorded for this connection.</p>"}${usableQuotes(other).map(quote => `<blockquote>${escapeHtml(quote.text)}<cite>${escapeHtml(quote.location || "Location not recorded")}</cite></blockquote>`).join("")}</details></li>`;
   }).filter(Boolean);
   return lines.length ? `<ul class="card-relations">${lines.join("")}</ul>` : "";
 }
@@ -42,11 +42,11 @@ export function cardHtml(item, index, citation = "", relations = "") {
     <article class="study-card evidence-card ${open ? "open" : ""} ${escapeHtml(item.state)} ${item.editing ? "editing" : ""} ${item.superseded ? "superseded" : ""}" style="order:${index}" data-id="${escapeHtml(item.id)}">
       <div class="card-top"><div>${originBadge(item.origin)}${citation ? `<span class="card-cite">${escapeHtml(citation)}</span>` : ""}${item.superseded ? ` <span class="superseded-tag" title="From an earlier version of your hypothesis">superseded</span>` : ""}</div><div><span class="card-index">${String(index + 1).padStart(2, "0")}</span><button class="card-edit" data-card-edit type="button">${item.editing ? "Done" : "Edit"}</button></div></div>
       <div class="card-prompt"><p class="card-label">Claim</p><p class="card-question">${escapeHtml(item.claim)}</p><textarea class="question" data-field="claim" aria-label="Edit claim">${escapeHtml(item.claim)}</textarea></div>
-      <button class="card-expand" type="button" data-card-toggle aria-expanded="${open}" aria-controls="card-details-${escapeHtml(item.id)}"><span>${escapeHtml(summary)}</span><svg class="icon chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button>
+      <button class="card-expand" type="button" data-card-toggle aria-expanded="${open}" aria-controls="card-details-${escapeHtml(item.id)}"><span>${escapeHtml(summary)}<span class="quote-alert">${item.quotes.some(quote => quote.missing) ? " · Check quotes" : ""}</span></span><svg class="icon chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button>
       <div class="card-details" id="card-details-${escapeHtml(item.id)}"><div class="card-details-inner">
       ${item.quotes.map((quote, number) => `<div class="card-quote" data-quote="${number}"><span class="quote-mark">“</span><p>${escapeHtml(quote.text)}</p><textarea class="answer" data-field="quote" data-quote-index="${number}" aria-label="Edit quote ${number + 1}">${escapeHtml(quote.text)}</textarea>
         <small class="card-location">${escapeHtml(quote.location)}</small>
-        <span class="quote-badge ${quote.missing ? "" : "hidden"}" title="This quote no longer appears word-for-word in the stored source text.">⚠ Quote not found in source</span>
+        <span class="quote-badge ${quote.missing ? "" : "hidden"}" role="status">${quoteWarning(quote)}</span>
       </div>`).join("")}
       <div class="card-note-wrap">${item.note ? `<p class="card-note">${icon("edit")} ${escapeHtml(item.note)}</p>` : ""}<textarea class="note-input" data-field="note" aria-label="Your note" placeholder="Add your own note…">${escapeHtml(item.note || "")}</textarea></div>
       ${relations}
@@ -57,21 +57,36 @@ export function cardHtml(item, index, citation = "", relations = "") {
     </article>`;
 }
 
-// Checks an edited quote against the source's stored text. Sources saved before
-// full text was kept have nothing to check against, so they get no badge.
-async function recheckQuote(item, index, block) {
+// Update the current card, including when the editor closed during verification.
+function displayQuoteCheck(item, index) {
   const quote = item.quotes[index];
-  const stored = await getText(item.sourceId).catch(() => null);
-  const missing = Boolean(stored) && !quoteInPages(quote.text, stored.pages);
-  if (missing === Boolean(quote.missing)) return;
-  if (missing) quote.missing = true; else delete quote.missing;
-  block.querySelector(".quote-badge").classList.toggle("hidden", !missing);
-  persist();
+  const details = document.getElementById(`card-details-${item.id}`);
+  const block = details?.querySelector(`[data-quote="${index}"]`);
+  if (!block) return;
+  const badge = block.querySelector(".quote-badge");
+  badge.textContent = quoteWarning(quote);
+  badge.classList.toggle("hidden", !quote.missing);
+  block.querySelector(".card-location").textContent = quote.location;
+  details.closest("article").querySelector(".quote-alert").textContent = item.quotes.some(entry => entry.missing) ? " · Check quotes" : "";
 }
 
 const editSnapshots = new Map(); // card id -> its text when Edit was opened
 
 const groupKey = source => source.id || source.title;
+
+// Report warnings link straight back to the saved citation, even if the
+// current origin filter would hide it or no cards have been accepted yet.
+export function revealSource(sourceId) {
+  if (!currentProject()?.sources.some(source => source.id === sourceId)) return;
+  $("#cards-origin-filter").value = "all";
+  openGroups.add(sourceId);
+  renderCards();
+  const group = document.querySelector(`#cards-grid [data-group="${CSS.escape(sourceId)}"]`);
+  if (!group) return;
+  group.querySelector("[data-group-toggle]").focus({ preventScroll: true });
+  group.scrollIntoView({ block: "start" });
+}
+
 function groupsHtml(groups, edges, cardById) {
   return groups.map(({ source, cards: groupCards }, number) => {
     const key = groupKey(source);
@@ -135,11 +150,14 @@ export function renderCards() {
   }));
   $("#cards-grid").querySelectorAll("textarea").forEach(node => node.addEventListener("input", event => {
     const item = findCard(event.target);
-    if (event.target.dataset.field === "quote") item.quotes[+event.target.dataset.quoteIndex].text = event.target.value;
+    if (event.target.dataset.field === "quote") {
+      const index = +event.target.dataset.quoteIndex;
+      editQuote(item, index, event.target.value, () => { displayQuoteCheck(item, index); renderInsights(); });
+      displayQuoteCheck(item, index);
+    }
     else if (event.target.dataset.field === "note") item.note = event.target.value;
     else { item.claim = event.target.value; delete item.short; } // the AI headline no longer matches an edited claim
     saveWorkspace(); renderInsights();
-    if (event.target.dataset.field === "quote") recheckQuote(item, +event.target.dataset.quoteIndex, event.target.closest(".card-quote"));
   }));
   $("#cards-grid").querySelectorAll("[data-card-edit]").forEach(button => button.addEventListener("click", () => {
     const item = findCard(button);

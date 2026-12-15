@@ -1,21 +1,72 @@
 import { serverFetch } from "./server-api.js";
+import { researchAccess } from "./account.js";
+import { tutorialMode } from "./tutorial/mode.js";
+import { icon } from "./icons.js";
 // Adding evidence: links, files, pasted text, and browser captures, then card extraction.
 import { $, toast, plural } from "./util.js";
 import { nextCardId, card, currentProject, persist, saveWorkspace, recordActivity } from "./state.js";
 import { renderProject } from "./workspace.js";
 import { closeDrawer } from "./project-shell.js";
 import { requestReview } from "./review.js";
-import { mergeMeta, pdfInfoMeta } from "./records.js";
+import { mergeMeta, pdfInfoMeta, sentencesOf } from "./records.js";
 import { putText } from "./db.js";
 import { enqueueImport, throwIfCancelled } from "./imports.js";
 import { webCards } from "./pipeline.js";
 import { extractionMode, originOf, pickableOrigins } from "./origins.js";
 
+// Guests can extract passages locally. Keep link imports discoverable, and
+// offer sign-in only when the server actually has Google sign-in configured.
+export function initSourceTabs() {
+  const access = researchAccess();
+  const guest = !tutorialMode && !access.signedIn;
+  const link = $('.source-tab[data-tab="link"]');
+  const panel = $("#link-panel");
+  if (guest) {
+    link.parentElement.append(link);
+    link.insertAdjacentHTML("beforeend", icon("lock"));
+    link.title = access.enabled ? "Sign in to import links" : "Link imports unavailable";
+    panel.classList.add("requires-account");
+    panel.insertAdjacentHTML("beforeend", access.enabled
+      ? '<p>Sign in to import a link or DOI. You can also paste text or upload a file on this device.</p><button type="button" class="primary" data-link-signin>Sign in</button>'
+      : "<p>Link imports are unavailable here. Upload a file or paste text to add evidence.</p>");
+    panel.querySelector("[data-link-signin]")?.addEventListener("click", () => { closeDrawer(); $("#privacy-signin").click(); });
+  }
+  const tabs = [...document.querySelectorAll(".source-tab")];
+  function selectTab(tab) {
+    tabs.forEach(button => {
+      const selected = tab === button;
+      button.classList.toggle("selected", selected);
+      button.setAttribute("aria-selected", String(selected));
+      button.tabIndex = selected ? 0 : -1;
+      $("#" + button.dataset.tab + "-panel").classList.toggle("hidden", !selected);
+    });
+    $("#origin-picker").classList.toggle("hidden", tab === link);
+  }
+  tabs.forEach((tab, index) => {
+    const panelId = tab.dataset.tab + "-panel";
+    tab.id = panelId + "-tab";
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", panelId);
+    $("#" + panelId).setAttribute("role", "tabpanel");
+    $("#" + panelId).setAttribute("aria-labelledby", tab.id);
+    tab.addEventListener("click", () => selectTab(tab));
+    tab.addEventListener("keydown", event => {
+      const nextIndex = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1 }[event.key];
+      if (nextIndex == null) return;
+      event.preventDefault();
+      const next = tabs[(nextIndex + tabs.length) % tabs.length];
+      selectTab(next);
+      next.focus();
+    });
+  });
+  selectTab(guest ? $('.source-tab[data-tab="text"]') : link);
+}
+
 export const maxAiChars = 60000;
 
 // Basic (rule-based) extraction, used only when AI extraction is unavailable.
 export function claimsFromText(text, source, page = "") {
-  const sentences = text.replace(/\s+/g, " ").match(/[^.!?]+[.!?]+/g)?.filter(sentence => sentence.trim().length > 55).slice(0, 3) || [];
+  const sentences = sentencesOf(text).filter(sentence => sentence.length >= 20).slice(0, 3);
   return sentences.map(sentence => card(nextCardId(), sentence.trim(), [{ text: sentence.trim(), location: `${page || "Source"} · ${source.title}` }], source.id, source.origin));
 }
 export function capPages(pages) {
@@ -67,6 +118,7 @@ export function announce(result, source, truncated = false) {
   const count = plural(result.cards.length, "card");
   if (!result.cards.length) toast(`${source.title} was saved, but no usable passages were found.`);
   else if (result.method === "ai") toast(`${count} from ${source.title} ready to review.${result.truncated || truncated ? " Only the first ~60k characters were read." : ""}`);
+  else if (!tutorialMode && !researchAccess().signedIn) toast(`${count} ready to review. Passages were extracted on this device.`);
   else toast(`Used basic extraction (${result.reason}). ${count} added.`);
 }
 export async function readPdf(file, signal) {
@@ -81,7 +133,8 @@ export async function readPdf(file, signal) {
     for (let pageNo = 1; pageNo <= pdf.numPages; pageNo += 1) {
       throwIfCancelled(signal);
       const page = await pdf.getPage(pageNo);
-      const text = (await page.getTextContent()).items.map(item => item.str + (item.hasEOL ? "\n" : " ")).join("").trim();
+      // PDF.js includes word spaces. Adjacent spans may be pieces of a single word.
+      const text = (await page.getTextContent()).items.map(item => item.str + (item.hasEOL ? "\n" : "")).join("").trim();
       if (text) pages.push({ pageNo, text });
     }
     const info = (await pdf.getMetadata().catch(() => null))?.info || {};

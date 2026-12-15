@@ -1,5 +1,7 @@
 // Pure data helpers: card/source migration, workspace <-> store records, and quote checks.
 // No DOM or storage access, so node:test can import this module.
+import { quotePieces, quoteText, locateQuote } from "./quote-match.js";
+export { normalizeForMatch } from "./quote-match.js";
 
 // Old flashcards { tag, question, answer, page, stance, revealed } and single-quote cards { quote, location }
 // become evidence cards { claim, quotes: [{ text, location }], origin, note }. Safe to run on migrated cards.
@@ -48,21 +50,21 @@ export function joinWorkspace({ projects = [], sources = [], cards = [], meta = 
 // Where a card's first quote is from ("p. 2 · Okafor 2019.pdf").
 export const cardLocation = card => card.quotes?.[0]?.location || "";
 
-// Same normalisation the server uses to verify quotes.
-export function normalizeForMatch(text) {
-  return String(text).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+export const usableQuotes = item => (item.quotes || []).filter(quote => !quote.missing && quote.text?.trim());
+
+export function findPassage(quote, pages = [], location = "") {
+  // Edited text must already mark any omissions, unlike model output where
+  // the server can insert the missing ellipses before displaying a passage.
+  const pieces = quotePieces(quote, false);
+  const preferred = pages.find(page => page.label === location.split(" · ")[0]);
+  for (const page of preferred ? [preferred, ...pages.filter(entry => entry !== preferred)] : pages) {
+    const text = locateQuote(pieces, quoteText(page.text));
+    if (text) return { text, label: page.label };
+  }
+  return null;
 }
 
-// True when the quote appears word-for-word (ignoring case, spacing, punctuation) on one page.
-// Checked sentence by sentence (and across "…"), in order, like the server does at extraction.
-export function quoteInPages(quote, pages) {
-  const pieces = String(quote).split(/\s*(?:…|\.\.\.)\s*|(?<=[.!?])\s+/).map(normalizeForMatch).filter(Boolean);
-  return pieces.length > 0 && pages.some(page => {
-    const text = normalizeForMatch(page.text);
-    let from = 0;
-    return pieces.every(piece => { const at = text.indexOf(piece, from); from = at + piece.length; return at >= 0; });
-  });
-}
+export const quoteInPages = (quote, pages) => Boolean(findPassage(quote, pages));
 
 // Brings a loaded or restored workspace up to the current card/source shape (mutates it).
 export function migrateWorkspace(workspace) {
@@ -111,11 +113,40 @@ export function cleanMeta(input) {
   return Object.fromEntries(Object.entries(meta).filter(([, value]) => value.length));
 }
 
-// PDF document info (Title / Author / CreationDate). Placeholder titles are ignored.
+// A DOI link can be the only metadata on a saved paper. Never send arbitrary
+// URLs, search parameters or fragments to the DOI lookup service.
+export function sourceDoi(source) {
+  const explicit = text(source?.meta?.doi || source?.doi).replace(/^doi:\s*/i, "");
+  if (explicit && !/^https?:/i.test(explicit)) return explicit.split(/[?#]/)[0];
+  for (const url of [explicit, source?.meta?.url, source?.originalUrl, source?.url]) {
+    if (!/^https?:\/\/(?:dx\.)?doi\.org\//i.test(url)) continue;
+    try { return decodeURIComponent(new URL(url).pathname.slice(1)); } catch { /* Invalid URL encoding. */ }
+  }
+  return "";
+}
+
+// Report literal differences. Initials and publication dates can vary
+// legitimately, so a mismatch is a prompt to inspect the record.
+export function compareCitation(source, record) {
+  const saved = { ...cleanMeta(source.meta), doi: sourceDoi(source) };
+  if (!saved.title && !/\.(pdf|txt|md)$|^(\S+\.)?\w+\.\w+\//i.test(source.title)) saved.title = text(source.title);
+  const crossref = cleanMeta(record);
+  const fields = { title: "Title", authors: "Authors", year: "Year", venue: "Venue", doi: "DOI" };
+  const display = value => Array.isArray(value) ? value.join(", ") : value || "";
+  const comparable = value => value.normalize("NFC").toLowerCase().replace(/\.$/, "");
+  return Object.entries(fields).map(([key, label]) => {
+    const local = display(saved[key]);
+    const published = display(crossref[key]);
+    const status = !local || !published ? "incomplete" : comparable(local) === comparable(published) ? "match" : "different";
+    return { key, label, local, published, status };
+  });
+}
+
+// CreationDate can be the day a student printed a copy, even for a much older paper.
 export function pdfInfoMeta(info) {
   if (!info) return {};
   const title = text(info.title ?? info.Title);
-  return cleanMeta({ title: /^(untitled|microsoft word|document\d*$)/i.test(title) ? "" : title, authors: info.author ?? info.Author ?? "", date: info.date ?? info.CreationDate ?? "" });
+  return cleanMeta({ title: /^(untitled|microsoft word|document\d*$)/i.test(title) ? "" : title, authors: info.author ?? info.Author ?? "" });
 }
 
 // Earlier layers win; later layers only fill fields that are still empty.
@@ -176,11 +207,12 @@ export function wordDiff(before, after) {
   return parts;
 }
 
+// Keep decimal measurements intact, including in a final line with no period.
+export const sentencesOf = value => String(value || "").replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+/).filter(Boolean);
+
 // Without AI, each sentence of the hypothesis becomes one guess (at most 5).
 export function sentenceGuesses(hypothesis) {
-  const text = String(hypothesis || "").replace(/\s+/g, " ").trim();
-  const sentences = text.match(/[^.!?]+[.!?]*/g)?.map(sentence => sentence.trim()).filter(Boolean) || [];
-  return sentences.slice(0, 5).map(sentence => ({ guess: sentence, quote: sentence }));
+  return sentencesOf(hypothesis).slice(0, 5).map(sentence => ({ guess: sentence, quote: sentence }));
 }
 
 // ---------- Single-project export / import (Part 10) ----------
@@ -207,11 +239,13 @@ export function remapProjectBundle(bundle, ids) {
     return { ...record, id: `${project.id}:${cardId}`, projectId: project.id, cardId };
   });
   const flip = { a_to_b: "b_to_a", b_to_a: "a_to_b" };
-  const edges = (bundle.edges || []).filter(edge => cardIds.has(edge.a) && cardIds.has(edge.b)).map(edge => {
+  const copyLinks = links => links.filter(edge => edge && cardIds.has(edge.a) && cardIds.has(edge.b)).map(edge => {
     const a = cardIds.get(edge.a), b = cardIds.get(edge.b);
     const swap = a > b; // an edge's `a` is always the lower card id
     return { ...edge, id: `${Math.min(a, b)}|${Math.max(a, b)}`, projectId: project.id, a: swap ? b : a, b: swap ? a : b, aText: swap ? edge.bText : edge.aText, bText: swap ? edge.aText : edge.bText, direction: swap ? flip[edge.direction] || edge.direction : edge.direction };
   });
+  const edges = copyLinks(bundle.edges || []);
+  if (Array.isArray(original.manualConnections)) project.manualConnections = copyLinks(original.manualConnections);
   return { project, texts, embeddings, edges };
 }
 

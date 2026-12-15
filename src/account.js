@@ -5,6 +5,12 @@ import { toast } from "./util.js";
 import { joinWorkspace } from "./records.js";
 import { syncedStores, localOnlyStores, fingerprints, projectFingerprint, planMerge, recordsOf } from "./cloud-merge.js";
 let session = { enabled: false, user: null }, timer, running, paused = false, signingOut = false;
+// Show the correct discovery controls even before a search. serverFetch checks
+// the live session and its permissions again before sending any search terms.
+export function researchAccess() {
+  return { enabled: session.enabled, signedIn: Boolean(session.user),
+    allowed: Boolean(session.user && session.permissions?.search && !session.deleting && !session.eligibilityRequired) };
+}
 let retryDelay = 0; // grows after each failed cloud save that may succeed later
 let conflicts = null; // { ids, titles } while projects changed on two devices wait for the user
 const SAVE_DELAY = 5000; // wait for a pause in editing before uploading

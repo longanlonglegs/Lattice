@@ -10,7 +10,7 @@ async function pdfPages(bytes) {
     for (let pageNo = 1; pageNo <= Math.min(pdf.numPages, 100) && total < MAX_SOURCE_CHARS; pageNo += 1) {
       lastRead = pageNo;
       const page = await pdf.getPage(pageNo);
-      const text = (await page.getTextContent()).items.map(item => item.str).join(" ").replace(/\s+/g, " ").trim();
+      const text = (await page.getTextContent()).items.map(item => item.str + (item.hasEOL ? " " : "")).join("").replace(/\s+/g, " ").trim();
       if (text) { pages.push({ label: `p. ${pageNo}`, text: text.slice(0, MAX_SOURCE_CHARS - total) }); total += text.length; }
     }
     const info = (await pdf.getMetadata().catch(() => null))?.info || {};

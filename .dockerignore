@@ -20,3 +20,4 @@
 !scripts/third-party-notices.cjs
 !scripts/licences/
 !scripts/licences/**
+/dist/

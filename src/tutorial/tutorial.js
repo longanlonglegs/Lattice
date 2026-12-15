@@ -1,14 +1,13 @@
 // The guided tour's engine, and the ways into it: a first-run offer, "Take the tour" in the menu and on the How it
 // works page, and the landing page. The tour itself runs at /?tutorial=1 (see sandbox.js); this module walks
 // through steps.js there, moving the overlay from element to element and doing each step's action on Next.
-import { tutorialMode, tourSeen, markTourSeen, launchTour, leaveTour, takeNewProjectRequest, hasTutorialLeftovers, clearTutorialStore } from "./mode.js";
+import { tutorialMode, sampleMode, launchTour, leaveTour, takeNewProjectRequest, hasTutorialLeftovers, clearTutorialStore } from "./mode.js";
 import { createOverlay, reducedMotion } from "./overlay.js";
 import { steps, chapters } from "./steps.js";
 import { onPipelineChange, pipelineStatus } from "../pipeline.js";
-import { workspace, currentProject } from "../state.js";
+import { currentProject } from "../state.js";
 import { pendingCards } from "../review.js";
 import { openOnboarding } from "../onboarding.js";
-import { toast } from "../util.js";
 
 const STEP_TIMEOUT = 20000; // background work that takes longer than this lets the user carry on anyway
 const resolveTarget = target => typeof target === "function" ? target() : target ? document.querySelector(target) : null;
@@ -16,28 +15,10 @@ const appShell = () => document.querySelector(".app-shell");
 
 export function initTutorial() {
   document.querySelectorAll("[data-tour-launch]").forEach(button => button.addEventListener("click", launchTour));
+  if (sampleMode) return;
   if (tutorialMode) { runTour(); return; }
   if (hasTutorialLeftovers()) clearTutorialStore();
   if (takeNewProjectRequest()) { openOnboarding("create"); return; }
-  if (!tourSeen() && !workspace.projects.length) offerTour();
-}
-
-// ---------- First visit ----------
-
-function offerTour() {
-  const done = () => { markTourSeen(); removeEventListener("keydown", onKey, true); appShell().inert = false; overlay.destroy(); };
-  const onKey = event => { if (event.key === "Escape") { event.preventDefault(); decline(); } };
-  const decline = () => { done(); toast("You can take the tour any time: choose Take the tour in the menu, or on the How it works page."); };
-  const overlay = createOverlay({ onNext: () => { done(); launchTour(); }, onSkip: decline, onExit: decline });
-  overlay.show({
-    title: "New to Lattice?",
-    text: "Take a three-minute guided tour with a practice project. You’ll see every step, from setting up a question to the AI’s read of your evidence. Nothing in it touches your own work.",
-    nextLabel: "Take the tour",
-    skipLabel: "Not now"
-  });
-  appShell().inert = true;
-  addEventListener("keydown", onKey, true);
-  requestAnimationFrame(() => overlay.focus());
 }
 
 // ---------- The tour ----------

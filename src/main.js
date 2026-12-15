@@ -1,6 +1,7 @@
 import { accountId } from "./db.js";
 import { initAccount, saveToCloudSoon } from "./account.js";
 // Entry point: wires up events and opens the first view.
+import { initReport, renderReport } from "./report.js";
 import { initResearch, searchResearchFocus, renderResearchNeeds } from "./research.js";
 import { $, toast } from "./util.js";
 import { initWorkspace, currentProject, saveWorkspace } from "./state.js";
@@ -17,9 +18,9 @@ import { renderInsights, analyzeEvidence } from "./insights.js";
 import { renderSourceLibrary } from "./library.js";
 import { initReviewKeys, requestReview } from "./review.js";
 import { downloadBackup, restoreBackup, deleteWorkspace, exportProject, importProject } from "./privacy.js";
-import { ob, renderOnboarding, openOnboarding, validateObStep, addObText, addObFiles, saveSettings, createProject, deleteProject, focusObStep, clearObError } from "./onboarding.js";
-import { addLocalFile, addPastedText, addUrlSource, receiveBrowserCapture } from "./ingest.js";
-import { tutorialMode } from "./tutorial/mode.js";
+import { ob, openOnboarding, addObText, addObFiles, saveSettings, createProject, deleteProject, clearObError } from "./onboarding.js";
+import { addLocalFile, addPastedText, addUrlSource, receiveBrowserCapture, initSourceTabs } from "./ingest.js";
+import { tutorialMode, sampleMode } from "./tutorial/mode.js";
 import { installTutorialSandbox } from "./tutorial/sandbox.js";
 import { initTutorial } from "./tutorial/tutorial.js";
 
@@ -33,6 +34,7 @@ await initAccount().catch(error => {
   return new Promise(() => {});
 });
 await initWorkspace();
+if (sampleMode) await (await import("./tutorial/sample.js")).openSample();
 // One project toolbar serves every workspace tab and project research view.
 const projectActions = $("#workspace .ws-header-actions");
 projectActions.querySelector("[data-add-evidence]").setAttribute("aria-label", "Add evidence");
@@ -43,6 +45,7 @@ if (!tutorialMode && !location.hash && !accountId && !currentProject() && locati
   if (!welcomed) { location.replace("/landing.html"); await new Promise(() => {}); }
 }
 initResearch();
+initReport();
 document.addEventListener("click", event => {
   const back = event.target.closest("[data-research-back]");
   if (back) { showTab(back.dataset.researchBack); showView("workspace"); return; }
@@ -56,30 +59,38 @@ document.addEventListener("click", event => {
   searchResearchFocus(text, link.dataset.researchFrom || focus || "your project");
 });
 
-let activeTab = "link";
-
-document.querySelectorAll(".source-tab").forEach(tab => tab.addEventListener("click", () => {
-  activeTab = tab.dataset.tab; document.querySelectorAll(".source-tab").forEach(item => item.classList.toggle("selected", item === tab));
-  ["link", "upload", "text"].forEach(name => $("#" + name + "-panel").classList.toggle("hidden", name !== activeTab));
-  $("#origin-picker").classList.toggle("hidden", activeTab === "link");
-}));
+initSourceTabs();
 window.addEventListener("message", event => {
   if (event.origin !== window.location.origin || event.data?.type !== "LATTICE_EXTENSION_CAPTURE") return;
   receiveBrowserCapture(event.data.payload);
 });
 document.addEventListener("click", event => {
+  const control = event.target.closest("[data-project-tab], [data-goto], [data-view], [data-add-evidence]");
+  if (control && !event.defaultPrevented) {
+    if (control.tagName === "A" && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
+    event.preventDefault();
+    const tab = control.dataset.projectTab || control.dataset.goto;
+    if (tab) {
+      showTab(tab);
+      if (currentView !== "workspace" || $("#workspace").classList.contains("hidden")) showView("workspace");
+    } else if (control.dataset.view) showView(control.dataset.view);
+    else if (currentProject()) openDrawer();
+    else openOnboarding("create");
+    return;
+  }
   const open = event.target.closest("[data-open-project]");
   if (open) return openProject(open.dataset.openProject);
   const settings = event.target.closest("[data-project-settings]");
   if (settings) return openOnboarding("edit", settings.dataset.projectSettings);
-  if (event.target.closest("[data-new-project]")) openOnboarding("create");
+  if (event.target.closest("[data-new-project]")) {
+    if (sampleMode) location.assign("/#new");
+    else openOnboarding("create");
+  }
 });
 $("#project-chip").addEventListener("click", () => showView("projects"));
 $("#project-settings").addEventListener("click", () => openOnboarding("edit", currentProject().id));
 $("#projects-search").addEventListener("input", renderProjectsGrid);
 $("#ob-cancel").addEventListener("click", () => showView(currentView));
-$("#ob-next").addEventListener("click", () => { if (!validateObStep(ob.step)) return; ob.step += 1; renderOnboarding(); focusObStep(); });
-$("#ob-back").addEventListener("click", () => { ob.step -= 1; renderOnboarding(); focusObStep(); });
 $("#ob-ack").addEventListener("change", clearObError);
 $("#ob-question").addEventListener("input", clearObError);
 $("#ob-upload").addEventListener("click", () => $("#ob-file").click());
@@ -88,7 +99,6 @@ $("#ob-file").addEventListener("change", event => addObFiles([...event.target.fi
 $("#ob-form").addEventListener("submit", event => { event.preventDefault(); if (ob.mode === "create") createProject(); else saveSettings(); });
 $("#ob-form").addEventListener("keydown", event => { if (event.key === "Enter" && event.target.tagName === "INPUT" && event.target.type !== "checkbox") event.preventDefault(); });
 $("#ob-delete").addEventListener("click", deleteProject);
-document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
 // Under 850 px the sidebar becomes a menu: the ☰ button opens it, and choosing anything (or the backdrop) closes it.
 const setMenu = open => { document.body.classList.toggle("nav-open", open); $("#menu-button").setAttribute("aria-expanded", String(open)); $("#menu-button").setAttribute("aria-label", open ? "Close menu" : "Open menu"); };
 $("#menu-button").addEventListener("click", () => setMenu(!document.body.classList.contains("nav-open")));
@@ -104,9 +114,6 @@ document.addEventListener("click", event => { if (document.body.classList.contai
 document.querySelector(".sidebar").addEventListener("click", event => { if (event.target.closest("button, a")) setMenu(false); });
 $("#brand-home").addEventListener("click", event => { event.preventDefault(); showView("workspace"); });
 $("#how-it-works").addEventListener("click", () => showView("how"));
-document.querySelectorAll("[data-project-tab]").forEach(button => button.addEventListener("click", () => { showTab(button.dataset.projectTab); if (currentView !== "workspace") showView("workspace"); }));
-document.querySelectorAll("[data-goto]").forEach(button => button.addEventListener("click", () => showTab(button.dataset.goto)));
-document.querySelectorAll("[data-add-evidence]").forEach(button => button.addEventListener("click", openDrawer));
 $("#drawer-close").addEventListener("click", closeDrawer);
 $("#evidence-drawer").addEventListener("click", event => { if (event.target === event.currentTarget) closeDrawer(); });
 document.addEventListener("keydown", event => { if (event.key === "Escape") closeDrawer(); });
@@ -128,6 +135,7 @@ window.addEventListener("lattice:workspace-merged", () => {
   resetPipeline(); resetWeb();
   renderProject(); renderProjectNav();
   if (currentView === "projects") renderProjectsGrid();
+  if (currentView === "report") renderReport();
   schedulePipeline();
   toast("Updated with changes from your other device.");
 });
@@ -166,8 +174,8 @@ const [hashView, hashTab] = (window.location.hash.slice(1) || (window.location.p
 renderProject();
 if (currentProject()) showTab(hashTab === "sources" ? "cards" : projectTabs.includes(hashTab) ? hashTab : "web");
 showView(Object.keys(viewSections).filter(view => view !== "onboarding").includes(hashView) ? hashView : "workspace");
-requestReview(); // cards left waiting in an earlier session
-initTutorial(); // the first-run offer, "Take the tour" buttons, or the tour itself
+if (hashView === "new") openOnboarding("create");
+initTutorial();
 
 // Native disclosure keeps occasional canvas controls out of the main toolbar.
 const mapOptions = $("#map-options");

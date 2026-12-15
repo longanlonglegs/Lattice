@@ -12,7 +12,7 @@ import { forgetProject } from "./pipeline.js";
 
 const originSelect = item => `<select class="work-origin" data-work-origin="${item.id}" aria-label="Where is ${escapeHtml(item.title)} from?">${pickableOrigins.map(key => `<option value="${key}" ${key === item.origin ? "selected" : ""}>${origins[key].label}</option>`).join("")}</select>`;
 
-export const ob = { mode: "create", step: 1, projectId: null, colour: "sage", work: [] };
+export const ob = { mode: "create", projectId: null, colour: "sage", work: [] };
 
 const colourName = key => `${key[0].toUpperCase()}${key.slice(1)}`;
 // A radio group: one tab stop (the chosen colour), arrow keys move the choice.
@@ -38,28 +38,11 @@ export function renderWorkList() {
 export function renderOnboarding() {
   const view = $("#onboarding-view");
   view.dataset.mode = ob.mode;
-  view.dataset.obStep = ob.step;
   const create = ob.mode === "create";
-  document.querySelectorAll("#ob-progress [data-ob-index]").forEach(item => {
-    const index = +item.dataset.obIndex;
-    item.classList.toggle("active", index === ob.step);
-    item.classList.toggle("done", index < ob.step);
-    if (index === ob.step) item.setAttribute("aria-current", "step"); else item.removeAttribute("aria-current");
-  });
-  $("#ob-back").classList.toggle("hidden", !create || ob.step === 1);
-  $("#ob-next").classList.toggle("hidden", !create || ob.step === 4);
-  $("#ob-submit").classList.toggle("hidden", create && ob.step !== 4);
   $("#ob-submit").innerHTML = create ? "Create project <span aria-hidden=\"true\">→</span>" : "Save changes";
   // Create stays clickable: if the privacy box isn't ticked, clicking it says so (a disabled button can't explain itself).
   $("#ob-submit").disabled = false;
   clearObError();
-}
-const stepNames = ["Basics", "Research focus", "Your work so far", "Privacy"];
-// After Next or Back: move focus to the new step's heading and announce where the user is.
-export function focusObStep() {
-  if (ob.mode !== "create") return;
-  $(`[data-ob-section="${ob.step}"] h2`)?.focus();
-  $("#ob-step-status").textContent = `Step ${ob.step} of 4: ${stepNames[ob.step - 1]}`;
 }
 export function clearObError() {
   $("#ob-error").textContent = "";
@@ -67,16 +50,13 @@ export function clearObError() {
 }
 export function openOnboarding(mode, projectId = null) {
   ob.mode = mode;
-  ob.step = 1;
+  $('[data-ob-section="3"]').open = false;
   ob.work = [];
   ob.projectId = projectId;
   const project = projectId ? normalizeProject(workspace.projects.find(item => item.id === projectId)) : null;
   const used = new Set(workspace.projects.map(item => item.colour));
   ob.colour = project ? project.colour : colourKeys.find(key => !used.has(key)) || colourKeys[Math.floor(Math.random() * colourKeys.length)];
-  $("#ob-eyebrow").textContent = project ? "Project settings" : "New project";
-  $("#ob-title").textContent = project ? project.title : "Set up your project";
-  $("#ob-privacy-help").textContent = project ? "How data in this project is stored and shared." : "Please read this before you create the project.";
-  $("#ob-lede").textContent = project ? "Update the basics and research focus for this project. Changes save when you click Save changes." : "A few questions so Lattice knows what you’re working on. You can change any of this later from Project settings.";
+  $("#ob-title").textContent = project ? "Project settings" : "Start a project";
   $("#ob-name").value = project ? project.title : "";
   $("#ob-question").value = project ? project.question : "";
   $("#ob-hypothesis").value = project ? project.hypothesis : "";
@@ -91,16 +71,16 @@ export function openOnboarding(mode, projectId = null) {
   $("#ob-cancel").disabled = false;
   renderColourPicker(); renderWorkList(); renderOnboarding();
   showView("onboarding");
-  if (!project) $("#ob-name").focus();
+  $(project ? "#ob-name" : "#ob-question").focus({ preventScroll: true });
 }
-export function validateObStep(step) {
-  if (step === 2 && !$("#ob-question").value.trim()) {
-    $("#ob-error").textContent = "Add a research question to continue. A rough one is fine; you can refine it later.";
+function validateProject() {
+  if (!$("#ob-question").value.trim()) {
+    $("#ob-error").textContent = "Add a research question to continue. You can refine it later.";
     $("#ob-question").setAttribute("aria-invalid", "true");
     $("#ob-question").focus();
     return false;
   }
-  if (step === 3 && $("#ob-work-text").value.trim()) addObText();
+  if ($("#ob-work-text").value.trim()) addObText();
   return true;
 }
 export function addObText() {
@@ -139,14 +119,15 @@ export function saveSettings() {
   if (!project.acknowledgedAt && $("#ob-ack").checked) project.acknowledgedAt = new Date().toISOString();
   recordActivity("setup", "Updated project settings", "", project);
   persist(); renderProject();
-  showView(currentView === "projects" ? "projects" : "workspace");
+  showView(currentView);
   toast("Project settings saved.");
 }
 export async function createProject() {
+  if (!validateProject()) return;
   if (!$("#ob-ack").checked) { $("#ob-error").textContent = "Tick the box above to confirm you’ve read how Lattice handles this project’s data, then create the project."; $("#ob-ack").focus(); return; }
   if (ob.work.some(item => item.status === "reading")) { $("#ob-error").textContent = "A PDF is still being read. Wait for it to finish, then create the project."; return; }
   const now = new Date().toISOString();
-  const project = newProject($("#ob-name").value.trim() || defaultTitle, { colour: ob.colour, question: $("#ob-question").value.trim(), hypothesis: $("#ob-hypothesis").value.trim(), acknowledgedAt: now });
+  const project = newProject($("#ob-name").value.trim() || $("#ob-question").value.trim().slice(0, 120), { colour: ob.colour, question: $("#ob-question").value.trim(), hypothesis: $("#ob-hypothesis").value.trim(), acknowledgedAt: now });
   workspace.projects = workspace.projects.filter(item => !isPristinePlaceholder(normalizeProject(item)));
   workspace.projects.unshift(project);
   workspace.activeId = project.id;
@@ -162,9 +143,9 @@ export async function createProject() {
     const source = { id: crypto.randomUUID(), title: item.title, kind: ownWork ? "work" : item.kind, origin: item.origin, detail: item.kind === "pdf" ? `${plural(item.pages.length, "page")} · ${label.toLowerCase()}` : `${label} · pasted text`, ...(item.kind === "text" ? { capturedText: item.text } : {}), ...(item.info && !ownWork ? { meta: pdfInfoMeta(item.info) } : {}) };
     queueSource(project, source, item.pages, { mode: extractionMode(item.origin), activity: ["import", `Added ${label.toLowerCase()}: ${item.title}`, source.detail] });
   }
-  openProject(project.id);
-  // The web's starting point takes it from here: the question, the hypothesis, and what is being read.
-  toast(`${project.title} is ready.`);
+  openProject(project.id, work.length ? "cards" : "research");
+
+  toast("Project created.");
 }
 
 export function deleteProject() {

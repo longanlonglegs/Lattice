@@ -1,4 +1,4 @@
-import { serverFetch } from "./server-api.js";
+import { bindCitationCheck, lookupCitation, clearCitationCheck } from "./citation-check.js";
 // The project workspace: sources (with their details), activity trail, rendering, and Markdown export.
 import { $, escapeHtml, toast, plural, relativeTime } from "./util.js";
 import { currentProject, saveWorkspace, persist, sourceKind, isOwnWork } from "./state.js";
@@ -9,7 +9,7 @@ import { renderSourceLibrary } from "./library.js";
 import { renderTabs } from "./project-shell.js";
 import { renderHistory } from "./history.js";
 import { originOf } from "./origins.js";
-import { citationLine, cleanMeta, reference } from "./records.js";
+import { citationLine, cleanMeta, reference, sourceDoi, usableQuotes } from "./records.js";
 import { projectEdges } from "./pipeline.js";
 import { describeRelation } from "./relations.js";
 import { icon } from "./icons.js";
@@ -30,21 +30,18 @@ function metaFormHtml(source) {
     ${field("title", "TITLE", meta.title || source.title, true)}
     ${field("authors", "AUTHORS (comma-separated)", (meta.authors || []).join(", "), true)}
     ${field("year", "YEAR", meta.year)}${field("venue", "JOURNAL / VENUE", meta.venue)}
-    ${field("doi", "DOI", meta.doi)}${field("url", "URL", meta.url || source.originalUrl)}
+    ${field("doi", "DOI", sourceDoi(source))}${field("url", "URL", meta.url || source.originalUrl)}
     <div class="meta-form-actions"><button class="ghost-button" type="button" data-meta-doi>Fill from DOI</button><button class="ghost-button" type="button" data-meta-cancel>Cancel</button><button class="primary" type="submit">Save details</button></div>
   </form>`;
 }
 
 async function fillFromDoi(form) {
-  const doi = form.querySelector('[data-meta="doi"]').value.trim();
+  const doi = sourceDoi({ meta: { doi: form.querySelector('[data-meta="doi"]').value } });
   if (!doi) return toast("Enter a DOI first.");
   const button = form.querySelector("[data-meta-doi]");
   button.disabled = true; button.textContent = "Looking up…";
   try {
-    const response = await serverFetch("/api/lookup-doi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ doi }) });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok || !payload.meta) throw new Error(payload.error || "Lattice couldn't look up that DOI");
-    const meta = cleanMeta(payload.meta);
+    const meta = await lookupCitation(doi);
     for (const [name, value] of Object.entries(meta)) form.querySelector(`[data-meta="${name}"]`).value = Array.isArray(value) ? value.join(", ") : value;
     toast("Details filled from Crossref. Check them, then save.");
   } catch (error) {
@@ -62,7 +59,27 @@ export function renderSourceList() {
     const source = sources.find(item => item.id === slot.dataset.sourceDetails);
     if (!source) return;
     const byline = sourceByline(source);
-    slot.innerHTML = `<details class="source-details" ${source.id === editingSourceId ? "open" : ""}><summary>Source details</summary><div class="source-detail-body">${byline ? `<p>${escapeHtml(byline)}</p>` : ""}${source.detail ? `<p>${escapeHtml(source.detail)}</p>` : ""}<div class="source-actions">${isOwnWork(source) ? "" : `<button data-edit-source="${escapeHtml(source.id)}" type="button">Edit details</button>`}<button data-remove-source="${escapeHtml(source.id)}" type="button">Remove source</button></div>${source.id === editingSourceId ? metaFormHtml(source) : ""}</div></details>`;
+    const external = !isOwnWork(source);
+    const editing = source.id === editingSourceId;
+    const id = escapeHtml(source.id);
+    const checkAction = sourceDoi(source)
+      ? '<button type="button" class="citation-action" data-check-citation title="Compare saved details with Crossref using only the DOI">Check citation</button>'
+      : `<button type="button" class="citation-action" data-edit-source="${id}" data-add-doi>Add DOI</button>`;
+    slot.innerHTML = `<div class="source-tools">
+      <details class="source-details" ${editing ? "open" : ""}><summary>Source details</summary>
+        <div class="source-detail-body">
+          ${byline ? `<p>${escapeHtml(byline)}</p>` : ""}
+          ${source.detail ? `<p>${escapeHtml(source.detail)}</p>` : ""}
+          ${editing ? metaFormHtml(source) : `<div class="source-actions">
+            ${external ? `<button data-edit-source="${id}" type="button">Edit details</button>` : ""}
+            <button data-remove-source="${id}" type="button">Remove source</button>
+          </div>`}
+        </div>
+      </details>
+      ${external && !editing ? checkAction : ""}
+    </div>
+    ${external && !editing ? '<div data-citation-result aria-live="polite"></div>' : ""}`;
+    bindCitationCheck(slot, source);
   });
   $("#source-list").querySelectorAll("[data-remove-source]").forEach(button => button.addEventListener("click", () => {
     const linked = project.cards.filter(item => item.sourceId === button.dataset.removeSource).length;
@@ -74,6 +91,7 @@ export function renderSourceList() {
   $("#source-list").querySelectorAll("[data-edit-source]").forEach(button => button.addEventListener("click", () => {
     editingSourceId = editingSourceId === button.dataset.editSource ? null : button.dataset.editSource;
     renderSourceList();
+    if (button.hasAttribute("data-add-doi")) $("#source-list [data-meta=doi]")?.focus();
   }));
   const form = $("#source-list").querySelector("[data-meta-form]");
   if (!form) return;
@@ -83,6 +101,7 @@ export function renderSourceList() {
     event.preventDefault();
     const source = project.sources.find(item => item.id === form.dataset.metaForm);
     const values = Object.fromEntries([...form.querySelectorAll("[data-meta]")].map(input => [input.dataset.meta, input.value]));
+    clearCitationCheck(source);
     source.meta = cleanMeta(values);
     editingSourceId = null;
     project.updatedAt = new Date().toISOString();
@@ -118,7 +137,7 @@ export function renderProject() {
 }
 export function exportMarkdown() {
   const project = currentProject();
-  const records = project.cards.filter(item => item.state === "approved"); // only accepted cards
+  const records = project.cards.filter(item => item.state === "approved" && (item.origin === "hypothesis" || usableQuotes(item).length)); // only accepted cards
   const cardById = new Map(project.cards.map(item => [item.id, item]));
   const edges = projectEdges(project);
   const sourceLine = source => isOwnWork(source) ? `- ${sourceByline(source)}: ${source.title}` : `- ${reference(source.meta, source.title)}${Object.keys(source.meta || {}).length ? "" : ` (${sourceKind(source)}${source.originalUrl ? `, ${source.originalUrl}` : ""})`}`;
@@ -130,7 +149,7 @@ export function exportMarkdown() {
   });
   const cardBlock = item => {
     const relations = relationLines(item);
-    return [`### ${item.claim}`, "", ...item.quotes.flatMap(quote => [`> ${quote.text}`, `> — ${quote.location}`, ""]), originOf(item.origin).label, ...(item.note ? ["", `Note: ${item.note}`] : []), ...(relations.length ? ["", "Relations:", ...relations] : []), ""];
+    return [`### ${item.claim}`, "", ...usableQuotes(item).flatMap(quote => [`> ${quote.text}`, `> — ${quote.location}`, ""]), originOf(item.origin).label, ...(item.note ? ["", `Note: ${item.note}`] : []), ...(relations.length ? ["", "Relations:", ...relations] : []), ""];
   };
   const guesses = records.filter(item => item.origin === "hypothesis" && !item.superseded);
   const versions = project.versions.slice().reverse().flatMap(version => [`### Version ${version.number} · ${new Date(version.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`, "", ...(version.note ? [`Note: ${version.note}`, ""] : []), `Question: ${version.question || "—"}`, "", `Hypothesis: ${version.hypothesis || "—"}`, ""]);

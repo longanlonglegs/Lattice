@@ -2,30 +2,9 @@ const { sendJson, readJson } = require("../json");
 const { MAX_SOURCE_CHARS, MAX_CARDS, MAX_QUOTES } = require("../config");
 const { callOpenAI, cardsSchema } = require("../openai");
 const { contentExtractionPrompt, experimentExtractionPrompt, linkExtractionPrompt } = require("../prompts");
+const { normalizeForMatch, quoteText, quotePieces, locateQuote } = require("../../src/quote-match.js");
 
 const promptByMode = { content: contentExtractionPrompt, link: linkExtractionPrompt, experiment: experimentExtractionPrompt, work: experimentExtractionPrompt };
-
-function normalizeForMatch(text) {
-  return String(text).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
-}
-
-// A quote is checked sentence by sentence: every sentence (or "…"-separated part) must appear
-// word-for-word, in order, on one page, so the model may skip text between them.
-function quotePieces(quote) {
-  return String(quote).split(/\s*(?:…|\.\.\.)\s*|(?<=[.!?])\s+/).map(text => ({ text, norm: normalizeForMatch(text) })).filter(piece => piece.norm);
-}
-// Returns the quote with " … " wherever text was skipped, or null if a piece isn't on the page in order.
-function locateQuote(pieces, pageText) {
-  let from = 0;
-  let quote = "";
-  for (const piece of pieces) {
-    const at = pageText.indexOf(piece.norm, from);
-    if (at < 0) return null;
-    quote += quote ? (at === from ? " " : " … ") + piece.text : piece.text;
-    from = at + piece.norm.length;
-  }
-  return pieces.length ? quote : null;
-}
 
 function capPages(input) {
   const pages = [];
@@ -50,7 +29,7 @@ function capPages(input) {
 // Returns { quote, page } with the quote as found on the page, or null if it isn't there word-for-word.
 function verifiedQuote(item, normalizedPages) {
   const pieces = quotePieces(String(item?.quote || "").replace(/\s+/g, " ").trim());
-  if (pieces.map(piece => piece.norm).join("").length < 20) return null;
+  if (pieces.map(piece => piece.norm).join("").replaceAll(" ", "").length < 20) return null;
   const claimed = normalizedPages.find(page => page.label === item.page);
   const ordered = claimed ? [claimed, ...normalizedPages.filter(page => page !== claimed)] : normalizedPages;
   for (const page of ordered) {
@@ -62,7 +41,7 @@ function verifiedQuote(item, normalizedPages) {
 
 // Keeps each card's quotes that appear word-for-word (up to 3, no repeats); drops cards left with none.
 function verifiedCards(cards, pages) {
-  const normalizedPages = pages.map(page => ({ label: page.label, text: normalizeForMatch(page.text) }));
+  const normalizedPages = pages.map(page => ({ label: page.label, text: quoteText(page.text) }));
   return (cards || []).flatMap(item => {
     if (!String(item?.claim || "").trim()) return [];
     const candidates = Array.isArray(item.quotes) ? item.quotes : [{ quote: item.quote, page: item.page }];

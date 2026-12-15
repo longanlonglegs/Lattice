@@ -1,8 +1,10 @@
 // Whether this page is the guided tour's sandbox, and the small bits of storage the tour uses to find its way back.
 // The tour runs the real app at /?tutorial=1 against its own IndexedDB database with a mock AI server, so the
 // user's projects, account, and cloud sync are never touched.
-export const tutorialMode = Boolean(globalThis.location && new URLSearchParams(globalThis.location.search).has("tutorial"));
-export const tutorialDb = "lattice-tutorial";
+export const schoolPreview = globalThis.document?.documentElement?.hasAttribute?.("data-school-preview") === true;
+export const tutorialMode = schoolPreview || Boolean(globalThis.location && new URLSearchParams(globalThis.location.search).has("tutorial"));
+export const sampleMode = schoolPreview || tutorialMode && new URLSearchParams(globalThis.location.search).has("sample");
+export const tutorialDb = schoolPreview ? "lattice-offline-example" : sampleMode ? "lattice-sample" : "lattice-tutorial";
 
 const keys = { seen: "lattice-tutorial-seen", leftovers: "lattice-tutorial-leftovers", back: "lattice-tutorial-return", start: "lattice-tutorial-new-project" };
 const read = (store, key) => { try { return store.getItem(key); } catch { return null; } };

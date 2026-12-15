@@ -17,9 +17,10 @@ test("cleanMeta normalises names, years, and DOIs and drops empty fields", async
   assert.deepEqual(cleanMeta(null), {});
 });
 
-test("pdfInfoMeta reads Title/Author/CreationDate and ignores placeholder titles", async () => {
+test("pdfInfoMeta keeps title and author without treating file creation as publication", async () => {
   const { pdfInfoMeta } = await load();
-  assert.deepEqual(pdfInfoMeta({ title: "Oxygen and vitamin C", author: "Leila Haddad", date: "D:20210314120000Z" }), { title: "Oxygen and vitamin C", authors: ["Leila Haddad"], year: "2021" });
+  assert.deepEqual(pdfInfoMeta({ title: "Oxygen and vitamin C", author: "Leila Haddad", date: "D:20210314120000Z" }), { title: "Oxygen and vitamin C", authors: ["Leila Haddad"] });
+  assert.deepEqual(pdfInfoMeta({ CreationDate: "D:20260502" }), {});
   assert.deepEqual(pdfInfoMeta({ title: "Microsoft Word - draft.docx", author: "", date: "" }), {});
 });
 

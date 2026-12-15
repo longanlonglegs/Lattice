@@ -3,9 +3,9 @@
 import { $, escapeHtml, plural, toast, confirmDialog } from "../util.js";
 import { currentProject, persist } from "../state.js";
 import { origins, originOf } from "../origins.js";
-import { graphLoaded, pipelineStatus, projectEdges, webCards } from "../pipeline.js";
+import { connectIdeas, graphLoaded, pipelineStatus, projectEdges, webCards } from "../pipeline.js";
 import { relationTypes, dashArray, describeRelation, edgeEnds, shortText, visibleEdges } from "../relations.js";
-import { shortCitation } from "../records.js";
+import { shortCitation, usableQuotes } from "../records.js";
 import { renderAttention, setAttentionOpen } from "./attention.js";
 import { pendingCards, requestReview } from "../review.js";
 import { icon } from "../icons.js";
@@ -63,6 +63,7 @@ function createWeb(project) {
     // attention list keep their own scrolling. Pressing on a card drags the card instead of panning.
     .filter(event => !event.target.closest?.(event.type === "wheel" ? ".web-side, .web-attention" : ".web-card, .web-side, .web-sticky, .web-attention") && (!event.ctrlKey || event.type === "wheel") && !event.button)
     .on("zoom", event => {
+      if (event.sourceEvent) web.fitted = true;
       const { x, y, k } = event.transform;
       $("#web-world").style.transform = `translate(${x}px, ${y}px) scale(${k})`;
       $("#web-zoom-level").textContent = `${Math.round(k * 100)}%`;
@@ -167,6 +168,37 @@ function placeTargets(project) {
     node.home = entry?.hub.id ?? null;
     node.side = entry ? SIDE_ORDER[entry.relation] ?? 1 : 1;
     if (entry) members.get(entry.hub.id).push(node); else loose.push(node);
+  }
+  // Small projects should fit a classroom screen. With one active hypothesis,
+  // keep unrelated cards near it instead of sending them to a distant outer ring.
+  const linkedHubs = hubs.filter(hub => members.get(hub.id).length);
+  if (nodes.length <= 10 && linkedHubs.length <= 1) {
+    const hub = linkedHubs[0] || hubs[0];
+    const rest = nodes.filter(node => node !== hub);
+    const positions = [[-362, 0], [362, 0], [0, -225], [0, 225], [-362, -225], [362, -225], [-362, 225], [362, 225], [0, 450]];
+    if (hub) hub.target = { x: 0, y: 0 };
+    const cols = Math.min(3, Math.ceil(Math.sqrt(rest.length)));
+    const used = new Set();
+    const takeSlot = node => {
+      const order = !node.home ? [6, 7, 4, 5, 3, 2, 0, 1, 8] :
+        node.side === 0 ? [0, 4, 6] : node.side === 2 ? [1, 5, 7] : [2, 3];
+      const index = [...order, ...positions.keys()].find(i => !used.has(i));
+      used.add(index);
+      return positions[index];
+    };
+    rest.sort((a,b) => Number(Boolean(b.home)) - Number(Boolean(a.home))).forEach((node, i) => {
+      const [x,y] = linkedHubs.length ? takeSlot(node) : [(i % cols) * 375, Math.floor(i / cols) * 225];
+      node.target = { x, y };
+    });
+    if (!linkedHubs.length && hub && rest.length) {
+      // A question without links heads a grid of reading notes.
+      hub.target = { x: (cols - 1) * 375 / 2, y: -225 };
+    }
+    if (nodes.length < 4 && innerWidth < 600) {
+      [hub, ...rest].filter(Boolean).forEach((node, index) => { node.target = { x: 0, y: index * 205 }; });
+    }
+    for (const node of hubs) if (!node.pinned) { node.fx = node.target.x; node.fy = node.target.y; }
+    return;
   }
   const clusterOf = node => (isHub(node) ? node.id : node.home);
 
@@ -369,8 +401,8 @@ export function renderWeb() {
   const all = projectEdges(project);
   const hub = id => web.nodes.get(id)?.card.origin === "hypothesis";
   const shown = showAll ? all : visibleEdges(all, hub);
-  const signature = `${showAll}|${shown.map(edge => `${edge.id}:${edge.relation}`).sort().join(",")}`;
-  if (signature !== web.signature) { web.signature = signature; changed = true; }
+  const signature = `${showAll}|${shown.map(edge => `${edge.id}:${edge.relation}:${edge.direction}`).sort().join(",")}`;
+  if (signature !== web.signature) { web.signature = signature; changed = true; web.fitted = false; }
 
   if (changed) {
     web.links = shown.map(edge => ({ edge, ...edgeEnds(edge), source: edgeEnds(edge).from, target: edgeEnds(edge).to }));
@@ -389,7 +421,11 @@ export function renderWeb() {
     web.simulation.force("target-x").initialize(nodes);
     web.simulation.force("target-y").initialize(nodes);
     const settled = nodes.every(node => project.webLayout?.[node.id]) && !web.started;
-    web.simulation.alpha(settled ? 0.08 : 0.6).restart();
+    web.simulation.alpha(settled ? 0.08 : 0.6);
+    // Pre-position a small set before the first paint, avoiding several seconds
+    // of cropped cards while D3 moves them from the original loose layout.
+    if (!web.fitted && nodes.length <= 10) web.simulation.tick(64);
+    web.simulation.restart();
     web.started = true;
   } else {
     const byId = new Map(all.map(edge => [edge.id, edge]));
@@ -397,6 +433,8 @@ export function renderWeb() {
   }
   drawCards();
   drawLinks();
+  // Frame new nodes immediately, including while the simulation is settling.
+  if (changed && !web.fitted) { tick(); fit(false); }
   renderStickies();
   renderLegend();
   renderAttention();
@@ -471,19 +509,23 @@ function drawCards() {
 function bindCard(element, node) {
   const canvas = $("#web-canvas");
   let offset = null;
-  d3.select(element).call(d3.drag().container(() => canvas).subject(event => ({ x: event.x, y: event.y })) // raw pointer; converted to web coordinates below
+  let moved = false;
+  d3.select(element).call(d3.drag().clickDistance(4).container(() => canvas).subject(event => ({ x: event.x, y: event.y })) // raw pointer; converted to web coordinates below
    
     .on("start", event => {
       const [x, y] = d3.zoomTransform(canvas).invert([event.x, event.y]);
-      offset = [node.x - x, node.y - y];
-      if (!event.active) web.simulation.alphaTarget(0.15).restart();
-      node.fx = node.x; node.fy = node.y;
+      offset = [node.x - x, node.y - y, event.x, event.y];
+      moved = false;
     })
     .on("drag", event => {
+      if (!moved && Math.hypot(event.x - offset[2], event.y - offset[3]) < 4) return;
+      if (!moved && !event.active) web.simulation.alphaTarget(0.15).restart();
+      moved = true;
       const [x, y] = d3.zoomTransform(canvas).invert([event.x, event.y]);
       node.fx = x + offset[0]; node.fy = y + offset[1];
     })
     .on("end", event => {
+      if (!moved) return;
       if (!event.active) web.simulation.alphaTarget(0);
       node.pinned = true;
       d3.select(element).classed("pinned", true);
@@ -504,25 +546,8 @@ function bindCard(element, node) {
     d3.select(element).classed("pinned", false);
     web.simulation.alpha(0.3).restart(); savePositions(); renderSide();
   });
-  element.addEventListener("mouseenter", () => { highlight(node.id); hoverSide(node.id); });
-  element.addEventListener("mouseleave", event => { highlight(web.selectedId); hoverSide(null, event); });
-}
-
-// Hovering an idea (in either view) shows it in the side panel; clicking selects it, which keeps it there.
-// Leaving puts the panel straight back to the selected idea (or closes it), unless the pointer went onto the panel
-// itself (a card can sit under it): then it stays while the pointer is on it, and clicking inside it selects that idea.
-let hoverId = null;
-// The idea the side panel shows: the hovered one, else the selected one.
-const shownId = () => (hoverId && web?.nodes.has(hoverId) ? hoverId : web?.selectedId) || null;
-// Rebuilds the panel only when the idea it shows changes, so disclosures opened in it stay open.
-function setHover(id) {
-  const before = shownId();
-  hoverId = id;
-  if (shownId() !== before) renderSide();
-}
-function hoverSide(id, event) {
-  if (!id && $("#web-side").contains(event?.relatedTarget)) return;
-  setHover(id);
+  element.addEventListener("mouseenter", () => highlight(node.id));
+  element.addEventListener("mouseleave", () => highlight(web.selectedId));
 }
 
 function drawLinks() {
@@ -635,11 +660,10 @@ function highlight(id) {
 export function select(id, center = false) {
   if (!web) return;
   web.pair = null;
-  const before = shownId();
-  hoverId = null; // the selection takes over the panel
+  const before = web.selectedId;
   web.selectedId = id;
   highlight(id);
-  if (shownId() !== before) renderSide();
+  if (web.selectedId !== before) renderSide();
   const node = id && web.nodes.get(id);
   if (node && center) d3.select("#web-canvas").transition().duration(450).call(web.zoom.translateTo, node.x, node.y);
 }
@@ -665,14 +689,13 @@ function fit(animate = true, only = null) {
   // Frame the web inside the space the floating chrome leaves: the legend panel on the left, the toolbar along the
   // bottom, and the side panel on the right when zooming to a pair. Below 900px the chrome stacks outside the canvas.
   const floating = width > 900;
-  // The tab island floats over the right edge on wide screens.
-  const left = floating ? 290 : 16, right = (only ? 380 : 24) + (floating ? 96 : 0), top = 24, bottom = floating ? 96 : 24;
+  const left = floating ? 290 : 16, right = only && floating ? 380 : 20, top = 24, bottom = floating ? 96 : 60;
   const usableW = width - left - right, usableH = height - top - bottom;
-  // Never zoom out past the point where card text stops being readable on a projector (about 12px).
-  const MIN_READABLE = web.mode === "nodes" ? 0.15 : floating ? 0.86 : 0.5;
+  // Larger maps focus on one cluster. Small projects show all cards at a glance.
+  const MIN_READABLE = web.mode === "nodes" ? 0.15 : floating ? 0.78 : 0.48;
   let scale = Math.min(1.1, usableW / (x1 - x0), usableH / (y1 - y0));
   let cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  if (!only && scale < MIN_READABLE) {
+  if (!only && scale < MIN_READABLE && (boxes.length > 14 || (width < 600 && scale < 0.32))) {
     // Too big to show whole at a readable size: centre on the biggest cluster, so the first view is full of content.
     const hubs = [...web.nodes.values()].filter(isHub);
     const size = hub => [...web.nodes.values()].filter(node => node.home === hub.id).length;
@@ -680,7 +703,7 @@ function fit(animate = true, only = null) {
     if (biggest) { cx = biggest.x; cy = biggest.y; }
     scale = MIN_READABLE;
   }
-  const transform = d3.zoomIdentity.translate(left + usableW / 2, top + usableH / 2).scale(scale).translate(-cx, -cy);
+  const transform = d3.zoomIdentity.translate(left + usableW / 2, top + usableH / 2).scale(Math.max(0.15, scale)).translate(-cx, -cy);
   const selection = d3.select(canvas);
   (animate ? selection.transition().duration(450) : selection).call(web.zoom.transform, transform);
 }
@@ -704,7 +727,7 @@ function applySearch() {
 function renderSide() {
   const side = $("#web-side");
   if (document.activeElement?.id === "web-note") return; // don't rebuild the panel under someone typing a note
-  const node = shownId() && web.nodes.get(shownId());
+  const node = web.nodes.get(web.selectedId);
   side.classList.toggle("hidden", !node);
   if (!node) return;
   const project = currentProject();
@@ -720,7 +743,7 @@ function renderSide() {
     .map(edge => {
       const { label, otherId } = describeRelation(edge, card.id);
       const other = web.nodes.get(otherId)?.card;
-      return other ? `<li class="${drawn.has(edge.id) ? "" : "undrawn"}"><button type="button" data-web-goto="${escapeHtml(otherId)}"><span class="rel-dot" style="--rel:${relationTypes[edge.relation].colour}"></span><span class="connection-copy"><span class="connection-heading"><b>${escapeHtml(label)}</b><small>${escapeHtml(originOf(other.origin).label)}${drawn.has(edge.id) ? "" : ' · <span class="connection-undrawn">not drawn</span>'}</small></span><span class="connection-preview">${escapeHtml(shortText(other.short || other.claim, 100))}</span></span></button><details class="idea-disclosure connection-explanation"><summary>Why linked?</summary><p>${escapeHtml(edge.rationale)}</p><label class="relation-confidence">AI confidence <meter min="0" max="100" value="${Math.round(edge.confidence * 100)}"></meter><small>${Math.round(edge.confidence * 100)}%</small></label></details></li>` : "";
+      return other ? `<li class="${drawn.has(edge.id) ? "" : "undrawn"}"><button type="button" data-web-goto="${escapeHtml(otherId)}"><span class="rel-dot" style="--rel:${relationTypes[edge.relation].colour}"></span><span class="connection-copy"><span class="connection-heading"><b>${escapeHtml(label)}</b><small>${escapeHtml(originOf(other.origin).label)}${drawn.has(edge.id) ? "" : ' · <span class="connection-undrawn">not drawn</span>'}</small></span><span class="connection-preview">${escapeHtml(shortText(other.short || other.claim, 100))}</span></span></button>${edge.manual ? '<small class="manual-origin">Linked by you</small>' : `<details class="idea-disclosure connection-explanation"><summary>Why linked?</summary><p>${escapeHtml(edge.rationale)}</p><label class="relation-confidence">AI confidence <meter min="0" max="100" value="${Math.round(edge.confidence * 100)}"></meter><small>${Math.round(edge.confidence * 100)}%</small></label></details>`}</li>` : "";
     }).join("");
   side.innerHTML = `
     <button class="drawer-close web-side-close" type="button" aria-label="Close" data-web-close>${icon("close")}</button>
@@ -735,10 +758,12 @@ function renderSide() {
       // The track shows drawn lines solid and the rest faint, so the count never disagrees with what's on the map.
       return count ? `<div style="--rel:${type.colour}"><b>${count}</b><span>${escapeHtml(type.label)}</span><span class="idea-stat-track"><i style="width:${share(onMap)}%"></i><i class="undrawn" style="width:${share(count - onMap)}%"></i></span>${onMap < count ? `<small class="idea-stat-drawn">${onMap} drawn</small>` : ""}</div>` : "";
     }).join("") || '<span class="version-muted">0 connections</span>'}</div>
-    ${card.quotes.length ? `<details class="idea-disclosure"><summary>${icon("library")} Sources <span>${card.quotes.length}</span></summary>${card.quotes.map(quote => `<blockquote>“${escapeHtml(quote.text)}”</blockquote><p class="web-side-location">${escapeHtml(quote.location)}</p>`).join("")}</details>` : ""}
+    ${usableQuotes(card).length ? `<details class="idea-disclosure"><summary>${icon("library")} Sources <span>${usableQuotes(card).length}</span></summary>${usableQuotes(card).map(quote => `<blockquote>“${escapeHtml(quote.text)}”</blockquote><p class="web-side-location">${escapeHtml(quote.location)}</p>`).join("")}</details>` : ""}
     ${relations ? `<details class="idea-disclosure"><summary>${icon("web")} Connections <span>${connected.length}</span></summary>${undrawn ? `<p class="connections-hint">${undrawn} not drawn on the map, to keep it readable. <button class="ins-link" type="button" data-web-draw-all>Draw all</button></p>` : ""}<ul class="web-relations">${relations}</ul></details>` : ""}
+    ${web.nodes.size > 1 ? `<button type="button" class="ins-link map-connect" data-connect>${icon("web")} Connect ideas</button>` : ""}
     <details class="idea-disclosure"><summary>${icon("note")} Note${card.note?.trim() ? " · saved" : ""}</summary><textarea aria-label="Your note" class="web-note" id="web-note" placeholder="Add a note…">${escapeHtml(card.note || "")}</textarea></details>
     <button class="ins-link idea-research" type="button" data-research-query="${escapeHtml(card.claim)}" data-research-from="idea">Find related papers →</button>`;
+  side.querySelector("[data-connect]")?.addEventListener("click", () => openConnection(project, card));
   side.querySelector("[data-web-close]").addEventListener("click", () => select(null));
   side.querySelector("#web-note").addEventListener("input", event => { card.note = event.target.value; persist(); drawCards(); });
   side.querySelectorAll("[data-web-goto]").forEach(button => button.addEventListener("click", () => select(Number(button.dataset.webGoto), true)));
@@ -747,6 +772,54 @@ function renderSide() {
     toggle.checked = true;
     toggle.dispatchEvent(new Event("change"));
   });
+}
+
+// The dialog is independent of the map panel, which can redraw as analysis finishes.
+function openConnection(project, card) {
+  const dialog = document.createElement("dialog");
+  dialog.className = "connection-dialog";
+  dialog.setAttribute("aria-labelledby", "connection-title");
+  const choices = webCards(project).filter(item => item.id !== card.id);
+  const options = choices.map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(originOf(item.origin).short)} · ${escapeHtml(item.short || item.claim)}</option>`).join("");
+  const other = `<label>Choose another idea<select id="connection-choice">${options}</select></label><p id="connection-preview"></p>`;
+  const selected = `<p>${escapeHtml(card.claim)}</p>`;
+  const hypothesis = card.origin === "hypothesis";
+  dialog.innerHTML = `<form><h2 id="connection-title">Connect ideas</h2>
+    ${hypothesis ? other : selected}
+    <label class="sr-only" for="connection-type">Relationship</label>
+    <select id="connection-type">${Object.entries(relationTypes).map(([value, type]) => `<option value="${value}">${type.from}</option>`).join("")}</select>
+    ${hypothesis ? selected : other}
+    <div class="connection-actions"><button class="ins-link" data-remove type="button">Remove link</button><button class="ghost-button" type="button" data-cancel>Cancel</button><button class="primary" type="submit">Save link</button></div></form>`;
+  document.body.append(dialog);
+  const choice = dialog.querySelector("#connection-choice");
+  const relation = dialog.querySelector("#connection-type");
+  const remove = dialog.querySelector("[data-remove]");
+  const ids = () => hypothesis ? [Number(choice.value), card.id] : [card.id, Number(choice.value)];
+  function preview() {
+    const [a, b] = ids();
+    const edge = projectEdges(project).find(item => (item.a === a && item.b === b) || (item.a === b && item.b === a));
+    const linked = choices.find(item => item.id === Number(choice.value));
+    dialog.querySelector("#connection-preview").textContent = linked.claim;
+    relation.value = edge?.relation || "supports";
+    remove.hidden = !edge?.manual;
+  }
+  function save(type) {
+    if (currentProject() !== project || !connectIdeas(project, ...ids(), type)) {
+      dialog.close();
+      toast("The evidence changed. Open the idea again to link it.");
+      return;
+    }
+    persist();
+    dialog.close();
+    toast(type ? "Connection saved." : "Your link was removed.");
+  }
+  choice.addEventListener("change", preview);
+  dialog.querySelector("form").addEventListener("submit", event => { event.preventDefault(); save(relation.value); });
+  dialog.querySelector("[data-cancel]").addEventListener("click", () => dialog.close());
+  remove.addEventListener("click", () => save(null));
+  dialog.addEventListener("close", () => dialog.remove(), { once: true });
+  preview();
+  dialog.showModal();
 }
 
 const lineSwatch = type => `<svg viewBox="0 0 26 10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="${type.colour}" stroke-width="${type.double ? 4 : 2}" stroke-linecap="round"${dashArray(type, 2) ? ` stroke-dasharray="${dashArray(type, 2)}"` : ""}/>${type.double ? `<line x1="1" y1="5" x2="25" y2="5" stroke="#ffffff" stroke-width="1.2"/>` : ""}</svg>`;
@@ -769,16 +842,6 @@ function toggle(set, key) {
 export function initWebControls() {
   // A trackpad pinch arrives as ctrl+wheel; over the web it must never zoom the whole page instead.
   $("#web-stage").addEventListener("wheel", event => { if (event.ctrlKey) event.preventDefault(); }, { passive: false });
-  // A panel opened by hovering stays while the pointer is on it, and closes as soon as it leaves.
-  // (Onto a card, that card's own hover takes over, so the panel doesn't flash closed in between.)
-  $("#web-side").addEventListener("mouseleave", event => { if (!event.relatedTarget?.closest?.(".web-card")) hoverSide(null); });
-  // Clicking inside a hovered idea's panel selects that idea, so it stays open; nothing is redrawn under the click.
-  $("#web-side").addEventListener("pointerdown", () => {
-    if (!web || !hoverId || hoverId === web.selectedId) return;
-    web.selectedId = hoverId;
-    hoverId = null;
-    highlight(web.selectedId);
-  });
   $("#web-search").addEventListener("input", event => { searchTerm = event.target.value; applySearch(); });
   $("#web-search").addEventListener("keydown", event => {
     if (event.key !== "Enter" || !web) return;
@@ -903,7 +966,7 @@ function bindSticky(element) {
 export function webShown() {
   if (!web) { renderWeb(); return; }
   drawCards();
-  if (!web.fitted && web.simulation.alpha() < web.simulation.alphaMin()) { web.fitted = true; fit(false); }
+  if (!web.fitted) fit(false);
   web.simulation.alpha(Math.max(web.simulation.alpha(), 0.1)).restart();
 }
 

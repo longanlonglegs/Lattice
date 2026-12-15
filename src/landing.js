@@ -1,48 +1,15 @@
-// Remember an intentional app entry; a direct marketing-page visit always stays here.
+// A deliberate entry can skip the welcome page next time.
 document.querySelectorAll('a[href^="/#"]').forEach(link => link.addEventListener("click", () => {
-  try { localStorage.setItem("lattice-welcomed", "1"); } catch { /* App links work without storage. */ }
+  try { localStorage.setItem("lattice-welcomed", "1"); } catch { /* The links still work without storage. */ }
 }));
 
-const demo = document.querySelector(".idea-demo");
-const caption = demo?.querySelector("#map-caption");
-const findings = [...(demo?.querySelectorAll(".map-node") || [])];
-const traces = [...(demo?.querySelectorAll(".map-trace") || [])];
-const descriptions = {
-  a: "Paper A connects temperature to the question. Compare it with the other findings.",
-  b: "Paper B adds oxygen as another possible factor to investigate.",
-  c: "Your experiment raises a question about the larger drop on day one.",
-  d: "A new question points to the storage conditions worth checking next."
-};
-const defaultCaption = caption?.textContent || "";
-let selected = null;
-
-function highlight(connection) {
-  if (!demo || !caption) return;
-  if (connection) demo.dataset.active = connection;
-  else delete demo.dataset.active;
-  findings.forEach(node => {
-    const active = node.dataset.connection === connection;
-    node.classList.toggle("is-active", active);
-    node.setAttribute("aria-pressed", String(node.dataset.connection === selected));
+// Keep the visible example and its explanation in sync, including keyboard activation.
+const chapters = document.querySelectorAll("[data-stage]");
+const examples = document.querySelectorAll("[data-example]");
+for (const chapter of chapters) {
+  chapter.querySelector("summary").addEventListener("click", event => {
+    event.preventDefault();
+    for (const item of chapters) item.open = item === chapter;
+    for (const example of examples) example.hidden = example.dataset.example !== chapter.dataset.stage;
   });
-  traces.forEach(trace => trace.classList.toggle("is-active", trace.dataset.connection === connection));
-  caption.textContent = connection ? descriptions[connection] : defaultCaption;
 }
-
-findings.forEach(node => {
-  const connection = node.dataset.connection;
-  node.addEventListener("pointerenter", () => highlight(connection));
-  node.addEventListener("pointerleave", () => highlight(selected));
-  node.addEventListener("focus", () => highlight(connection));
-  node.addEventListener("blur", () => highlight(selected));
-  node.addEventListener("click", () => {
-    selected = selected === connection ? null : connection;
-    highlight(selected);
-  });
-  node.addEventListener("keydown", event => {
-    if (event.key !== "Escape") return;
-    selected = null;
-    highlight(null);
-    node.blur();
-  });
-});

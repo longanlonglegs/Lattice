@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node server/index.js",
+    "preview:school": "node scripts/school-preview.cjs",
     "test": "node --test",
     "lint": "eslint src server test extension demo eslint.config.js scripts",
     "notices": "node scripts/third-party-notices.cjs"
