@@ -2,7 +2,7 @@
 
 Public URL: https://lattice-441375003667.asia-southeast1.run.app
 
-Current live revision (7 December 2026): `lattice-00025-zek`, 100% traffic. Includes the Impeccable audit fixes from `google_stuff` commit `72460b0`; 192 tests and lint passed. [Deployment record](deployments/2026-12-07-audit.md).
+On 15 December 2026, `lattice-school-68537a1` received 100% of production traffic. The school MVP uses `google_stuff` app commit `68537a1`. Lint and 209 tests passed. [Deployment record](deployments/2026-12-15-school.md).
 
 Lattice runs as a Node container, with Google sign-in and private account snapshots in Cloud Storage. Browser-only projects remain in IndexedDB.
 
