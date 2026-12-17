@@ -8,6 +8,7 @@ RUN node scripts/third-party-notices.cjs
 COPY server ./server
 COPY src ./src
 COPY docs/images ./docs/images
+COPY docs/fonts ./docs/fonts
 COPY index.html landing.html privacy.html use.html favicon.svg ./
 # Every stylesheet (policy.css, tutorial.css, ...), so a new one cannot be left out of the image.
 COPY *.css ./

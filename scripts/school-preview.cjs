@@ -6,6 +6,15 @@ const root = path.resolve(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file), "utf8");
 const data = (type, text) => "data:" + type + ";base64," + Buffer.from(text).toString("base64");
 const icon = data("image/svg+xml", read("favicon.svg"));
+// Bundle only our own self-hosted fonts and illustration for offline use.
+const asset = (mime, file) => data(mime, fs.readFileSync(path.join(root, file)));
+const valley = asset("image/jpeg", "docs/images/research-valley.jpg");
+function inlineStyles(file) {
+  return read(file)
+    .replaceAll("url(favicon.svg)", "url(" + icon + ")")
+    .replaceAll("url(/docs/images/research-valley.jpg)", "none")
+    .replace(/url\(\/(docs\/fonts\/[a-z-]+\.woff2)\)/g, (_, font) => "url(" + asset("font/woff2", font) + ")");
+}
 const imports = {};
 function include(file) {
   if (Object.hasOwn(imports, file)) return;
@@ -30,9 +39,7 @@ const hero = read("landing.html").match(/<section class="hero frame"[\s\S]*?<\/s
     <button class="button outline" data-demo-tab="6">Read report</button>
   </div>`)
   .replace(/<p class="fine">[^<]*<\/p>/, '<p class="fine">Fictional sources only. Reload to reset the project.</p>')
-  .replace("/docs/images/bean-study.svg", data("image/svg+xml", read("docs/images/bean-study.svg")))
-  .replace(/<a class="observation" [^>]*>/, '<button class="observation" data-demo-tab="1">')
-  .replace("</a>", "</button>");
+  .replace("/docs/images/research-valley.jpg", valley);
 const welcome = `
   <dialog id="school-welcome" aria-label="Lattice school preview"><div tabindex="-1" autofocus></div></dialog>
   <template id="school-intro">
@@ -40,7 +47,7 @@ const welcome = `
       :host { display: block; font: 400 16px/1.55 var(--font-ui); color: var(--ink); }
       button { cursor: pointer; border: none; font: inherit; text-align: left; }
       .site-header small { font-size: 14px; color: var(--muted); }
-      ${read("landing.css")}
+      ${inlineStyles("landing.css")}
     </style>
     <header class="site-header frame">
       <span class="logo"><img src="${icon}" width="34" height="34" alt="">Lattice</span>
@@ -50,7 +57,7 @@ const welcome = `
   </template>`;
 const css = `
   html[data-school-preview] :is(#sidebar, #brand-peek, #menu-button, #account-button, .topbar-help, #markdown-export, #project-settings, #project-chip b, .topbar .add-evidence, [data-tab="upload"], [data-tour-launch], .source-tabs, #ai-open, .has-tip[data-tip*="Crossref"]) { display: none !important; }
-  html[data-school-preview] .workspace-brand { display: flex; }
+  html[data-school-preview] .topbar .workspace-brand { display: flex; }
   html[data-school-preview] .topbar .project-chip { max-width: 54vw; cursor: default; }
   html[data-school-preview] .project-chip { pointer-events: none; }
   html[data-school-preview] #school-welcome { inset: 0; margin: 0; padding: 0; border: 0; border-radius: 0; max-width: none; max-height: none; width: 100%; height: 100dvh; background: white; overflow: auto; }
@@ -66,7 +73,7 @@ const css = `
   .sample-mode #preview-loading { display: none; }
 `;
 const header = `
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src data: 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; script-src data: 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <style>${css}</style>
   <script type="importmap">${JSON.stringify({ imports })}</script>
 `;
@@ -108,7 +115,7 @@ const html = read("index.html")
   .replace('<base href="/" />', "")
   .replace(/<title>.*?<\/title>/, "<title>Lattice · School preview</title>")
   .replace('href="favicon.svg"', 'href="' + icon + '"')
-  .replace(/<link rel="stylesheet" href="([\w-]+\.css)" \/>/g, (_, file) => "<style>" + read(file).replaceAll("url(favicon.svg)", "url(" + icon + ")") + "</style>")
+  .replace(/<link rel="stylesheet" href="([\w-]+\.css)" \/>/g, (_, file) => "<style>" + inlineStyles(file) + "</style>")
   .replace('<meta charset="UTF-8" />', () => '<meta charset="UTF-8" />' + header)
   .replace("<body>", '<body><p id="preview-loading">Opening the Lattice school preview…</p>')
   .replace(/<script src="node_modules\/d3[\s\S]*?<\/body>/, () => footer + "</body>");

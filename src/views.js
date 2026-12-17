@@ -21,8 +21,15 @@ export function showView(view) {
   if (view !== "onboarding" && window.location.hash !== hash) history.replaceState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
   Object.entries(viewSections).forEach(([name, selector]) => $(selector).classList.toggle("hidden", name !== view));
   document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === (view === "onboarding" ? "projects" : view)));
+  for (const item of document.querySelectorAll("#sidebar .nav-item, #how-it-works")) {
+    if (item.dataset.view === view || (item.id === "how-it-works" && view === "how")) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  }
   const tabs = $(".project-tabs");
-  tabs.classList.toggle("hidden", !currentProject() || !["workspace", "research", "report"].includes(view));
+  // Project links stay in the same positions while browsing the library or projects.
+  // The top bar and mobile tab strip only belong to project pages.
+  tabs.classList.toggle("hidden", !currentProject());
+  tabs.classList.toggle("project-context", Boolean(currentProject()) && ["workspace", "research", "report"].includes(view));
   for (const button of tabs.querySelectorAll(".step")) {
     const active = view === "workspace" ? button.dataset.projectTab === currentTab : button.dataset.view === view;
     button.classList.toggle("active", active);
@@ -42,7 +49,7 @@ export function showView(view) {
 export function updateViewContext(view) {
   const labels = { report: "Report", settings: "Settings / Users", research: "Research", projects: "Projects", onboarding: ob.mode === "create" ? "New project" : "Project settings", workspace: "Workspace", library: "Library", how: "How it works", privacy: "Privacy & data" };
   $("#topbar-view").textContent = labels[view] || "Workspace";
-  const isWorkspace = !$(".project-tabs").classList.contains("hidden");
+  const isWorkspace = $(".project-tabs").classList.contains("project-context");
   $(".topbar").classList.toggle("has-project", isWorkspace);
   $(".topbar .ws-header-actions").classList.toggle("hidden", !isWorkspace);
   $("#project-context").classList.toggle("hidden", !isWorkspace);

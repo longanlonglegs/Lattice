@@ -2,6 +2,28 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 require("fake-indexeddb/auto");
 
+test("handoff exits practice for a clean setup even without a writable session store", async t => {
+  const original = { localStorage: global.localStorage, sessionStorage: global.sessionStorage, location: global.location };
+  t.after(() => {
+    for (const [key, value] of Object.entries(original)) {
+      if (value === undefined) delete global[key];
+      else global[key] = value;
+    }
+  });
+  const visits = [];
+  global.location = { search: "?tutorial=1", replace: url => visits.push(url) };
+  global.localStorage = { setItem() {} };
+  global.sessionStorage = {
+    getItem: () => "#workspace/cards",
+    removeItem() { throw new Error("Unavailable"); },
+    setItem() { throw new Error("Unavailable"); }
+  };
+  const { leaveTour } = await import("../src/tutorial/mode.js?handoff");
+  leaveTour({ newProject: true });
+  leaveTour();
+  assert.deepEqual(visits, ["/#new/tour", "/#workspace/cards"]);
+});
+
 test("practice account setup preserves real account cleanup records and uses separate storage", async t => {
   const reads = [], removed = [], requests = [];
   const original = { window: global.window, document: global.document, localStorage: global.localStorage, location: global.location, fetch: global.fetch };

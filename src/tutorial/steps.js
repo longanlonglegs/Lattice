@@ -37,10 +37,13 @@ export const steps = [
   {
     chapter: 0,
     prepare: () => showView("projects"),
-    title: "Welcome to Lattice",
-    text: "Let’s walk through Lattice with a practice project about bean plants and sunlight. Your own projects aren’t touched, and the AI’s answers are written in advance, so nothing is sent anywhere. It takes about three minutes.",
-    nextLabel: "Start the tour",
-    keys: "Press <kbd>Esc</kbd> at any time to leave the tour."
+    title: "Which bean grew taller?",
+    text: "Two seedlings, the same water and three weeks to grow. Pick one to see the result.",
+    prediction: true,
+    nextLabel: "Follow the evidence",
+    altLabel: "Skip to setup",
+    skipLabel: false,
+    keys: "3-minute practice project · Fictional data and AI responses"
   },
 
   // ---------- Set up a project ----------
@@ -141,7 +144,7 @@ export const steps = [
     target: "#web-canvas",
     pointing: false,
     title: "Lattice connects your ideas",
-    text: "Each idea is compared with your guesses (the dark cards) and with similar ideas from other sources. The AI decides whether one supports, contradicts, refines, repeats or explains the other, and the legend above shows which line is which.",
+    text: "Dark cards show your hypotheses. The lines show how the AI thinks each finding relates to them and to other findings. Open Layers to see what each line means or hide a type of connection.",
     wait: true,
     busy: "Connecting your ideas…",
     until: ctx => ctx.settled("evidence")
@@ -269,8 +272,8 @@ export const steps = [
   {
     chapter: 8,
     final: true,
-    title: "That’s the whole loop",
-    text: "A question and a guess, evidence checked against its quotes, a map of how ideas relate, an AI read, and a better hypothesis. Sign in from the person icon to sync across devices, print or download your draft in Report, and replay this tour from the ? button or the menu.",
+    title: "Ready for your own question?",
+    text: "You followed a question from two seedlings to a cited report. Start fresh with your own question and choose a paper or bring your notes. The practice data stays here.",
     nextLabel: "Start my own project",
     altLabel: "Keep exploring",
     skipLabel: false

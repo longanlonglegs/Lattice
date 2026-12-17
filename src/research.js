@@ -88,8 +88,13 @@ export function renderResearchNeeds() {
 }
 
 function renderControls() {
+  const project = currentProject();
+  const first = !tutorialMode && project?.question && !project.sources.length && !submitted && mode !== "offline";
+  $("#first-paper").hidden = !first;
+  $("#first-paper p").textContent = first ? project.question : "";
+  $("#research-title").textContent = first ? "Find your first paper" : "Find papers";
   const connected = mode === "connected";
-  if (tutorialMode) input().placeholder = "Search sample papers, e.g. shade";
+  if (tutorialMode) input().placeholder = "Try “shade”";
   const submit = $("#research-submit");
   const label = mode === "external" ? "Google Scholar" : "Search";
   submit.innerHTML = mode === "external" ? `${label} ${icon("external")}` : label;
@@ -135,12 +140,12 @@ function renderPapers() {
     const byline = authors.slice(0, 3).join(", ") + (authors.length > 3 ? " et al." : "");
     const title = escapeHtml(paper.title);
     const heading = tutorialMode ? title : `<a href="${escapeHtml(paper.url)}" target="_blank" rel="noopener noreferrer">${title} ${icon("external")}</a>`;
-    const meta = [paper.year, paper.venue].filter(Boolean).join(" · ");
+    const meta = [byline, paper.year, paper.venue].filter(Boolean).join(" · ");
     const button = saved ? `<button class="research-add is-saved" type="button" data-goto="cards">${icon("check")} In evidence</button>` :
       `<button class="research-add" type="button" data-research-add="${index}" aria-label="Add to evidence, ${title}">${icon("plus")} Add</button>`;
     return `<article class="research-paper"><div class="research-paper-body">
-      ${meta ? `<p class="research-paper-meta">${escapeHtml(meta)}</p>` : ""}<h3>${heading}</h3>
-      ${byline ? `<p class="research-authors">${escapeHtml(byline)}</p>` : ""}
+      <h3>${heading}</h3>
+      ${meta ? `<p class="research-paper-meta">${escapeHtml(meta)}</p>` : ""}
       ${paper.reason ? `<p class="research-reason">${escapeHtml(paper.reason)}</p>` : ""}
       ${paper.abstract ? `<details><summary>Abstract</summary><p>${escapeHtml(paper.abstract)}</p></details>` : ""}
     </div>${currentProject() ? button : ""}</article>`;

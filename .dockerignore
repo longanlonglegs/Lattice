@@ -9,6 +9,8 @@
 !docs/
 !docs/images/
 !docs/images/**
+!docs/fonts/
+!docs/fonts/**
 !index.html
 !landing.html
 !favicon.svg

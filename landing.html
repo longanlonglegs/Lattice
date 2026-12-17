@@ -4,99 +4,125 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lattice — From first paper to final report</title>
-  <meta name="description" content="A research workspace for students. Find papers, compare findings and write a report you can trace back to your sources.">
+  <meta name="description" content="A research workspace for students. Find papers, connect evidence and build a report you can trace back to your sources.">
   <meta property="og:title" content="Lattice — From first paper to final report">
   <meta property="og:description" content="Explore a sample project or start with your own research question.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#fdfbf4">
   <link rel="icon" href="/favicon.svg">
+  <link rel="preload" href="/docs/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/docs/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/tokens.css">
   <link rel="stylesheet" href="/landing.css">
   <script type="module" src="/src/landing.js"></script>
 </head>
 <body>
   <header class="site-header frame">
-    <a class="logo" href="/landing.html"><img src="/favicon.svg" width="34" height="34" alt="">Lattice</a>
-    <nav aria-label="Main">
+    <a class="logo" href="/landing.html"><img src="/favicon.svg" width="35" height="35" alt="">Lattice</a>
+    <nav id="landing-nav" aria-label="Main">
       <a href="#how">How it works</a>
+      <a href="/?tutorial=1&amp;sample=1#workspace/web">Sample project</a>
       <a href="/privacy.html">Privacy</a>
-      <a class="button outline" href="/#projects">Open workspace <span aria-hidden="true">↗</span></a>
     </nav>
+    <a class="button enter" href="/#projects">Open workspace <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 15.5l11-11m-10 0h10v10"/></svg></a>
+    <button class="mobile-links" type="button" aria-label="Show navigation" aria-controls="landing-nav" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7h16M2 13h16"/></svg></button>
   </header>
   <main>
     <section class="hero frame" aria-labelledby="intro">
-      <div class="hero-copy">
-        <h1 id="intro">From first paper<br>to <span>final report.</span></h1>
-        <p>Find papers, compare findings and build a report in one place. Trace each finding back to the passage it came from.</p>
-        <div class="actions">
-          <a class="button solid" href="/#new">Start a project <span aria-hidden="true">→</span></a>
-          <a class="button outline" href="/?tutorial=1&amp;sample=1#workspace/web"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h5l2 2h7V16H3zM4.5 5.5V3.8H10l1.6 1.7H16v2"/></svg>Explore sample</a>
-        </div>
-        <p class="fine">No account needed to get started.</p>
+      <img class="panorama" src="/docs/images/research-valley.jpg" alt="" fetchpriority="high" width="2048" height="683">
+      <div class="flight">
+        <svg viewBox="0 0 350 236" fill="none" aria-hidden="true">
+        <defs>
+          <path id="flight-route" d="M3 225C49 218 132 183 137 135C142 84 83 97 104 134C125 171 214 126 279 53"/>
+          <mask id="flight-ink" maskUnits="userSpaceOnUse" x="-4" y="0" width="360" height="245">
+            <use href="#flight-route" stroke="white" stroke-width="5"/>
+          </mask>
+        </defs>
+        <use class="trail" href="#flight-route" mask="url(#flight-ink)"/>
+        <g class="plane">
+          <path d="M251 39 336 9 292 82 286 55Z" fill="#ff6533"/>
+          <path d="m286 55-7 16-5-23 62-39Z" fill="#c03715"/>
+          <path d="m251 39 85-30-62 39Z" fill="#ff9255"/>
+          <path d="m279 71 7-16 4 12Z" fill="#962610"/>
+        </g>
+        </svg>
+        <button class="fly-again" hidden type="button" aria-label="Replay the paper plane flight" title="Fly again"></button>
       </div>
-      <figure class="plate">
-        <div class="figure-title"><span>Fig. 01</span><i>Phaseolus vulgaris</i></div>
-        <img class="plant" src="/docs/images/bean-study.svg" width="560" height="520" alt="Botanical illustration of a bean plant, the subject of the sample research project.">
-        <a class="observation" href="/?tutorial=1&amp;sample=1#workspace/history">
-          <span class="note-label"><i></i> Sample question <span aria-hidden="true">↗</span></span>
-          <strong>Do bean plants grow taller when they get more sunlight?</strong>
-        </a>
-      </figure>
+      <svg class="birds" aria-hidden="true" viewBox="0 0 156 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M48 29q11-4 18 5 4-10 16-11"/>
+        <path d="M3 62q10-1 14 6 4-7 11-7"/>
+        <path d="M91 84q6-3 11 2 2-6 9-8"/>
+      </svg>
+      <div class="hero-copy">
+        <h1 id="intro">From first paper<br>to <em>final report.</em></h1>
+        <p>Find papers, connect evidence and write a report you can trace back to your sources.</p>
+        <div class="actions">
+          <a class="button solid" href="/#new">Start a project <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
+          <a class="button outline" href="/?tutorial=1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 3 11 7-11 7Z"/></svg>Take the tour</a>
+        </div>
+        <p class="fine">3-minute tour · No account needed</p>
+      </div>
     </section>
     <section id="how" class="walkthrough">
-      <div class="frame">
-        <h2>Follow a finding through Lattice.</h2>
-        <div class="study">
-          <div class="chapters">
-            <details open data-stage="find">
-              <summary><span>01</span>Find a paper</summary>
-              <p>Start with a question. Search for papers or upload a reading you already have.</p>
-            </details>
-            <details data-stage="compare">
-              <summary><span>02</span>Check the evidence</summary>
-              <p>Compare a claim with its original passage. Put it alongside your own results to see what disagrees and what still needs testing.</p>
-            </details>
-            <details data-stage="write">
-              <summary><span>03</span>Build your report</summary>
-              <p>Bring reviewed findings and numbered references into a draft. Write your methods and conclusion, then print or download it.</p>
-            </details>
+      <div class="frame study">
+        <div class="chapters">
+          <h2>Follow the <em>evidence.</em></h2>
+          <details open data-stage="find">
+            <summary><span>01</span>Find a paper</summary>
+            <p>Search by topic or start with a paper you already have. Lattice suggests what to read next based on your question and sources.</p>
+          </details>
+          <details data-stage="compare">
+            <summary><span>02</span>Check the evidence</summary>
+            <p>Trace a claim to its original passage, compare it with your results and see where the evidence disagrees.</p>
+          </details>
+          <details data-stage="write">
+            <summary><span>03</span>Build your report</summary>
+            <p>Bring the findings you approved into a draft with numbered references. Add your methods and conclusion, then print or download it.</p>
+          </details>
+        </div>
+        <div class="example" role="region" aria-label="Sample research journey">
+          <div class="example-page" aria-live="polite" aria-atomic="true">
+          <article data-example="find">
+            <div class="example-label">Research <span>Fictional study</span></div>
+            <h3>Light level and growth of common bean seedlings</h3>
+            <p class="byline">Maya Rivera &amp; Lin Chen · 2020</p>
+            <blockquote>We grew 60 bean seedlings under three light levels for four weeks. <mark>Plants in full sun were on average 40% taller after four weeks than plants in partial shade.</mark></blockquote>
+            <a href="/?tutorial=1&amp;sample=1#research">Explore sample research</a>
+          </article>
+          <article data-example="compare" hidden>
+            <div class="example-label">Insights <span>Sample project</span></div>
+            <h3>Does taller mean healthier?</h3>
+            <p><b>Paper</b> Plants in full sun grew taller than those in partial shade after four weeks.</p>
+            <p><b>Experiment</b> The plant in darkness grew taller after three weeks, but its stem was weak.</p>
+            <a href="/?tutorial=1&amp;sample=1#workspace/insights">Compare the findings</a>
+          </article>
+          <article data-example="write" hidden>
+            <div class="example-label">Report <span>Sample project</span></div>
+            <h3>Sunlight and bean plants</h3>
+            <p><b>Finding</b> Bean plants in full sun grew about 40% taller over four weeks than plants in partial shade. <button class="cite" type="button" title="Show the original passage" aria-label="Show the original passage for citation 1" aria-expanded="false" aria-controls="passage">[1]</button></p>
+            <blockquote id="passage" hidden><mark>Plants in full sun were on average 40% taller after four weeks than plants in partial shade.</mark></blockquote>
+            <p class="reference">[1] Rivera &amp; Chen (2020). Light level and growth of common bean seedlings. Fictional study.</p>
+            <a href="/?tutorial=1&amp;sample=1#report">Read the sample report</a>
+          </article>
           </div>
-          <div class="example" aria-live="polite">
-            <article data-example="find">
-              <div class="example-label">Research <span>Practice paper</span></div>
-              <h3>Light level and growth of common bean seedlings</h3>
-              <p class="byline">Maya Rivera &amp; Lin Chen · 2020 · Fictional study</p>
-              <blockquote>We grew 60 bean seedlings under three light levels for four weeks. <mark>Plants in full sun were on average 40% taller after four weeks than plants in partial shade.</mark></blockquote>
-              <a href="/?tutorial=1&amp;sample=1#research">Explore sample research <span aria-hidden="true">→</span></a>
-            </article>
-            <article data-example="compare" hidden>
-              <div class="example-label">Insights <span>Sample project</span></div>
-              <h3>Does taller mean healthier?</h3>
-              <p><b>Paper</b> Plants in full sun grew taller than those in partial shade after four weeks.</p>
-              <p><b>Experiment</b> The plant in darkness grew taller after three weeks, but its stem was weak.</p>
-              <a href="/?tutorial=1&amp;sample=1#workspace/insights">Compare the findings <span aria-hidden="true">→</span></a>
-            </article>
-            <article data-example="write" hidden>
-              <div class="example-label">Report <span>Sample project</span></div>
-              <h3>Sunlight and bean plants</h3>
-              <p><b>Finding</b> Bean plants in full sun grew about 40% taller over four weeks than plants in partial shade. <sup>[1]</sup></p>
-              <p class="reference">[1] Rivera &amp; Chen (2020). Light level and growth of common bean seedlings. Fictional study.</p>
-              <a href="/?tutorial=1&amp;sample=1#report">Read the sample report <span aria-hidden="true">→</span></a>
-            </article>
+          <div class="page-controls" hidden>
+            <button type="button" data-offset="-1" aria-label="Previous example"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3l6-6m-6 6 6 6"/></svg></button>
+            <div class="page-steps" aria-hidden="true"><i></i><i></i><i></i></div>
+            <button type="button" data-offset="1" aria-label="Next example"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14l-6-6m6 6-6 6"/></svg></button>
           </div>
         </div>
       </div>
     </section>
     <section class="privacy frame">
-      <h2>Your work stays <br>in your hands.</h2>
+      <h2>Your work stays<br>in <em>your hands.<svg viewBox="0 0 300 22" fill="none" aria-hidden="true"><path d="M5 17C66 5 201 0 295 9" stroke="#ff7943" stroke-linecap="round" stroke-width="4" pathLength="1"/></svg></em></h2>
       <div>
-        <p>Start on this device. Sign in to choose whether to use cloud saving, paper discovery or AI assistance. You decide which findings belong in your report.</p>
+        <p>Start on this device. Sign in to choose whether to use cloud saving, paper discovery or AI assistance.</p>
         <p>For ages 13 and up. If you’re under 18, get a parent or guardian’s permission before using Lattice.</p>
-        <a href="/privacy.html">How your data is handled <span aria-hidden="true">→</span></a>
+        <a href="/privacy.html">How your data is handled</a>
       </div>
     </section>
   </main>
   <footer class="frame">
-    <a class="logo" href="/landing.html"><img src="/favicon.svg" width="26" height="26" alt="">Lattice</a>
+    <a class="logo" href="/landing.html"><img src="/favicon.svg" width="28" height="28" alt="">Lattice</a>
     <nav aria-label="Resources">
       <a href="/#how">Quick start</a><a href="/privacy.html">Privacy</a><a href="/use.html">Safe use</a><a href="/THIRD_PARTY_NOTICES.txt">Licences</a>
     </nav>

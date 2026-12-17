@@ -22,6 +22,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- veil (no target) and spotlight (a target) ---------- */
 .veil { position: absolute; inset: 0; background: var(--scrim-tour); opacity: 0; transition: opacity .45s ease; }
 .root.active:not(.has-target) .veil { opacity: 1; pointer-events: auto; }
+.veil::before {
+  content:""; position:absolute; inset:0; opacity:0; transition:opacity .24s ease-out;
+  background: #fdfbf4 url(/docs/images/research-valley.jpg) center bottom / max(100%, 970px) auto no-repeat;
+}
+.root.centered .veil, .root.centered .veil::before { opacity:1; transition:none; }
 .spot {
   position: absolute; left: 0; top: 0; border-radius: var(--radius-lg);
   box-shadow: 0 0 0 200vmax var(--scrim-tour);
@@ -73,7 +78,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-overlay);
 }
 .card:focus { outline: none; }
-.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card:focus-visible:not(:has(.prediction:not([hidden]))) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .b-head { display: flex; align-items: center; gap: 8px; }
 .mark { flex: none; width: 24px; height: 24px; border-radius: var(--radius-sm); display: grid; place-items: center; background: var(--ink); color: var(--card); }
 .mark svg { width: 18px; height: 18px; }
@@ -114,8 +119,31 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .b-keys { margin: 10px 0 0; font-size: var(--type-caption, 12px); color: var(--muted); }
 .b-keys:empty { display: none; }
 kbd { font: 500 var(--type-caption, 12px) var(--font-mono); padding: 1px 5px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: var(--radius-xs); background: var(--field); color: var(--ink-soft); }
-.root.centered .bubble { width: 420px; }
-.root.centered .b-title { font-size: var(--type-page, 28px); line-height: 1.25; letter-spacing: -.02em; }
+.root.centered .bubble { width: 446px; }
+.root.centered .card { padding: clamp(16px, 4vw, 24px); border-radius: 18px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+.root.centered .b-title { margin-top: 20px; font-size: clamp(22px, 5vw, 27px); line-height: 1.18; letter-spacing: -.035em; }
+.root.centered .b-text { margin-top: 10px; text-wrap: pretty; }
+.root.centered .b-actions { margin-top: 20px; flex-wrap: wrap; }
+.root.centered .btn { min-height: 40px; }
+.root.centered .b-keys { margin-top: 14px; text-align: center; }
+.root.centered .banner { display: none; }
+.prediction { margin-top: 18px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.prediction button {
+  display: grid; justify-items: center; gap: 4px; padding: 10px 4px;
+  background: var(--accent-tint); border: 1px solid var(--accent-line); border-radius: 12px;
+  font-size: 13px; font-weight: 550; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.prediction button:last-child { background: var(--raised); border-color: var(--line); }
+.prediction button:is(:hover,:focus-visible,[aria-pressed=true]) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.prediction svg { width: 100%; height: clamp(65px, 13vh, 112px); }
+.prediction .seedling { transform-origin: 70px 88px; }
+.prediction.revealed .seedling { transform: scaleY(1.3); }
+.prediction.revealed button:last-child .seedling { transform: scaleY(1.73); color: #948235; }
+@media (prefers-reduced-motion: no-preference) {
+  .prediction .seedling { transition: transform .48s cubic-bezier(.22,.75,.18,1), color .4s; }
+  .root.centered .card { animation: arrive .32s cubic-bezier(.22,.75,.18,1); }
+  @keyframes arrive { from { transform: translateY(10px); opacity: .35; } }
+}
 
 /* ---------- burst ---------- */
 .fx { position: absolute; inset: 0; }
@@ -144,12 +172,14 @@ kbd { font: 500 var(--type-caption, 12px) var(--font-mono); padding: 1px 5px; bo
 
 @media (prefers-reduced-motion: reduce) {
   .ring-inner, .pulse, .border::before, .cursor-inner, .tap-ring, .mark .node, .b-wait svg { animation: none !important; }
-  .bubble-pop, .spot, .ring, .veil, .cursor { transition: none !important; }
+  .bubble-pop, .spot, .ring, .veil, .veil::before, .cursor, .b-progress i { transition: none !important; }
   .bubble.nudge .bubble-pop { animation: none; }
 }
 @media (max-width: 1240px) and (min-width: 641px) { .banner .more { display: none; } }
 @media (max-width: 640px) {
-  .root.centered .b-title { font-size: var(--type-heading, 16px); }
+  .root.centered .b-actions .spacer { display: none; }
+  .root.centered .b-actions .btn { padding-inline: 8px; flex: 1 1 auto; }
+  .root.centered .b-keys { font-size: 11px; }
   .banner { top: auto; bottom: 8px; white-space: normal; width: calc(100vw - 16px); }
   .banner span { flex: 1; }
 }
@@ -158,6 +188,23 @@ kbd { font: 500 var(--type-caption, 12px) var(--font-mono); padding: 1px 5px; bo
 const MARK = `<svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M11 7.5V24h12"/><path d="M11 15.5 21.5 10" opacity=".55"/></g><g fill="currentColor"><circle cx="11" cy="7.5" r="2.4"/><circle cx="11" cy="15.5" r="2.2"/><circle cx="11" cy="24" r="2.4"/><circle cx="23" cy="24" r="2.4"/></g><circle class="node" cx="21.5" cy="10" r="2.9"/></svg>`;
 const CLOSE = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>`;
 const SPIN = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 1-6.5 6.5"/></svg>`;
+
+// The practice notebook measures 18 cm and 24 cm. The two stems start level
+// and grow to that same 3:4 ratio when the reader makes a prediction.
+const plant = (place, height, light) => `
+  <button type="button" data-height="${height}" aria-pressed="false">
+    <svg viewBox="0 0 140 116" aria-hidden="true">
+      ${light ? '<circle cx="106" cy="22" r="11" fill="#ff9d44"/><path d="M28 4v95M24 43h92M112 4v95" stroke="#ccd6fd" stroke-width="2" fill="none"/>'
+        : '<path d="M27 100V7h86v93M35 100V15h70v85" stroke="#d6d8df" stroke-width="2" fill="none"/>'}
+      <path d="M14 100h112" stroke="#a2a7ba" stroke-width="2" stroke-linecap="round"/>
+      <g class="seedling" color="#26705c" fill="currentColor">
+        <path d="M70 88Q67 71 71 57" stroke="currentColor" stroke-width="3" fill="none"/>
+        <path d="M71 61Q71 43 91 44Q89 60 71 61M70 68Q54 68 47 52Q67 50 70 68M69 77Q75 63 88 66Q85 78 69 77"/>
+      </g>
+      <path d="M54 80h32l-4 20H58Z" fill="#ce4e27"/><rect x="51" y="77" width="38" height="7" rx="2" fill="#ff7743"/>
+    </svg>
+    <span>${place}<b></b></span>
+  </button>`;
 
 const HTML = `
 <div class="root">
@@ -173,6 +220,9 @@ const HTML = `
       <h2 class="b-title" id="tour-title"></h2>
       <p class="b-text" aria-hidden="true"><span class="b-ghost"></span><span class="b-typed"></span></p>
       <p class="sr" id="tour-desc"></p>
+      <div class="prediction" role="group" aria-labelledby="tour-title" hidden>
+        ${plant("Windowsill", 18, true)}${plant("Cupboard", 24, false)}
+      </div>
       <p class="b-wait" role="status" hidden>${SPIN}<span></span></p>
       <div class="b-progress" aria-hidden="true"><i></i></div>
       <div class="b-actions"><button class="link b-skip" type="button"></button><span class="spacer"></span><button class="btn ghost b-alt" type="button" hidden></button><button class="btn primary b-next" type="button"></button></div>
@@ -256,6 +306,22 @@ export function createOverlay({ onNext, onAlt, onSkip, onExit }) {
   skip.addEventListener("click", () => onSkip());
   $(".b-close").addEventListener("click", () => onSkip());
   $(".b-exit").addEventListener("click", () => onExit());
+  const prediction = $(".prediction");
+  for (const option of prediction.querySelectorAll("button")) {
+    option.addEventListener("click", () => {
+      if (prediction.classList.contains("revealed")) return;
+      prediction.classList.add("revealed");
+      for (const plant of prediction.querySelectorAll("button")) {
+        plant.setAttribute("aria-pressed", String(plant === option));
+        plant.setAttribute("aria-disabled", "true");
+        plant.querySelector("b").textContent = ` · ${plant.dataset.height} cm`;
+      }
+      const response = option.dataset.height === "24" ? "You got it." : "A surprise!";
+      type(`${response} The cupboard bean grew taller, but its leaves were pale. Does taller mean healthier?`);
+      live.textContent = `Windowsill 18 cm. Cupboard 24 cm. ${typed.textContent}`;
+      next.focus({ preventScroll: true });
+    });
+  }
 
   // ---------- animation loop ----------
   let raf = 0, last = 0;
@@ -290,8 +356,8 @@ export function createOverlay({ onNext, onAlt, onSkip, onExit }) {
   function step(dt, now) {
     const width = bubble.offsetWidth, height = bubble.offsetHeight;
     if (!state.getTarget) {
-      setSide(innerWidth < 640 ? "sheet" : "center");
-      const x = (innerWidth - width) / 2, y = innerWidth < 640 ? innerHeight - height - 12 - sheetInset() : Math.max(14, (innerHeight - height) / 2);
+      setSide("center");
+      const x = (innerWidth - width) / 2, y = Math.max(14, (innerHeight - height) / 2);
       moveBubble(x, y, dt);
       return;
     }
@@ -412,6 +478,8 @@ export function createOverlay({ onNext, onAlt, onSkip, onExit }) {
       $(".b-step").textContent = view.step || "";
       $(".b-chapter").textContent = view.chapter || "";
       $(".b-title").textContent = view.title || "";
+      prediction.hidden = !view.prediction;
+      card.scrollTop = 0;
       $(".b-progress i").style.width = `${Math.round((view.progress || 0) * 100)}%`;
       $(".b-progress").hidden = view.progress == null;
       next.textContent = view.nextLabel || "Next";
@@ -431,7 +499,7 @@ export function createOverlay({ onNext, onAlt, onSkip, onExit }) {
       wait.querySelector("span").textContent = label;
       next.setAttribute("aria-disabled", String(on));
     },
-    focus() { (next.getAttribute("aria-disabled") === "true" ? card : next).focus({ preventScroll: true }); },
+    focus() { (next.getAttribute("aria-disabled") === "true" || !prediction.hidden ? card : next).focus({ preventScroll: true }); },
     success() { root.classList.add("success"); cursor.classList.remove("tap"); burst(); },
     nudge(message) {
       bubble.classList.remove("nudge"); void bubble.offsetWidth; bubble.classList.add("nudge");
@@ -440,6 +508,7 @@ export function createOverlay({ onNext, onAlt, onSkip, onExit }) {
     hide() {
       root.classList.remove("active", "has-target", "lost", "success", "centered");
       bubble.classList.remove("show");
+      $(".b-exit").textContent = "Start my own project";
       state.getTarget = null; state.target = null; state.cur.shown = false; state.bub.init = false;
       stop();
     },

@@ -1,5 +1,12 @@
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/docs/fonts/inter.woff2) format("woff2");
+}
+
 /* Lattice design tokens: a canvas-first research tool at the craft level of Figma, Miro, and Obsidian's graph view
-   (see DESIGN.md and PRODUCT.md). Cool blue chrome, one UI typeface, one blue for selection and action, and
+   (see DESIGN.md and PRODUCT.md). Neutral chrome, one UI typeface, one blue for selection and action, and
    saturated colours that only ever mean something: where an idea came from (origin), how two ideas relate
    (relation), for/against, notices, and progress. User-selected project and sticky-note colours remain customisable.
    The origin, relation, project, and sticky colours are mirrored as hex in src/origins.js, src/relations.js,
@@ -12,33 +19,33 @@
   --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 
   /* ---------- Ink: text, darkest first. Everything down to --muted passes WCAG AA on every surface below. ---------- */
-  --ink: #172b45;          /* body text, headings */
-  --ink-soft: #243c58;     /* strong secondary text */
-  --ink-body: #40546d;     /* running text in panels and explanations */
-  --muted-strong: #52657d; /* secondary text, ghost-button labels */
-  --muted: #596a80;        /* the quietest readable text: metadata, footnotes, hints */
-  --ornament: #9aabc0;     /* decorative glyphs only; never for words */
+  --ink: #1c1e24;          /* body text, headings */
+  --ink-soft: #31333c;     /* strong secondary text */
+  --ink-body: #454852;     /* running text in panels and explanations */
+  --muted-strong: #565a65; /* secondary text, ghost-button labels */
+  --muted: #666974;        /* the quietest readable text: metadata, footnotes, hints */
+  --ornament: #a1a4ae;     /* decorative glyphs only; never for words */
 
   /* ---------- Surfaces ---------- */
   --card: #ffffff;          /* cards, panels, floating chrome */
   --field: #ffffff;         /* inputs, ghost buttons, chips */
-  --raised: #f6f8fc;        /* a quiet step off the canvas: footers, hover rows */
+  --raised: #f7f8fa;        /* a quiet step off the canvas: footers, hover rows */
   --paper: #ffffff;         /* the canvas and page ground */
-  --sidebar-paper: #ffffff; /* navigation and side panels */
-  --sunken: #eaf0f8;        /* wells, count pills, segmented-control track */
-  --selected: #e2ecfb;      /* selected rows and the active navigation item */
-  --track: #dce5f1;         /* empty bars and meters */
+  --sidebar-paper: #f8f8f9; /* navigation and side panels */
+  --sunken: #eff0f3;        /* wells, count pills, segmented-control track */
+  --selected: #e9edff;      /* selected rows and the active navigation item */
+  --track: #e6e8ed;         /* empty bars and meters */
   --cream: #fff4d6;         /* warm highlight (search matches) */
 
   /* ---------- Lines ---------- */
-  --line-soft: #eaf0f8;     /* dividers inside a panel */
-  --line: #dce5f1;          /* card and panel borders */
-  --line-strong: #c5d2e3;   /* control outlines */
-  --line-bold: #9aabc0;     /* hover borders, pinned outlines */
+  --line-soft: #edeef1;     /* dividers inside a panel */
+  --line: #e4e5e9;          /* card and panel borders */
+  --line-strong: #d3d5dc;   /* control outlines */
+  --line-bold: #a1a4ae;     /* hover borders, pinned outlines */
 
   /* ---------- Dark objects: hypothesis hub cards and the toast ---------- */
-  --hub-ink: #262626;
-  --hub-ink-deep: #1a1a1a;
+  --hub-ink: #202332;
+  --hub-ink-deep: #151826;
   --on-dark: #ffffff;
   --on-dark-accent: #ff9ccb;   /* hub kicker: the hypothesis colour, lightened for a dark ground */
   --on-dark-for: #6fdc9a;
@@ -46,16 +53,16 @@
   --on-dark-note: #ffd166;
 
   /* ---------- Accent: blue, only for selection, focus, and primary actions ---------- */
-  --accent: #3974ca;            /* focus rings, selection outlines, active markers */
-  --accent-strong: #285eaa;     /* primary button fill and links (AA with white and on white) */
+  --accent: #3b58e4;            /* focus rings, selection outlines, active markers */
+  --accent-strong: #304fdd;     /* primary button fill and links (AA with white and on white) */
   --on-accent: #ffffff;
-  --accent-soft: #bdd4f5;
-  --accent-ember: #285eaa;      /* accent as text: labels, step numbers */
-  --accent-rust: #204b87;       /* accent as text on hover */
-  --accent-line-strong: #86ace0;
-  --accent-line: #c5d7ef;
-  --accent-wash: #e2ecfb;
-  --accent-tint: #f0f5fc;
+  --accent-soft: #c4ceff;
+  --accent-ember: #304fdd;      /* accent as text: labels, step numbers */
+  --accent-rust: #203bb7;       /* accent as text on hover */
+  --accent-line-strong: #98a9fb;
+  --accent-line: #d2dafe;
+  --accent-wash: #e6ebff;
+  --accent-tint: #f2f4ff;
 
   /* ---------- Origins: where an idea came from ---------- */
   --origin-external: #6e56cf;

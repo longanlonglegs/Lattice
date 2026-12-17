@@ -1,6 +1,6 @@
 // The Cards tab: accepted cards by source, a banner for cards waiting in the review deck, and the rejected ones at the bottom.
 import { $, escapeHtml, plural } from "./util.js";
-import { currentProject, persist, saveWorkspace, sourceCode, isOwnWork, recordActivity } from "./state.js";
+import { currentProject, persist, saveWorkspace, sourceKind, recordActivity } from "./state.js";
 import { renderActivityList, renderSourceList } from "./workspace.js";
 import { renderInsights } from "./insights.js";
 import { pendingCards } from "./review.js";
@@ -43,7 +43,7 @@ export function cardHtml(item, index, citation = "", relations = "") {
       <div class="card-top"><div>${originBadge(item.origin)}${citation ? `<span class="card-cite">${escapeHtml(citation)}</span>` : ""}${item.superseded ? ` <span class="superseded-tag" title="From an earlier version of your hypothesis">superseded</span>` : ""}</div><div><span class="card-index">${String(index + 1).padStart(2, "0")}</span><button class="card-edit" data-card-edit type="button">${item.editing ? "Done" : "Edit"}</button></div></div>
       <div class="card-prompt"><p class="card-label">Claim</p><p class="card-question">${escapeHtml(item.claim)}</p><textarea class="question" data-field="claim" aria-label="Edit claim">${escapeHtml(item.claim)}</textarea></div>
       <button class="card-expand" type="button" data-card-toggle aria-expanded="${open}" aria-controls="card-details-${escapeHtml(item.id)}"><span>${escapeHtml(summary)}<span class="quote-alert">${item.quotes.some(quote => quote.missing) ? " · Check quotes" : ""}</span></span><svg class="icon chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button>
-      <div class="card-details" id="card-details-${escapeHtml(item.id)}"><div class="card-details-inner">
+      <div class="card-details" ${open ? "" : "inert"} id="card-details-${escapeHtml(item.id)}"><div class="card-details-inner">
       ${item.quotes.map((quote, number) => `<div class="card-quote" data-quote="${number}"><span class="quote-mark">“</span><p>${escapeHtml(quote.text)}</p><textarea class="answer" data-field="quote" data-quote-index="${number}" aria-label="Edit quote ${number + 1}">${escapeHtml(quote.text)}</textarea>
         <small class="card-location">${escapeHtml(quote.location)}</small>
         <span class="quote-badge ${quote.missing ? "" : "hidden"}" role="status">${quoteWarning(quote)}</span>
@@ -91,10 +91,12 @@ function groupsHtml(groups, edges, cardById) {
   return groups.map(({ source, cards: groupCards }, number) => {
     const key = groupKey(source);
     const open = openGroups.has(key) || groupCards.some(item => item.editing);
+    const kind = source.kind === "other" ? "Other" : sourceKind(source);
+    const mark = source.kind === "hypothesis" ? "prediction" : source.origin === "experiment" ? "flask" : "paper";
     return `
     <section class="card-group ${open ? "open" : ""}" data-group="${escapeHtml(key)}">
-      <h3 class="card-group-title"><button class="card-group-head" type="button" data-group-toggle aria-expanded="${open}" aria-controls="card-group-${number}"><span class="kind-chip ${isOwnWork(source) ? "own-work" : ""}">${source.kind === "other" ? "—" : sourceCode(source)}</span><span class="card-group-name">${escapeHtml(source.meta?.title || source.title)}</span><small>${plural(groupCards.length, "card")}</small><svg class="icon chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button></h3>
-      <div class="card-group-body" id="card-group-${number}"><div class="card-group-inner">${source.id ? `<div data-source-details="${escapeHtml(source.id)}"></div>` : ""}${groupCards.length ? cardColumns(groupCards.map((item, index) => cardHtml(item, index, shortCitation(source.meta), relationsHtml(item, edges, cardById)))) : `<p class="source-empty">No accepted cards${pendingCards(currentProject()).some(card => card.sourceId === source.id) ? " · awaiting review" : " yet"}.</p>`}</div></div>
+      <h3 class="card-group-title"><button class="card-group-head" type="button" data-group-toggle aria-expanded="${open}" aria-controls="card-group-${number}"><span class="group-mark ${mark}">${icon(mark)}</span><span class="card-group-name">${escapeHtml(source.meta?.title || source.title)}</span><span class="group-kind">${escapeHtml(kind)}</span><small>${plural(groupCards.length, "card")}</small><svg class="icon chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button></h3>
+      <div class="card-group-body" ${open ? "" : "inert"} id="card-group-${number}"><div class="card-group-inner">${source.id ? `<div data-source-details="${escapeHtml(source.id)}"></div>` : ""}${groupCards.length ? cardColumns(groupCards.map((item, index) => cardHtml(item, index, shortCitation(source.meta), relationsHtml(item, edges, cardById)))) : `<p class="source-empty">No accepted cards${pendingCards(currentProject()).some(card => card.sourceId === source.id) ? " · awaiting review" : " yet"}.</p>`}</div></div>
     </section>`;
   }).join("");
 }
@@ -138,6 +140,7 @@ export function renderCards() {
     const open = !element.classList.contains("open");
     element.classList.toggle("open", open);
     button.setAttribute("aria-expanded", String(open));
+    document.getElementById(button.getAttribute("aria-controls")).inert = !open;
     if (open) set.add(key); else set.delete(key);
   };
   $("#cards-grid").querySelectorAll("[data-group-toggle]").forEach(button => button.addEventListener("click", () => {

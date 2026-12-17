@@ -6,7 +6,7 @@ export const tutorialMode = schoolPreview || Boolean(globalThis.location && new 
 export const sampleMode = schoolPreview || tutorialMode && new URLSearchParams(globalThis.location.search).has("sample");
 export const tutorialDb = schoolPreview ? "lattice-offline-example" : sampleMode ? "lattice-sample" : "lattice-tutorial";
 
-const keys = { seen: "lattice-tutorial-seen", leftovers: "lattice-tutorial-leftovers", back: "lattice-tutorial-return", start: "lattice-tutorial-new-project" };
+const keys = { seen: "lattice-tutorial-seen", leftovers: "lattice-tutorial-leftovers", back: "lattice-tutorial-return" };
 const read = (store, key) => { try { return store.getItem(key); } catch { return null; } };
 const write = (store, key, value) => { try { if (value === null) store.removeItem(key); else store.setItem(key, value); } catch { /* storage blocked: the tour still works */ } };
 
@@ -42,17 +42,10 @@ export function launchTour() {
 // Leaves the tour for the real app. With newProject, the real app opens the new-project form on arrival.
 export function leaveTour({ newProject = false } = {}) {
   markTourSeen();
-  const back = newProject ? "#projects" : read(sessionStorage, keys.back) || "#projects";
+  const back = newProject ? "#new/tour" : read(sessionStorage, keys.back) || "#projects";
   write(sessionStorage, keys.back, null);
-  if (newProject) write(sessionStorage, keys.start, "1");
-  reloadAt(`/${back}`);
-}
-
-// True once, right after leaving the tour with "Start my own project".
-export function takeNewProjectRequest() {
-  const wanted = read(sessionStorage, keys.start) === "1";
-  write(sessionStorage, keys.start, null);
-  return wanted;
+  // Dropping ?tutorial loads a fresh, real workspace. Never copy practice data or consent.
+  location.replace(`/${back}`);
 }
 
 export const hasTutorialLeftovers = () => read(localStorage, keys.leftovers) === "1";

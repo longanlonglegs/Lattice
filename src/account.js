@@ -282,7 +282,8 @@ export async function initAccount() {
   const applyProfile = () => {
     const name = nickname || session.user?.name || "Your profile";
     document.querySelector("#settings-user-name").textContent = name;
-    document.querySelector("#settings-avatar").textContent = name.slice(0, 1).toUpperCase();
+    const avatar = document.querySelector("#settings-avatar");
+    avatar.textContent = nickname || session.user?.name ? Array.from(name)[0].toUpperCase() : "";
     document.querySelector("#account-button").title = `User settings: ${name}`;
     document.querySelector("#account-button").setAttribute("aria-label", `User settings: ${name}`);
     if (session.user) document.querySelector("#account-name").textContent = name;

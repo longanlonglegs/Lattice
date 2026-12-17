@@ -9,10 +9,45 @@ import { origins, pickableOrigins, extractionMode } from "./origins.js";
 import { pdfInfoMeta } from "./records.js";
 import { recordVersion } from "./history.js";
 import { forgetProject } from "./pipeline.js";
+import { tutorialMode } from "./tutorial/mode.js";
 
 const originSelect = item => `<select class="work-origin" data-work-origin="${item.id}" aria-label="Where is ${escapeHtml(item.title)} from?">${pickableOrigins.map(key => `<option value="${key}" ${key === item.origin ? "selected" : ""}>${origins[key].label}</option>`).join("")}</select>`;
 
 export const ob = { mode: "create", projectId: null, colour: "sage", work: [] };
+
+function showExamples(open) {
+  $("#ob-examples").hidden = !open;
+  $("#ob-inspire").setAttribute("aria-expanded", String(open));
+}
+
+function updateQuestion() {
+  const question = $("#ob-question").value.trim();
+  showExamples(false);
+  $("#ob-inspire").hidden = tutorialMode || Boolean(question);
+  $("#ob-name").placeholder = question ? question.slice(0, 120) : "Use my question as the name";
+  clearObError();
+}
+
+function updateDestination() {
+  const review = ob.work.some(item => item.status !== "error") || $("#ob-work-text").value.trim();
+  const label = review ? "Create & review sources" : "Create & find papers";
+  $("#ob-submit").textContent = ob.mode === "edit" ? "Save changes" : tutorialMode ? "Create project" : label;
+}
+
+export function initSetup() {
+  $("#ob-question").addEventListener("input", updateQuestion);
+  $("#ob-inspire").addEventListener("click", () => showExamples($("#ob-examples").hidden));
+  $("#ob-examples").addEventListener("click", event => {
+    const choice = event.target.closest("button");
+    const field = $("#ob-question");
+    if (!choice || field.value.trim()) return;
+    field.value = choice.textContent;
+    updateQuestion();
+    field.focus();
+    field.select();
+  });
+  $("#ob-work-text").addEventListener("input", updateDestination);
+}
 
 const colourName = key => `${key[0].toUpperCase()}${key.slice(1)}`;
 // A radio group: one tab stop (the chosen colour), arrow keys move the choice.
@@ -31,6 +66,7 @@ export function renderColourPicker({ focus = false } = {}) {
   if (focus) $("#ob-colours [aria-checked='true']").focus();
 }
 export function renderWorkList() {
+  updateDestination();
   $("#ob-work-list").innerHTML = ob.work.map(item => `<li class="work-item ${item.status === "error" ? "error" : ""}"><span class="kind-chip own-work">${item.kind === "pdf" ? "PDF" : "TXT"}</span><div><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.note)}</small></div>${item.status === "error" ? "" : originSelect(item)}${item.status === "reading" ? "" : `<button type="button" data-remove-work="${item.id}" aria-label="Remove ${escapeHtml(item.title)}">×</button>`}</li>`).join("");
   $("#ob-work-list").querySelectorAll("[data-work-origin]").forEach(select => select.addEventListener("change", () => { ob.work.find(item => item.id === select.dataset.workOrigin).origin = select.value; }));
   $("#ob-work-list").querySelectorAll("[data-remove-work]").forEach(button => button.addEventListener("click", () => { ob.work = ob.work.filter(item => item.id !== button.dataset.removeWork); renderWorkList(); }));
@@ -38,8 +74,6 @@ export function renderWorkList() {
 export function renderOnboarding() {
   const view = $("#onboarding-view");
   view.dataset.mode = ob.mode;
-  const create = ob.mode === "create";
-  $("#ob-submit").innerHTML = create ? "Create project <span aria-hidden=\"true\">→</span>" : "Save changes";
   // Create stays clickable: if the privacy box isn't ticked, clicking it says so (a disabled button can't explain itself).
   $("#ob-submit").disabled = false;
   clearObError();
@@ -48,7 +82,7 @@ export function clearObError() {
   $("#ob-error").textContent = "";
   $("#ob-question").removeAttribute("aria-invalid");
 }
-export function openOnboarding(mode, projectId = null) {
+export function openOnboarding(mode, projectId = null, { fromTour = false } = {}) {
   ob.mode = mode;
   $('[data-ob-section="3"]').open = false;
   ob.work = [];
@@ -56,9 +90,11 @@ export function openOnboarding(mode, projectId = null) {
   const project = projectId ? normalizeProject(workspace.projects.find(item => item.id === projectId)) : null;
   const used = new Set(workspace.projects.map(item => item.colour));
   ob.colour = project ? project.colour : colourKeys.find(key => !used.has(key)) || colourKeys[Math.floor(Math.random() * colourKeys.length)];
-  $("#ob-title").textContent = project ? "Project settings" : "Start a project";
+  $("#ob-title").textContent = project ? "Project settings" : fromTour ? "Your turn" : "Start a project";
+  $("#ob-handoff").hidden = !fromTour;
   $("#ob-name").value = project ? project.title : "";
   $("#ob-question").value = project ? project.question : "";
+  updateQuestion();
   $("#ob-hypothesis").value = project ? project.hypothesis : "";
   $("#ob-work-text").value = ""; $("#ob-work-label").value = ""; $("#ob-file").value = "";
   const acknowledged = project?.acknowledgedAt;
@@ -71,7 +107,8 @@ export function openOnboarding(mode, projectId = null) {
   $("#ob-cancel").disabled = false;
   renderColourPicker(); renderWorkList(); renderOnboarding();
   showView("onboarding");
-  $(project ? "#ob-name" : "#ob-question").focus({ preventScroll: true });
+  // A touch keyboard would hide the first question and its examples on arrival.
+  if (!matchMedia("(pointer: coarse)").matches) $(project ? "#ob-name" : "#ob-question").focus({ preventScroll: true });
 }
 function validateProject() {
   if (!$("#ob-question").value.trim()) {
@@ -144,8 +181,8 @@ export async function createProject() {
     queueSource(project, source, item.pages, { mode: extractionMode(item.origin), activity: ["import", `Added ${label.toLowerCase()}: ${item.title}`, source.detail] });
   }
   openProject(project.id, work.length ? "cards" : "research");
-
-  toast("Project created.");
+  if (!work.length) $("#research-title").focus({ preventScroll: true });
+  toast(work.length ? "Project created. Review your sources in Evidence." : "Project created.");
 }
 
 export function deleteProject() {

@@ -1,4 +1,5 @@
 import { accountId } from "./db.js";
+import { initNavigation } from "./navigation.js";
 import { initAccount, saveToCloudSoon } from "./account.js";
 // Entry point: wires up events and opens the first view.
 import { initReport, renderReport } from "./report.js";
@@ -18,22 +19,30 @@ import { renderInsights, analyzeEvidence } from "./insights.js";
 import { renderSourceLibrary } from "./library.js";
 import { initReviewKeys, requestReview } from "./review.js";
 import { downloadBackup, restoreBackup, deleteWorkspace, exportProject, importProject } from "./privacy.js";
-import { ob, openOnboarding, addObText, addObFiles, saveSettings, createProject, deleteProject, clearObError } from "./onboarding.js";
+import { ob, openOnboarding, addObText, addObFiles, saveSettings, createProject, deleteProject, clearObError, initSetup } from "./onboarding.js";
 import { addLocalFile, addPastedText, addUrlSource, receiveBrowserCapture, initSourceTabs } from "./ingest.js";
 import { tutorialMode, sampleMode } from "./tutorial/mode.js";
 import { installTutorialSandbox } from "./tutorial/sandbox.js";
 import { initTutorial } from "./tutorial/tutorial.js";
 
+// Cover the empty shell during the handoff from the landing page or practice.
+const arriving = tutorialMode ? !sampleMode : location.hash.split("/")[0] === "#new";
+if (arriving) document.body.classList.add("arriving");
 // The guided tour runs this same app against a practice database and a stand-in for the AI server.
 if (tutorialMode) await installTutorialSandbox();
 await initAccount().catch(error => {
+  document.body.classList.remove("arriving");
   const blocker = document.querySelector("#account-blocker");
   blocker.hidden = false;
   blocker.querySelector("p").textContent = error.message;
   blocker.querySelector("button").addEventListener("click", () => location.reload());
   return new Promise(() => {});
 });
-await initWorkspace();
+try {
+  await initWorkspace();
+} finally {
+  if (arriving) document.body.classList.remove("arriving");
+}
 if (sampleMode) await (await import("./tutorial/sample.js")).openSample();
 // One project toolbar serves every workspace tab and project research view.
 const projectActions = $("#workspace .ws-header-actions");
@@ -92,27 +101,14 @@ $("#project-settings").addEventListener("click", () => openOnboarding("edit", cu
 $("#projects-search").addEventListener("input", renderProjectsGrid);
 $("#ob-cancel").addEventListener("click", () => showView(currentView));
 $("#ob-ack").addEventListener("change", clearObError);
-$("#ob-question").addEventListener("input", clearObError);
+initSetup();
 $("#ob-upload").addEventListener("click", () => $("#ob-file").click());
 $("#ob-add-text").addEventListener("click", addObText);
 $("#ob-file").addEventListener("change", event => addObFiles([...event.target.files]));
 $("#ob-form").addEventListener("submit", event => { event.preventDefault(); if (ob.mode === "create") createProject(); else saveSettings(); });
 $("#ob-form").addEventListener("keydown", event => { if (event.key === "Enter" && event.target.tagName === "INPUT" && event.target.type !== "checkbox") event.preventDefault(); });
 $("#ob-delete").addEventListener("click", deleteProject);
-// Under 850 px the sidebar becomes a menu: the ☰ button opens it, and choosing anything (or the backdrop) closes it.
-const setMenu = open => { document.body.classList.toggle("nav-open", open); $("#menu-button").setAttribute("aria-expanded", String(open)); $("#menu-button").setAttribute("aria-label", open ? "Close menu" : "Open menu"); };
-$("#menu-button").addEventListener("click", () => setMenu(!document.body.classList.contains("nav-open")));
-$("#nav-backdrop").addEventListener("click", () => setMenu(false));
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && document.body.classList.contains("nav-open")) {
-    setMenu(false); $("#menu-button").focus();
-  }
-});
-// On wide screens the sidebar opens on hovering the Lattice mark; a click toggles it too (for touch), and a click elsewhere closes it.
-$("#brand-peek").addEventListener("click", () => setMenu(!document.body.classList.contains("nav-open")));
-document.addEventListener("click", event => { if (document.body.classList.contains("nav-open") && !event.target.closest(".sidebar, #brand-peek, #menu-button")) setMenu(false); });
-document.querySelector(".sidebar").addEventListener("click", event => { if (event.target.closest("button, a")) setMenu(false); });
-$("#brand-home").addEventListener("click", event => { event.preventDefault(); showView("workspace"); });
+initNavigation();
 $("#how-it-works").addEventListener("click", () => showView("how"));
 $("#drawer-close").addEventListener("click", closeDrawer);
 $("#evidence-drawer").addEventListener("click", event => { if (event.target === event.currentTarget) closeDrawer(); });
@@ -173,18 +169,23 @@ $("#text-button").addEventListener("click", addPastedText);
 const [hashView, hashTab] = (window.location.hash.slice(1) || (window.location.pathname.replace(/\/$/, "") === "/research" ? "research" : "")).split("/");
 renderProject();
 if (currentProject()) showTab(hashTab === "sources" ? "cards" : projectTabs.includes(hashTab) ? hashTab : "web");
-showView(Object.keys(viewSections).filter(view => view !== "onboarding").includes(hashView) ? hashView : "workspace");
-if (hashView === "new") openOnboarding("create");
+if (hashView === "new") {
+  showView("projects");
+  openOnboarding("create", null, { fromTour: hashTab === "tour" });
+} else {
+  showView(Object.keys(viewSections).filter(view => view !== "onboarding").includes(hashView) ? hashView : "workspace");
+}
 initTutorial();
 
-// Native disclosure keeps occasional canvas controls out of the main toolbar.
-const mapOptions = $("#map-options");
-document.addEventListener("click", event => {
-  if (!mapOptions.contains(event.target) || event.target.closest("#web-reset")) mapOptions.open = false;
-});
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && mapOptions.open) {
-    mapOptions.open = false;
-    mapOptions.querySelector("summary").focus();
-  }
-});
+// Keep canvas popovers mutually exclusive and return focus on keyboard dismissal.
+for (const popup of [$("#map-options"), $("#map-layers")]) {
+  document.addEventListener("click", event => {
+    if (!event.composedPath().includes(popup) || event.target.closest("#web-reset")) popup.open = false;
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && popup.open) {
+      popup.open = false;
+      popup.querySelector("summary").focus();
+    }
+  });
+}

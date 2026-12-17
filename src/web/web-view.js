@@ -677,7 +677,7 @@ export function focusPair(a, b) {
   fit(true, [web.nodes.get(a), web.nodes.get(b)]);
 }
 
-function fit(animate = true, only = null) {
+function fit(animate = true, only = null, overview = false) {
   if (!web?.nodes.size) return;
   const canvas = $("#web-canvas");
   const width = canvas.clientWidth, height = canvas.clientHeight;
@@ -686,16 +686,17 @@ function fit(animate = true, only = null) {
   const boxes = only || [...web.nodes.values(), ...(currentProject().stickies || []).map(sticky => ({ x: sticky.x + STICKY_W / 2, y: sticky.y + STICKY_H / 2, w: STICKY_W, h: STICKY_H }))];
   const x0 = d3.min(boxes, box => box.x - box.w / 2), x1 = d3.max(boxes, box => box.x + box.w / 2);
   const y0 = d3.min(boxes, box => box.y - box.h / 2), y1 = d3.max(boxes, box => box.y + box.h / 2);
-  // Frame the web inside the space the floating chrome leaves: the legend panel on the left, the toolbar along the
-  // bottom, and the side panel on the right when zooming to a pair. Below 900px the chrome stacks outside the canvas.
-  const floating = width > 900;
-  const left = floating ? 290 : 16, right = only && floating ? 380 : 20, top = 24, bottom = floating ? 96 : 60;
+  // Reserve the bottom tool strip and, on wide screens, the open card inspector.
+  const floating = matchMedia("(min-width: 901px)").matches;
+  const left = width > 700 ? 38 : 16;
+  const right = only && width > 760 && !$("#web-side").classList.contains("hidden") ? 394 : left;
+  const top = floating ? 44 : 20, bottom = floating ? 100 : 70;
   const usableW = width - left - right, usableH = height - top - bottom;
   // Larger maps focus on one cluster. Small projects show all cards at a glance.
   const MIN_READABLE = web.mode === "nodes" ? 0.15 : floating ? 0.78 : 0.48;
   let scale = Math.min(1.1, usableW / (x1 - x0), usableH / (y1 - y0));
   let cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  if (!only && scale < MIN_READABLE && (boxes.length > 14 || (width < 600 && scale < 0.32))) {
+  if (!overview && !only && scale < MIN_READABLE && boxes.length > 14) {
     // Too big to show whole at a readable size: centre on the biggest cluster, so the first view is full of content.
     const hubs = [...web.nodes.values()].filter(isHub);
     const size = hub => [...web.nodes.values()].filter(node => node.home === hub.id).length;
@@ -705,7 +706,9 @@ function fit(animate = true, only = null) {
   }
   const transform = d3.zoomIdentity.translate(left + usableW / 2, top + usableH / 2).scale(Math.max(0.15, scale)).translate(-cx, -cy);
   const selection = d3.select(canvas);
-  (animate ? selection.transition().duration(450) : selection).call(web.zoom.transform, transform);
+  selection.interrupt();
+  const motion = animate && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (motion ? selection.transition().duration(350) : selection).call(web.zoom.transform, transform);
 }
 
 function savePositions() {
@@ -825,12 +828,19 @@ function openConnection(project, card) {
 const lineSwatch = type => `<svg viewBox="0 0 26 10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="${type.colour}" stroke-width="${type.double ? 4 : 2}" stroke-linecap="round"${dashArray(type, 2) ? ` stroke-dasharray="${dashArray(type, 2)}"` : ""}/>${type.double ? `<line x1="1" y1="5" x2="25" y2="5" stroke="#ffffff" stroke-width="1.2"/>` : ""}</svg>`;
 
 function renderLegend() {
+  const hiddenCount = hidden.origins.size + hidden.relations.size;
+  $("#map-hidden-count").textContent = hiddenCount ? hiddenCount + " hidden" : "";
+  const previous = $("#web-legend").contains(document.activeElement) ? document.activeElement.dataset : null;
   const nodes = [...web.nodes.values()];
   $("#web-legend").innerHTML = `
     <div class="legend-row">${Object.keys(origins).filter(key => hidden.origins.has(key) || nodes.some(node => node.card.origin === key)).map(key => `<button type="button" aria-pressed="${!hidden.origins.has(key)}" class="legend-chip ${hidden.origins.has(key) ? "off" : ""}" data-toggle-origin="${key}"><span class="legend-shape" data-origin="${key}" style="--origin:${origins[key].colour}"></span>${escapeHtml(origins[key].label)} <small>${nodes.filter(node => node.card.origin === key).length}</small></button>`).join("")}</div>
     <div class="legend-row">${Object.entries(relationTypes).filter(([key]) => hidden.relations.has(key) || web.links.some(link => link.edge.relation === key)).map(([key, type]) => `<button type="button" aria-pressed="${!hidden.relations.has(key)}" class="legend-chip ${hidden.relations.has(key) ? "off" : ""}" data-toggle-relation="${key}">${lineSwatch(type)}${escapeHtml(type.label)} <small>${web.links.filter(link => link.edge.relation === key).length}</small></button>`).join("")}</div>`;
   $("#web-legend").querySelectorAll("[data-toggle-origin]").forEach(button => button.addEventListener("click", () => toggle(hidden.origins, button.dataset.toggleOrigin)));
   $("#web-legend").querySelectorAll("[data-toggle-relation]").forEach(button => button.addEventListener("click", () => toggle(hidden.relations, button.dataset.toggleRelation)));
+  if (previous) {
+    const key = previous.toggleOrigin ? "toggleOrigin" : "toggleRelation";
+    [...$("#web-legend").querySelectorAll("button")].find(button => button.dataset[key] === previous[key])?.focus({ preventScroll:true });
+  }
 }
 
 function toggle(set, key) {
@@ -849,10 +859,21 @@ export function initWebControls() {
     const match = [...web.nodes.values()].find(node => `${node.card.claim} ${node.card.short || ""}`.toLowerCase().includes(term));
     if (match) select(match.id, true);
   });
-  $("#web-fit").addEventListener("click", () => fit());
-  // Crossing between the floating (wide) and stacked (narrow) layouts changes the free space, so refit then.
-  let wideLayout = innerWidth > 900;
-  addEventListener("resize", () => { const wide = innerWidth > 900; if (wide !== wideLayout) { wideLayout = wide; fit(false); } });
+  $("#web-fit").addEventListener("click", () => fit(true, null, true));
+  // The sidebar can change the canvas width without a window resize. Ignore
+  // visibility changes and software-keyboard height changes to preserve panning.
+  let canvasWidth, resizeTimer;
+  new ResizeObserver(([entry]) => {
+    const width = entry.contentRect.width;
+    if (!width) return;
+    if (canvasWidth && canvasWidth !== width) {
+      clearTimeout(resizeTimer);
+      // Reframe once the rail has settled, never on every animation frame.
+      if (document.body.classList.contains("sidebar-moving")) resizeTimer = setTimeout(() => fit(false), 45);
+      else fit(false);
+    }
+    canvasWidth = width;
+  }).observe($("#web-canvas"));
   const setMode = mode => {
     viewMode = mode;
     try { localStorage.setItem("lattice-web-view", mode); } catch { /* storage blocked: the choice lasts this session */ }

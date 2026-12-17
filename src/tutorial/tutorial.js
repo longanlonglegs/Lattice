@@ -1,13 +1,12 @@
 // The guided tour's engine, and the ways into it: a first-run offer, "Take the tour" in the menu and on the How it
 // works page, and the landing page. The tour itself runs at /?tutorial=1 (see sandbox.js); this module walks
 // through steps.js there, moving the overlay from element to element and doing each step's action on Next.
-import { tutorialMode, sampleMode, launchTour, leaveTour, takeNewProjectRequest, hasTutorialLeftovers, clearTutorialStore } from "./mode.js";
+import { tutorialMode, sampleMode, launchTour, leaveTour, hasTutorialLeftovers, clearTutorialStore } from "./mode.js";
 import { createOverlay, reducedMotion } from "./overlay.js";
 import { steps, chapters } from "./steps.js";
 import { onPipelineChange, pipelineStatus } from "../pipeline.js";
 import { currentProject } from "../state.js";
 import { pendingCards } from "../review.js";
-import { openOnboarding } from "../onboarding.js";
 
 const STEP_TIMEOUT = 20000; // background work that takes longer than this lets the user carry on anyway
 const resolveTarget = target => typeof target === "function" ? target() : target ? document.querySelector(target) : null;
@@ -18,7 +17,6 @@ export function initTutorial() {
   if (sampleMode) return;
   if (tutorialMode) { runTour(); return; }
   if (hasTutorialLeftovers()) clearTutorialStore();
-  if (takeNewProjectRequest()) { openOnboarding("create"); return; }
 }
 
 // ---------- The tour ----------
@@ -85,9 +83,9 @@ function runTour() {
 
   const overlay = createOverlay({
     onNext: () => next(),
-    onAlt: () => explore(),
+    onAlt: () => index === 0 ? leaveTour({ newProject: true }) : explore(),
     onSkip: () => (steps[index]?.final ? explore() : leaveTour()),
-    onExit: () => leaveTour()
+    onExit: () => leaveTour({ newProject: !active })
   });
   overlay.banner(true);
 
@@ -122,6 +120,7 @@ function runTour() {
       anchor: step.anchor ? () => resolveTarget(step.anchor) : null,
       side: step.side,
       pointing: step.pointing,
+      prediction: step.prediction,
       chapter: step.chapter ? chapters[step.chapter] : "",
       step: index ? `${index + 1} / ${total}` : "",
       title: step.title,

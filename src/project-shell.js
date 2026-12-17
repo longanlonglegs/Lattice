@@ -30,7 +30,7 @@ export function initTabHotkeys() {
     if (!/^[1-6]$/.test(event.key)) return;
     const target = event.target;
     if (target.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) return;
-    if (!currentProject() || $(".project-tabs").classList.contains("hidden") || document.body.classList.contains("nav-open") || document.querySelector("dialog[open], .drawer:not(.hidden), .review-deck:not(.hidden)")) return;
+    if (!currentProject() || !$(".project-tabs").classList.contains("project-context") || document.body.classList.contains("nav-open") || document.querySelector("dialog[open], .drawer:not(.hidden), .review-deck:not(.hidden)")) return;
     event.preventDefault();
     const button = document.querySelector(`.project-tabs [aria-keyshortcuts="${event.key}"]`);
     button?.click();

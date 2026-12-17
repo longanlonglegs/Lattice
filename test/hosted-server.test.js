@@ -201,6 +201,17 @@ test("static files are cached with ETags, revalidated with 304s, gzip-compressed
   assert.deepEqual(Buffer.from(await zipped.arrayBuffer()), css);
   assert.ok(Number(zipped.headers.get("content-length")) < css.length / 3);
 
+  for (const [file, mime] of [
+    ["docs/fonts/inter.woff2", "font/woff2"], ["docs/fonts/newsreader-italic.woff2", "font/woff2"],
+    ["docs/images/research-valley.jpg", "image/jpeg"],
+    ...["shell", "map-ui", "work-pages", "landing"].map(name => [name + ".css", "text/css"])
+  ]) {
+    const resource = await fetch(`${base}/${file}`, { method: "HEAD" });
+    assert.equal(resource.status, 200, file);
+    assert.equal(resource.headers.get("content-type").split(";")[0], mime);
+    assert.ok(Number(resource.headers.get("content-length")) > 0, file + " has content");
+  }
+
   const again = await fetch(`${base}/styles.css`, { headers: { "Accept-Encoding": "gzip", "If-None-Match": tag } });
   assert.equal(again.status, 304, "a repeat visit costs no download");
 

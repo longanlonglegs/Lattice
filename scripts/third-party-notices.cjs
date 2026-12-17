@@ -49,7 +49,11 @@ for (const [location, entry] of Object.entries(lock.packages).sort(([a], [b]) =>
   entries.push({ name: pkg.name, version: pkg.version, location, licence, repository, files });
 }
 const header = "Lattice — third-party notices\n\nThese notices apply to the third-party components listed below, not to Lattice's own code.\nGenerated from installed production dependencies. Package declarations are not legal clearance.\nNative binaries may bundle additional components requiring upstream review.\n\n";
-const text = header + entries.map(pkg => `${"=".repeat(72)}\n${pkg.name}@${pkg.version}\nDeclared licence: ${pkg.licence}\n${pkg.repository}\n\n${pkg.files.length ? pkg.files.map(file => `--- ${file.file} ---\n${file.text}`).join("\n\n") : "No licence text included in the installed package. See upstream repository.\n"}`).join("\n\n");
+// The self-hosted Latin subsets are distributed with the app, outside node_modules.
+const fonts = ["inter", "newsreader"].map(name =>
+  "Font: " + name + "\n" + fs.readFileSync(path.join(__dirname, "licences", name + ".txt"), "utf8")
+).join("\n");
+const text = header + fonts + "\n" + entries.map(pkg => `${"=".repeat(72)}\n${pkg.name}@${pkg.version}\nDeclared licence: ${pkg.licence}\n${pkg.repository}\n\n${pkg.files.length ? pkg.files.map(file => `--- ${file.file} ---\n${file.text}`).join("\n\n") : "No licence text included in the installed package. See upstream repository.\n"}`).join("\n\n");
 fs.writeFileSync(path.join(root, "THIRD_PARTY_NOTICES.txt"), text.replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").trimEnd() + "\n");
 fs.mkdirSync(path.join(root, "docs"), { recursive: true });
 fs.writeFileSync(path.join(root, "docs/dependency-inventory.json"), JSON.stringify({ lockSha256: crypto.createHash("sha256").update(lockBytes).digest("hex"), platform: `${process.platform}-${process.arch}`, scope: "Installed production npm packages; excludes OS/runtime and unlisted native-binary components", packages: entries.map(({ files, ...pkg }) => ({ ...pkg, noticeFiles: files.map(file => file.file) })), skipped, review }, null, 2) + "\n");
