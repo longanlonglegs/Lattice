@@ -302,7 +302,7 @@ export async function initAccount() {
   document.querySelector("#user-display-name").addEventListener("input", () => { document.querySelector("#user-preference-status").textContent = ""; });
   applyProfile();
   document.querySelector("#account-name").textContent = session.user ? (nickname || session.user.name || "Your account") : "Sign in to Lattice";
-  document.querySelector("#account-email").textContent = session.user?.email || "Sign in to keep your projects with you.";
+  document.querySelector("#account-email").textContent = session.user?.email || "Sign in to manage your projects and connected services.";
   document.querySelector("#signed-in-actions").hidden = !session.user;
   document.querySelector("#signed-out-actions").hidden = Boolean(session.user);
   document.querySelector("#account-local-note").textContent = session.user ? "Signing out clears this account’s research from this browser. Export any unsynced work first." : "AI, paper discovery and cloud saving are off until you enable them in Privacy & data.";

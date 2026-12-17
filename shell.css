@@ -279,3 +279,4 @@ body .sidebar .nav-item, body .sidebar .help-button, body .sidebar .step { overf
 @media (prefers-reduced-motion:reduce) {
   body #sidebar #fold-sidebar::after, body #sidebar #fold-sidebar .icon { transition:none; }
 }
+:is(.eligibility-check,.ob-ack) a { color:var(--accent-strong); text-underline-offset:3px; }

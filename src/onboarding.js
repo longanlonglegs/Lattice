@@ -90,7 +90,7 @@ export function openOnboarding(mode, projectId = null, { fromTour = false } = {}
   const project = projectId ? normalizeProject(workspace.projects.find(item => item.id === projectId)) : null;
   const used = new Set(workspace.projects.map(item => item.colour));
   ob.colour = project ? project.colour : colourKeys.find(key => !used.has(key)) || colourKeys[Math.floor(Math.random() * colourKeys.length)];
-  $("#ob-title").textContent = project ? "Project settings" : fromTour ? "Your turn" : "Start a project";
+  $("#ob-title").textContent = project ? "Project settings" : fromTour ? "Start your research" : "Start a project";
   $("#ob-handoff").hidden = !fromTour;
   $("#ob-name").value = project ? project.title : "";
   $("#ob-question").value = project ? project.question : "";

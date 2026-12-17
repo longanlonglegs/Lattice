@@ -7,7 +7,7 @@ related_targets: ["landing.html"]
 
 # Lattice workspace and landing page
 
-Students and new researchers follow one question from paper discovery through evidence review to a report. Teachers need to see how each finding connects to a source.
+Researchers in labs and universities follow one question from literature review through experimental evidence to a report. Readers need to trace findings to the original sources.
 
 ## Public page
 

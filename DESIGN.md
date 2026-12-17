@@ -217,14 +217,19 @@ components:
     backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    width: "210px"
+    rounded: "{rounded.lg}"
+    width: "240px"
   web-card-hub:
     backgroundColor: "{colors.hub-ink}"
     textColor: "{colors.on-dark}"
     typography: "{typography.claim}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.lg}"
     width: "300px"
+  connection-dialog:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.xl}"
+    width: "534px"
   panel:
     backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
@@ -239,34 +244,19 @@ components:
 
 # Lattice design system
 
-Lattice follows one research question from the first paper to a report. Show readers what they can do with a source, then give them room to read it. Use the original navy mark with linked nodes, clear language and blue actions on the public page and in the workspace.
-
-## Public page
-
-The opening scene frames two lines of large type above a blue mountain valley. Keep the river and distant horizon visible below the actions. The paper plane follows its dashed path once. With reduced motion it starts in its final position. The headline, navigation, controls, birds and plane are live text or vectors. Only the landscape is a raster.
-
-Use warm ivory for the sky, deep ink for the headline and ultramarine for the italic phrase. Inter carries the headline and controls. Newsreader italic marks the outcome in each major heading. Keep this pairing on the public page. At phone widths, recompose the illustration under the actions and tuck the secondary navigation into the menu.
-
-The example follows the same fictional bean study through paper discovery, evidence review and writing. Each section links to the corresponding sample view. The guided tour opens on the same landscape and invites a prediction about the two seedlings. Allow a direct path to setup. Always start real projects with a blank question and fresh consent. Label fictional material where it appears. Keep the age guidance, data choices, safe use and licences easy to reach.
-
-## Workspace
-
-Use a white reading surface, a soft grey sidebar, fine dividers and charcoal text. Reserve cobalt for selected views, interactive links, the focus ring and primary actions. The project welcome screen echoes the landing illustration. Reading and editing screens keep the background clear.
-
-- At 1024px and above, a 224px sidebar groups global destinations, six project views with their keyboard shortcuts, recent work and account settings. Collapse it to a 62px icon rail. Keep the project links in place across views and store the preference on the device.
-- The 56px top bar holds project context, project actions and the account menu. Compact layouts move the same six controls to a horizontal row and show the global menu on demand. The offline preview also uses that row.
-- Use Inter at 28px for page titles, 16px for sections and prominent findings, 14px for body text and 12px for metadata. Use medium weight for controls and semibold headings. Keep paragraphs regular and let claims and source titles wrap.
-- Space related controls by 4–8px, rows by 8–16px and sections by 24–32px. Use compact rounded rectangles for actions. Reserve elevation for controls floating above the map, cards that can move and open overlays.
-- Keep keyboard focus visible. Preserve the number shortcuts, Escape dismissal and native input behaviour. The map supports pointer, keyboard and touch interaction.
-
-## Evidence and provenance
-
-The idea map uses a dotted surface and charcoal hypothesis cards. White evidence cards are linked by labelled relationships. Pair origin colours with shapes and relation colours with line patterns. Preserve users’ project and note colours. A quote, its source and its relationship to the question should remain available together.
-
-Use **Question** for the current working hypothesis and its previous versions. **Research** connects project gaps to papers. **Evidence** groups findings by source. **Idea map** shows relationships. **Insights** highlights disagreements and missing evidence. **Report** brings reviewed findings together with their citations, leaving methods and conclusions to the author.
-
-## Implementation and assets
-
-Shared colours, text sizes, corners and shadow values live in `tokens.css`. `shell.css` defines navigation and the workspace frame. `landing.css` owns the public composition. Keep origin, relation, project and sticky-note colours in sync with the JavaScript renderers through `test/tokens.test.js`.
-
-The Lattice mark and paper plane are custom SVGs. The mountain panorama in `docs/images/research-valley.jpg` was generated for Lattice with OpenAI image generation. The Latin variable fonts Inter and Newsreader are served locally from `docs/fonts`. Their OFL notices are included in `THIRD_PARTY_NOTICES.txt`. The school preview embeds the assets to work offline.
+<!-- impeccable:design-map -->
+Name: Lattice
+Colors: primary: selected #e9edff; secondary: origin-external #6e56cf; tertiary: relation-supports #14ae5c; neutral: ink #1c1e24; primary: accent #3b58e4; primary: accent-strong #304fdd (+70 more in the sidecar)
+Fonts: Inter (display, headline, title, claim, body, body-ui, control, label, landing-hero); JetBrains Mono (mono)
+Spacing: xs 4px, sm 8px, md 12px, lg 16px, xl 24px, 2xl 32px, canvas-inset 16px, panel 28px 32px
+Radius: xs 4px, sm 6px, md 8px, lg 12px, xl 16px, pill 999px
+Map: tokens.css
+Map: shell.css
+Map: map-ui.css
+Map: src/web/connection-dialog.js
+Map: landing.css
+Map: test/tokens.test.js
+Map: docs/images/research-valley.jpg
+Map: docs/fonts
+Map: THIRD_PARTY_NOTICES.txt
+Full: .impeccable/design-full.md (read a section when you need its detail)

@@ -1,116 +1,116 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-08T05:30:49.491Z",
+  "generatedAt": "2026-12-17T06:15:00.106Z",
   "title": "Design System: Lattice",
   "extensions": {
     "colorMeta": {
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
-        "canonical": "#1e1e1e",
-        "oklch": "oklch(23.5% 0.000 90)",
+        "canonical": "#1c1e24",
+        "oklch": "oklch(23.6% 0.0119 270.9)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0a0b0d",
+          "#232427",
+          "#404248",
+          "#5e6067",
+          "#80838b",
+          "#a2a4ab",
+          "#c9cace",
+          "#eeeef0"
         ]
       },
       "ink-soft": {
         "role": "neutral",
         "displayName": "Ink Soft",
-        "canonical": "#2c2c2c",
-        "oklch": "oklch(29.3% 0.000 90)",
+        "canonical": "#31333c",
+        "oklch": "oklch(32.3% 0.0162 275.6)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0a0b0d",
+          "#232429",
+          "#40424a",
+          "#5e606a",
+          "#80838d",
+          "#a2a4ae",
+          "#c9cad0",
+          "#eeeef0"
         ]
       },
       "ink-body": {
         "role": "neutral",
         "displayName": "Body Ink",
-        "canonical": "#444444",
-        "oklch": "oklch(38.7% 0.000 90)",
+        "canonical": "#454852",
+        "oklch": "oklch(40.3% 0.0172 272.3)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0a0b0e",
+          "#222429",
+          "#40424a",
+          "#5d606b",
+          "#7f838e",
+          "#a1a4ae",
+          "#c8cad0",
+          "#eeeef0"
         ]
       },
       "muted-strong": {
         "role": "neutral",
         "displayName": "Muted Strong",
-        "canonical": "#595959",
-        "oklch": "oklch(46.4% 0.000 90)",
+        "canonical": "#565a65",
+        "oklch": "oklch(46.8% 0.0185 269.8)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0a0b0e",
+          "#222429",
+          "#3f424b",
+          "#5c606b",
+          "#7f838f",
+          "#a0a4af",
+          "#c8cad1",
+          "#eeeef0"
         ]
       },
       "muted": {
         "role": "neutral",
         "displayName": "Muted",
-        "canonical": "#6b6b6b",
-        "oklch": "oklch(52.8% 0.000 90)",
+        "canonical": "#666974",
+        "oklch": "oklch(52.2% 0.0176 273.6)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0a0b0e",
+          "#222429",
+          "#40424b",
+          "#5d606b",
+          "#80838e",
+          "#a1a4af",
+          "#c8cad0",
+          "#eeeef0"
         ]
       },
       "ornament": {
         "role": "neutral",
         "displayName": "Ornament Grey",
-        "canonical": "#b3b3b3",
-        "oklch": "oklch(76.7% 0.000 90)",
+        "canonical": "#a1a4ae",
+        "oklch": "oklch(71.9% 0.0148 272.6)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0a0b0d",
+          "#222428",
+          "#404249",
+          "#5d6069",
+          "#80838c",
+          "#a2a4ad",
+          "#c9cacf",
+          "#eeeef0"
         ]
       },
       "card": {
         "role": "neutral",
         "displayName": "Panel White",
         "canonical": "#ffffff",
-        "oklch": "oklch(100.0% 0.000 90)",
+        "oklch": "oklch(100.0% 0.0000 0.0)",
         "tonalRamp": [
           "#0b0b0b",
           "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
+          "#424242",
+          "#606060",
+          "#838383",
           "#a4a4a4",
           "#cacaca",
           "#eeeeee"
@@ -120,13 +120,13 @@
         "role": "neutral",
         "displayName": "Field White",
         "canonical": "#ffffff",
-        "oklch": "oklch(100.0% 0.000 90)",
+        "oklch": "oklch(100.0% 0.0000 0.0)",
         "tonalRamp": [
           "#0b0b0b",
           "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
+          "#424242",
+          "#606060",
+          "#838383",
           "#a4a4a4",
           "#cacaca",
           "#eeeeee"
@@ -135,30 +135,30 @@
       "raised": {
         "role": "neutral",
         "displayName": "Raised",
-        "canonical": "#fafafa",
-        "oklch": "oklch(98.5% 0.000 90)",
+        "canonical": "#f7f8fa",
+        "oklch": "oklch(97.9% 0.0029 264.5)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0b0b0c",
+          "#242425",
+          "#424244",
+          "#5f6062",
+          "#828385",
+          "#a4a4a6",
+          "#cacacb",
+          "#eeeeef"
         ]
       },
       "paper": {
         "role": "neutral",
-        "displayName": "Canvas Grey",
-        "canonical": "#f5f5f5",
-        "oklch": "oklch(97.0% 0.000 90)",
+        "displayName": "Reading White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.0000 0.0)",
         "tonalRamp": [
           "#0b0b0b",
           "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
+          "#424242",
+          "#606060",
+          "#838383",
           "#a4a4a4",
           "#cacaca",
           "#eeeeee"
@@ -166,191 +166,191 @@
       },
       "sidebar-paper": {
         "role": "neutral",
-        "displayName": "Sidebar White",
-        "canonical": "#ffffff",
-        "oklch": "oklch(100.0% 0.000 90)",
+        "displayName": "Sidebar Grey",
+        "canonical": "#f8f8f9",
+        "oklch": "oklch(97.9% 0.0013 286.4)",
         "tonalRamp": [
           "#0b0b0b",
           "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
+          "#424243",
+          "#606061",
+          "#838384",
+          "#a4a4a5",
+          "#cacacb",
           "#eeeeee"
         ]
       },
       "sunken": {
         "role": "neutral",
         "displayName": "Sunken Well",
-        "canonical": "#f0f0f0",
-        "oklch": "oklch(95.5% 0.000 90)",
+        "canonical": "#eff0f3",
+        "oklch": "oklch(95.5% 0.0041 271.4)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0b0b0c",
+          "#232425",
+          "#424244",
+          "#5f6063",
+          "#828386",
+          "#a4a4a7",
+          "#cacacc",
+          "#eeeeef"
         ]
       },
       "selected": {
         "role": "primary",
         "displayName": "Selected Wash",
-        "canonical": "#e5f4ff",
-        "oklch": "oklch(95.9% 0.022 239)",
+        "canonical": "#e9edff",
+        "oklch": "oklch(94.8% 0.0246 275.9)",
         "tonalRamp": [
-          "#040c13",
-          "#1a262e",
-          "#35424a",
-          "#536069",
-          "#75828c",
-          "#99a7b1",
-          "#becdd7",
-          "#e2f1fc"
+          "#0a0b0f",
+          "#22242b",
+          "#3f424e",
+          "#5c606f",
+          "#7f8292",
+          "#a1a4b2",
+          "#c8cad3",
+          "#eeeef1"
         ]
       },
       "track": {
         "role": "neutral",
         "displayName": "Track",
-        "canonical": "#e6e6e6",
-        "oklch": "oklch(92.5% 0.000 90)",
+        "canonical": "#e6e8ed",
+        "oklch": "oklch(93.1% 0.0071 268.5)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0b0b0c",
+          "#232426",
+          "#414246",
+          "#5f6065",
+          "#818388",
+          "#a3a4a9",
+          "#c9cacd",
+          "#eeeeef"
         ]
       },
       "cream": {
         "role": "neutral",
         "displayName": "Match Cream",
         "canonical": "#fff4d6",
-        "oklch": "oklch(96.8% 0.041 90)",
+        "oklch": "oklch(96.8% 0.0409 90.2)",
         "tonalRamp": [
-          "#120a00",
-          "#2c230a",
-          "#483f26",
-          "#665d43",
-          "#8a8065",
-          "#aea488",
-          "#d5caad",
-          "#f9eed0"
+          "#0d0b05",
+          "#282417",
+          "#49422d",
+          "#696046",
+          "#8d8367",
+          "#ada48c",
+          "#cfcabc",
+          "#f0eeea"
         ]
       },
       "line-soft": {
         "role": "neutral",
         "displayName": "Hairline Soft",
-        "canonical": "#f0f0f0",
-        "oklch": "oklch(95.5% 0.000 90)",
+        "canonical": "#edeef1",
+        "oklch": "oklch(94.9% 0.0042 271.4)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0b0b0c",
+          "#232425",
+          "#424244",
+          "#5f6063",
+          "#828386",
+          "#a4a4a7",
+          "#cacacc",
+          "#eeeeef"
         ]
       },
       "line": {
         "role": "neutral",
         "displayName": "Hairline",
-        "canonical": "#e6e6e6",
-        "oklch": "oklch(92.5% 0.000 90)",
+        "canonical": "#e4e5e9",
+        "oklch": "oklch(92.2% 0.0055 275.0)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0b0b0c",
+          "#232426",
+          "#414245",
+          "#5f6064",
+          "#828386",
+          "#a3a4a8",
+          "#cacacc",
+          "#eeeeef"
         ]
       },
       "line-strong": {
         "role": "neutral",
         "displayName": "Control Outline",
-        "canonical": "#d9d9d9",
-        "oklch": "oklch(88.5% 0.000 90)",
+        "canonical": "#d3d5dc",
+        "oklch": "oklch(87.4% 0.0098 273.3)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0b0b0d",
+          "#232427",
+          "#414247",
+          "#5e6066",
+          "#818389",
+          "#a3a4aa",
+          "#c9cace",
+          "#eeeeef"
         ]
       },
       "line-bold": {
         "role": "neutral",
-        "displayName": "Hover Outline",
-        "canonical": "#b3b3b3",
-        "oklch": "oklch(76.7% 0.000 90)",
+        "displayName": "Strong Outline",
+        "canonical": "#a1a4ae",
+        "oklch": "oklch(71.9% 0.0148 272.6)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0a0b0d",
+          "#222428",
+          "#404249",
+          "#5d6069",
+          "#80838c",
+          "#a2a4ad",
+          "#c9cacf",
+          "#eeeef0"
         ]
       },
       "hub-ink": {
         "role": "neutral",
-        "displayName": "Charcoal",
-        "canonical": "#262626",
-        "oklch": "oklch(26.9% 0.000 90)",
+        "displayName": "Hypothesis Charcoal",
+        "canonical": "#202332",
+        "oklch": "oklch(26.0% 0.0285 275.5)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0a0b0f",
+          "#22232c",
+          "#3e424f",
+          "#5c5f71",
+          "#7e8295",
+          "#a0a4b5",
+          "#c8cad4",
+          "#edeef1"
         ]
       },
       "hub-ink-deep": {
         "role": "neutral",
         "displayName": "Deep Charcoal",
-        "canonical": "#1a1a1a",
-        "oklch": "oklch(21.8% 0.000 90)",
+        "canonical": "#151826",
+        "oklch": "oklch(21.3% 0.0281 274.5)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0a0b0f",
+          "#21242c",
+          "#3e424f",
+          "#5b6071",
+          "#7e8295",
+          "#a0a4b4",
+          "#c7cad4",
+          "#edeef1"
         ]
       },
       "on-dark": {
         "role": "neutral",
         "displayName": "On Dark",
         "canonical": "#ffffff",
-        "oklch": "oklch(100.0% 0.000 90)",
+        "oklch": "oklch(100.0% 0.0000 0.0)",
         "tonalRamp": [
           "#0b0b0b",
           "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
+          "#424242",
+          "#606060",
+          "#838383",
           "#a4a4a4",
           "#cacaca",
           "#eeeeee"
@@ -360,109 +360,109 @@
         "role": "neutral",
         "displayName": "Magenta On Dark",
         "canonical": "#ff9ccb",
-        "oklch": "oklch(80.7% 0.130 350)",
+        "oklch": "oklch(80.7% 0.1300 350.5)",
         "tonalRamp": [
-          "#250010",
-          "#4c002c",
-          "#6e1749",
-          "#913967",
-          "#b85c8a",
-          "#e181af",
-          "#ffa6d6",
-          "#ffd3f8"
+          "#18040d",
+          "#3d1129",
+          "#6b244a",
+          "#943c6a",
+          "#bc5f8d",
+          "#da86ae",
+          "#edbad0",
+          "#fae9f0"
         ]
       },
       "on-dark-for": {
         "role": "neutral",
         "displayName": "For On Dark",
         "canonical": "#6fdc9a",
-        "oklch": "oklch(81.3% 0.139 155)",
+        "oklch": "oklch(81.3% 0.1386 155.1)",
         "tonalRamp": [
-          "#001500",
-          "#003400",
-          "#00531a",
-          "#007338",
-          "#1e985a",
-          "#4fbe7e",
-          "#79e5a3",
-          "#b7ffd1"
+          "#001005",
+          "#002d16",
+          "#00502b",
+          "#007441",
+          "#239b5d",
+          "#5fbb83",
+          "#a7d9b7",
+          "#e4f3e8"
         ]
       },
       "on-dark-against": {
         "role": "neutral",
         "displayName": "Against On Dark",
         "canonical": "#ff8f78",
-        "oklch": "oklch(76.6% 0.140 33)",
+        "oklch": "oklch(76.6% 0.1402 32.7)",
         "tonalRamp": [
-          "#290000",
-          "#540000",
-          "#791000",
-          "#9d3724",
-          "#c65c47",
-          "#ef816a",
-          "#ffa890",
-          "#ffd6c3"
+          "#1b0301",
+          "#431007",
+          "#742213",
+          "#a03a27",
+          "#c95f4a",
+          "#e78672",
+          "#f5bbae",
+          "#fdeae5"
         ]
       },
       "on-dark-note": {
         "role": "neutral",
         "displayName": "Note On Dark",
         "canonical": "#ffd166",
-        "oklch": "oklch(88.0% 0.135 86)",
+        "oklch": "oklch(88.0% 0.1348 86.1)",
         "tonalRamp": [
-          "#1d0300",
-          "#3f1800",
-          "#5e3600",
-          "#7f5500",
-          "#a47900",
-          "#ca9d2a",
-          "#f1c458",
-          "#ffea9e"
+          "#110a00",
+          "#2f2200",
+          "#553f00",
+          "#7a5b00",
+          "#a47c00",
+          "#c59f43",
+          "#dec898",
+          "#f5eedf"
         ]
       },
       "accent": {
         "role": "primary",
-        "displayName": "Selection Blue",
-        "canonical": "#0c8ce9",
-        "oklch": "oklch(62.7% 0.170 249)",
+        "displayName": "Focus Cobalt",
+        "canonical": "#3b58e4",
+        "oklch": "oklch(52.8% 0.2139 268.7)",
         "tonalRamp": [
-          "#000533",
-          "#001f62",
-          "#003c93",
-          "#005eb7",
-          "#0083e0",
-          "#3caaff",
-          "#80d1ff",
-          "#b9f5ff"
+          "#030628",
+          "#0e185e",
+          "#1f2fa0",
+          "#324bd7",
+          "#5174ff",
+          "#7f9fff",
+          "#b5c9ff",
+          "#e8eeff"
         ]
       },
       "accent-strong": {
         "role": "primary",
-        "displayName": "Action Blue",
-        "canonical": "#0768c4",
-        "oklch": "oklch(52.1% 0.164 254)",
+        "displayName": "Action Cobalt",
+        "canonical": "#304fdd",
+        "oklch": "oklch(50.1% 0.2181 267.7)",
         "tonalRamp": [
-          "#000334",
-          "#001d63",
-          "#003a92",
-          "#005bb6",
-          "#2c80df",
-          "#54a7ff",
-          "#8aceff",
-          "#bff3ff"
+          "#020629",
+          "#0c185f",
+          "#1b2fa2",
+          "#2e4bd9",
+          "#4d75ff",
+          "#7da0ff",
+          "#b4caff",
+          "#e7eeff"
         ]
       },
       "on-accent": {
         "role": "primary",
         "displayName": "On Blue",
         "canonical": "#ffffff",
-        "oklch": "oklch(100.0% 0.000 90)",
+        "oklch": "oklch(100.0% 0.0000 0.0)",
         "tonalRamp": [
           "#0b0b0b",
           "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
+          "#424242",
+          "#606060",
+          "#838383",
           "#a4a4a4",
           "#cacaca",
           "#eeeeee"
@@ -471,238 +471,302 @@
       "accent-soft": {
         "role": "primary",
         "displayName": "Soft Blue",
-        "canonical": "#9ccfff",
-        "oklch": "oklch(83.6% 0.086 247)",
+        "canonical": "#c4ceff",
+        "oklch": "oklch(86.0% 0.0691 275.8)",
         "tonalRamp": [
-          "#00082d",
-          "#00254b",
-          "#10426a",
-          "#32618c",
-          "#5485b1",
-          "#78aad8",
-          "#9dd0ff",
-          "#c0f5ff"
+          "#080a15",
+          "#1f2237",
+          "#3a4061",
+          "#555d88",
+          "#7780ad",
+          "#9aa2cb",
+          "#c4c9e2",
+          "#eceef6"
         ]
       },
       "accent-ember": {
         "role": "primary",
-        "displayName": "Blue Text",
-        "canonical": "#0768c4",
-        "oklch": "oklch(52.1% 0.164 254)",
+        "displayName": "Link Blue",
+        "canonical": "#304fdd",
+        "oklch": "oklch(50.1% 0.2181 267.7)",
         "tonalRamp": [
-          "#000334",
-          "#001d63",
-          "#003a92",
-          "#005bb6",
-          "#2c80df",
-          "#54a7ff",
-          "#8aceff",
-          "#bff3ff"
+          "#020629",
+          "#0c185f",
+          "#1b2fa2",
+          "#2e4bd9",
+          "#4d75ff",
+          "#7da0ff",
+          "#b4caff",
+          "#e7eeff"
         ]
       },
       "accent-rust": {
         "role": "primary",
-        "displayName": "Pressed Blue",
-        "canonical": "#055aab",
-        "oklch": "oklch(47.1% 0.148 254)",
+        "displayName": "Active Blue",
+        "canonical": "#203bb7",
+        "oklch": "oklch(42.4% 0.1965 267.0)",
         "tonalRamp": [
-          "#000334",
-          "#001d63",
-          "#003c8a",
-          "#0a5dae",
-          "#3881d6",
-          "#5ea7ff",
-          "#8aceff",
-          "#bff3ff"
+          "#020726",
+          "#0c1b5a",
+          "#1c3499",
+          "#2f51ce",
+          "#4e77f7",
+          "#7ca0ff",
+          "#b3caff",
+          "#e7eeff"
         ]
       },
       "accent-line-strong": {
         "role": "primary",
         "displayName": "Blue Line Strong",
-        "canonical": "#66b8f5",
-        "oklch": "oklch(75.5% 0.119 243)",
+        "canonical": "#98a9fb",
+        "oklch": "oklch(75.4% 0.1197 274.2)",
         "tonalRamp": [
-          "#000731",
-          "#002458",
-          "#004379",
-          "#00639b",
-          "#3387c1",
-          "#5bade9",
-          "#81d4ff",
-          "#b2f7ff"
+          "#07091c",
+          "#1a2045",
+          "#333c77",
+          "#4d59a3",
+          "#6e7ccb",
+          "#90a0e6",
+          "#bec8f2",
+          "#eaeefc"
         ]
       },
       "accent-line": {
         "role": "primary",
         "displayName": "Blue Line",
-        "canonical": "#b8dcfa",
-        "oklch": "oklch(87.8% 0.056 244)",
+        "canonical": "#d2dafe",
+        "oklch": "oklch(89.4% 0.0502 275.5)",
         "tonalRamp": [
-          "#000c21",
-          "#06263d",
-          "#23435b",
-          "#41617b",
-          "#6384a0",
-          "#87a9c6",
-          "#accfed",
-          "#cff4ff"
+          "#090b12",
+          "#202332",
+          "#3c4159",
+          "#585e7d",
+          "#7a81a2",
+          "#9ca3c1",
+          "#c5cadb",
+          "#edeef4"
         ]
       },
       "accent-wash": {
         "role": "primary",
         "displayName": "Blue Wash",
-        "canonical": "#dcefff",
-        "oklch": "oklch(94.3% 0.030 243)",
+        "canonical": "#e6ebff",
+        "oklch": "oklch(94.2% 0.0275 274.7)",
         "tonalRamp": [
-          "#020c17",
-          "#172631",
-          "#32424e",
-          "#50606d",
-          "#728391",
-          "#95a7b6",
-          "#bbcddd",
-          "#def1ff"
+          "#0a0b0f",
+          "#22242c",
+          "#3e424f",
+          "#5b6070",
+          "#7e8294",
+          "#a0a4b4",
+          "#c8cad4",
+          "#edeef1"
         ]
       },
       "accent-tint": {
         "role": "primary",
         "displayName": "Blue Tint",
-        "canonical": "#f2f9ff",
-        "oklch": "oklch(97.9% 0.011 244)",
+        "canonical": "#f2f4ff",
+        "oklch": "oklch(96.9% 0.0148 277.9)",
         "tonalRamp": [
-          "#070c0f",
-          "#202529",
-          "#3b4045",
-          "#595e63",
-          "#7b8186",
-          "#9fa5ab",
-          "#c5cbd1",
-          "#e9eff5"
+          "#0b0b0d",
+          "#232428",
+          "#414249",
+          "#5e6069",
+          "#81828c",
+          "#a2a4ad",
+          "#c9cacf",
+          "#eeeef0"
         ]
       },
       "origin-external": {
         "role": "secondary",
         "displayName": "External Violet",
         "canonical": "#6e56cf",
-        "oklch": "oklch(54.2% 0.179 288)",
+        "oklch": "oklch(54.2% 0.1790 288.0)",
         "tonalRamp": [
-          "#0e0032",
-          "#260860",
-          "#422093",
-          "#5d43ba",
-          "#7e68e3",
-          "#a18fff",
-          "#c6bcff",
-          "#eae4ff"
+          "#0b0522",
+          "#241652",
+          "#432b8c",
+          "#6046be",
+          "#816be6",
+          "#a192ff",
+          "#c7c2ff",
+          "#edecff"
         ]
       },
       "origin-experiment": {
         "role": "secondary",
         "displayName": "Experiment Green",
         "canonical": "#14ae5c",
-        "oklch": "oklch(66.0% 0.168 152)",
+        "oklch": "oklch(66.0% 0.1678 152.3)",
         "tonalRamp": [
-          "#001500",
-          "#003400",
-          "#005500",
-          "#007627",
-          "#009b4a",
-          "#37c26e",
-          "#7fe49e",
-          "#baffcd"
+          "#001004",
+          "#002d13",
+          "#005126",
+          "#00743a",
+          "#009d51",
+          "#4fbe76",
+          "#a1dbb0",
+          "#e2f4e6"
         ]
       },
       "origin-hypothesis": {
         "role": "secondary",
         "displayName": "Hypothesis Magenta",
         "canonical": "#e03e8c",
-        "oklch": "oklch(62.4% 0.208 356)",
+        "oklch": "oklch(62.4% 0.2082 355.7)",
         "tonalRamp": [
-          "#26000d",
-          "#4f0026",
-          "#7c0043",
-          "#ad0062",
-          "#d83585",
-          "#f66fa9",
-          "#ffa3ce",
-          "#ffd2f1"
+          "#1d000c",
+          "#470026",
+          "#7b0045",
+          "#ae0065",
+          "#db3988",
+          "#f96ca9",
+          "#ffb0cd",
+          "#ffe7ef"
         ]
       },
       "external-line": {
         "role": "secondary",
         "displayName": "External Line",
         "canonical": "#d5cdf5",
-        "oklch": "oklch(86.7% 0.055 294)",
+        "oklch": "oklch(86.7% 0.0554 294.4)",
         "tonalRamp": [
-          "#0d0520",
-          "#261e3c",
-          "#413a5a",
-          "#5f587a",
-          "#827a9f",
-          "#a69ec5",
-          "#ccc4ec",
-          "#f0e8ff"
+          "#0c0a12",
+          "#252132",
+          "#443e59",
+          "#625a7d",
+          "#857da2",
+          "#a69fc1",
+          "#cbc7db",
+          "#efedf4"
         ]
       },
       "external-tint": {
         "role": "secondary",
         "displayName": "External Tint",
         "canonical": "#f3f0fd",
-        "oklch": "oklch(96.1% 0.018 297)",
+        "oklch": "oklch(96.1% 0.0176 296.6)",
         "tonalRamp": [
-          "#0c0a12",
-          "#25222c",
-          "#403e48",
-          "#5e5c67",
-          "#817e8a",
-          "#a5a3af",
-          "#cbc8d5",
-          "#efecf9"
+          "#0b0b0d",
+          "#242328",
+          "#43414a",
+          "#615f69",
+          "#84818d",
+          "#a5a3ad",
+          "#cbc9d0",
+          "#eeeef0"
+        ]
+      },
+      "notice": {
+        "role": "secondary",
+        "displayName": "Notice Amber",
+        "canonical": "#f08c00",
+        "oklch": "oklch(73.1% 0.1673 62.6)",
+        "tonalRamp": [
+          "#150700",
+          "#381c00",
+          "#623600",
+          "#8c4f00",
+          "#bd6d00",
+          "#e48d30",
+          "#f2bf92",
+          "#fcebdd"
+        ]
+      },
+      "notice-text": {
+        "role": "secondary",
+        "displayName": "Notice Text",
+        "canonical": "#9a5b00",
+        "oklch": "oklch(53.1% 0.1190 65.1)",
+        "tonalRamp": [
+          "#150800",
+          "#371d00",
+          "#613700",
+          "#8a5100",
+          "#b37228",
+          "#d2975b",
+          "#e6c3a2",
+          "#f8ece2"
+        ]
+      },
+      "notice-line": {
+        "role": "secondary",
+        "displayName": "Notice Line",
+        "canonical": "#f7d6a6",
+        "oklch": "oklch(89.2% 0.0723 76.9)",
+        "tonalRamp": [
+          "#110a02",
+          "#2f210a",
+          "#553e19",
+          "#785b2e",
+          "#9c7e50",
+          "#bba078",
+          "#d8c8b1",
+          "#f3eee6"
+        ]
+      },
+      "notice-tint": {
+        "role": "secondary",
+        "displayName": "Notice Tint",
+        "canonical": "#fff6e8",
+        "oklch": "oklch(97.6% 0.0208 79.1)",
+        "tonalRamp": [
+          "#0d0b08",
+          "#27231e",
+          "#474138",
+          "#675f53",
+          "#8a8275",
+          "#aba498",
+          "#cecac3",
+          "#f0eeec"
         ]
       },
       "relation-supports": {
         "role": "tertiary",
         "displayName": "Supports Green",
         "canonical": "#14ae5c",
-        "oklch": "oklch(66.0% 0.168 152)",
+        "oklch": "oklch(66.0% 0.1678 152.3)",
         "tonalRamp": [
-          "#001500",
-          "#003400",
-          "#005500",
-          "#007627",
-          "#009b4a",
-          "#37c26e",
-          "#7fe49e",
-          "#baffcd"
+          "#001004",
+          "#002d13",
+          "#005126",
+          "#00743a",
+          "#009d51",
+          "#4fbe76",
+          "#a1dbb0",
+          "#e2f4e6"
         ]
       },
       "relation-contradicts": {
         "role": "tertiary",
         "displayName": "Contradicts Red",
         "canonical": "#f24822",
-        "oklch": "oklch(64.2% 0.212 34)",
+        "oklch": "oklch(64.2% 0.2123 33.7)",
         "tonalRamp": [
-          "#290000",
-          "#540000",
-          "#830000",
-          "#b60000",
-          "#e3380b",
+          "#1d0200",
+          "#470900",
+          "#7b1700",
+          "#ae2500",
+          "#e63c12",
           "#ff7456",
-          "#ffa88f",
-          "#ffd6c2"
+          "#ffb6a5",
+          "#ffe9e4"
         ]
       },
       "relation-refines": {
         "role": "tertiary",
         "displayName": "Refines Grey",
         "canonical": "#8f8f8f",
-        "oklch": "oklch(65.0% 0.000 90)",
+        "oklch": "oklch(65.0% 0.0000 0.0)",
         "tonalRamp": [
           "#0b0b0b",
           "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
+          "#424242",
+          "#606060",
+          "#838383",
           "#a4a4a4",
           "#cacaca",
           "#eeeeee"
@@ -712,596 +776,637 @@
         "role": "tertiary",
         "displayName": "Same-claim Purple",
         "canonical": "#9747ff",
-        "oklch": "oklch(59.8% 0.254 298)",
+        "oklch": "oklch(59.8% 0.2541 298.0)",
         "tonalRamp": [
-          "#13002f",
-          "#2f025b",
-          "#4e198c",
-          "#7031c0",
-          "#9357ec",
-          "#b388ff",
-          "#d5b6ff",
-          "#f6e0ff"
+          "#110028",
+          "#2f005d",
+          "#55009d",
+          "#7814d9",
+          "#994fff",
+          "#b28aff",
+          "#d1beff",
+          "#f0ebff"
         ]
       },
       "relation-explains": {
         "role": "tertiary",
         "displayName": "Explains Teal",
         "canonical": "#0f9fa8",
-        "oklch": "oklch(64.0% 0.107 202)",
+        "oklch": "oklch(64.0% 0.1068 202.1)",
         "tonalRamp": [
-          "#00131d",
-          "#00303a",
-          "#004e58",
-          "#006e77",
-          "#00929b",
-          "#3cb8c1",
-          "#69dfe8",
-          "#95ffff"
+          "#000e10",
+          "#002a2d",
+          "#004c51",
+          "#006e75",
+          "#00959e",
+          "#52b6be",
+          "#a2d5d9",
+          "#e2f2f3"
         ]
       },
       "for-text": {
         "role": "tertiary",
         "displayName": "For Text",
         "canonical": "#0b7a3e",
-        "oklch": "oklch(50.9% 0.130 152)",
+        "oklch": "oklch(50.9% 0.1301 152.1)",
         "tonalRamp": [
-          "#001400",
-          "#003300",
-          "#005117",
-          "#007136",
-          "#359658",
-          "#5ebc7b",
-          "#85e3a0",
-          "#bbffcd"
+          "#001004",
+          "#002d12",
+          "#005126",
+          "#007439",
+          "#39995b",
+          "#6ab981",
+          "#acd7b6",
+          "#e5f3e8"
         ]
       },
       "for-line": {
         "role": "tertiary",
         "displayName": "For Line",
         "canonical": "#7fd1a3",
-        "oklch": "oklch(79.5% 0.105 158)",
+        "oklch": "oklch(79.5% 0.1045 158.3)",
         "tonalRamp": [
-          "#001500",
-          "#00310e",
-          "#004f29",
-          "#136f47",
-          "#409368",
-          "#67b98c",
-          "#8de0b1",
-          "#b3ffd5"
+          "#000f06",
+          "#002c18",
+          "#005030",
+          "#187249",
+          "#44966b",
+          "#71b68f",
+          "#afd5be",
+          "#e6f2ea"
         ]
       },
       "for-line-soft": {
         "role": "tertiary",
         "displayName": "For Line Soft",
         "canonical": "#cdeedb",
-        "oklch": "oklch(92.0% 0.043 160)",
+        "oklch": "oklch(92.0% 0.0430 160.2)",
         "tonalRamp": [
-          "#001005",
-          "#0e2a1d",
-          "#2b4738",
-          "#486555",
-          "#6a8978",
-          "#8ead9c",
-          "#b3d4c1",
-          "#d7f8e5"
+          "#060d09",
+          "#192820",
+          "#31493c",
+          "#4b6858",
+          "#6d8c7a",
+          "#91ac9d",
+          "#bfcfc6",
+          "#ebf0ed"
         ]
       },
       "for-tint": {
         "role": "tertiary",
         "displayName": "For Tint",
         "canonical": "#e6f7ed",
-        "oklch": "oklch(96.1% 0.022 160)",
+        "oklch": "oklch(96.1% 0.0222 160.2)",
         "tonalRamp": [
-          "#040e08",
-          "#1b2720",
-          "#36443c",
-          "#536259",
-          "#75857c",
-          "#99a9a0",
-          "#bfcfc6",
-          "#e2f3e9"
+          "#090c0a",
+          "#1f2622",
+          "#3a463f",
+          "#56655c",
+          "#78887f",
+          "#9ba9a0",
+          "#c5cdc8",
+          "#ecefee"
         ]
       },
       "for-wash": {
         "role": "tertiary",
         "displayName": "For Wash",
         "canonical": "#f3fbf6",
-        "oklch": "oklch(98.1% 0.011 159)",
+        "oklch": "oklch(98.1% 0.0107 158.9)",
         "tonalRamp": [
-          "#080d09",
-          "#202622",
-          "#3b423e",
-          "#59605b",
-          "#7b827e",
-          "#9fa7a2",
-          "#c5cdc8",
-          "#e9f1ec"
+          "#0a0c0b",
+          "#222523",
+          "#3f4441",
+          "#5c625e",
+          "#7e8581",
+          "#a0a6a2",
+          "#c8ccc9",
+          "#edefee"
         ]
       },
       "against-text": {
         "role": "tertiary",
         "displayName": "Against Text",
         "canonical": "#c4320a",
-        "oklch": "oklch(54.1% 0.188 34)",
+        "oklch": "oklch(54.1% 0.1879 34.2)",
         "tonalRamp": [
-          "#290000",
-          "#540000",
-          "#830000",
-          "#ae1700",
-          "#d94725",
-          "#ff7455",
-          "#ffa88e",
-          "#ffd6c1"
+          "#1d0200",
+          "#470a00",
+          "#7a1900",
+          "#ad2700",
+          "#dc4b29",
+          "#fa795b",
+          "#ffb6a4",
+          "#ffe9e3"
         ]
       },
       "against-tint": {
         "role": "tertiary",
         "displayName": "Against Tint",
         "canonical": "#fdeeea",
-        "oklch": "oklch(96.0% 0.017 35)",
+        "oklch": "oklch(96.0% 0.0172 35.3)",
         "tonalRamp": [
-          "#120907",
-          "#2c211e",
-          "#483d3a",
-          "#675a57",
-          "#8a7d79",
-          "#afa19d",
-          "#d5c7c3",
-          "#faebe7"
+          "#0d0a09",
+          "#292221",
+          "#4a403d",
+          "#6a5d5a",
+          "#8d807c",
+          "#aea19e",
+          "#d0c9c7",
+          "#f0eeed"
         ]
       },
       "sage": {
         "role": "neutral",
         "displayName": "Sage",
         "canonical": "#07703a",
-        "oklch": "oklch(47.9% 0.121 153)",
+        "oklch": "oklch(47.9% 0.1212 152.8)",
         "tonalRamp": [
-          "#001500",
-          "#003200",
-          "#00511c",
-          "#08703a",
-          "#3c955c",
-          "#63ba80",
-          "#8ae2a4",
-          "#baffce"
+          "#001004",
+          "#002d13",
+          "#005127",
+          "#0f733d",
+          "#3f985f",
+          "#6eb884",
+          "#add7b8",
+          "#e6f2e8"
         ]
       },
       "sage-bright": {
         "role": "neutral",
         "displayName": "Sage Bright",
         "canonical": "#14ae5c",
-        "oklch": "oklch(66.0% 0.168 152)",
+        "oklch": "oklch(66.0% 0.1678 152.3)",
         "tonalRamp": [
-          "#001500",
-          "#003400",
-          "#005500",
-          "#007627",
-          "#009b4a",
-          "#37c26e",
-          "#7fe49e",
-          "#baffcd"
+          "#001004",
+          "#002d13",
+          "#005126",
+          "#00743a",
+          "#009d51",
+          "#4fbe76",
+          "#a1dbb0",
+          "#e2f4e6"
         ]
       },
       "project-terracotta": {
         "role": "neutral",
         "displayName": "Project Terracotta",
         "canonical": "#e5533d",
-        "oklch": "oklch(63.5% 0.185 31)",
+        "oklch": "oklch(63.5% 0.1854 31.2)",
         "tonalRamp": [
-          "#290000",
-          "#540000",
-          "#830000",
-          "#ae1701",
-          "#d84732",
-          "#ff735c",
-          "#ffa793",
-          "#ffd5c5"
+          "#1e0100",
+          "#490400",
+          "#7e0d00",
+          "#b11c06",
+          "#dc4a35",
+          "#f97863",
+          "#ffb5a7",
+          "#ffe9e4"
         ]
       },
       "project-amber": {
         "role": "neutral",
         "displayName": "Project Amber",
         "canonical": "#f08c00",
-        "oklch": "oklch(73.1% 0.167 63)",
+        "oklch": "oklch(73.1% 0.1673 62.6)",
         "tonalRamp": [
-          "#250000",
-          "#4d0000",
-          "#781900",
-          "#9b3e00",
-          "#c36300",
-          "#ec8800",
-          "#ffb565",
-          "#ffe0a7"
+          "#150700",
+          "#381c00",
+          "#623600",
+          "#8c4f00",
+          "#bd6d00",
+          "#e48d30",
+          "#f2bf92",
+          "#fcebdd"
         ]
       },
       "project-olive": {
         "role": "neutral",
         "displayName": "Project Olive",
         "canonical": "#7a9a01",
-        "oklch": "oklch(63.9% 0.157 123)",
+        "oklch": "oklch(63.9% 0.1567 123.2)",
         "tonalRamp": [
-          "#050f00",
-          "#192b00",
-          "#314a00",
-          "#4e6a00",
-          "#6f8e00",
-          "#92b432",
-          "#b9d970",
-          "#e1faae"
+          "#080d00",
+          "#1e2900",
+          "#394a00",
+          "#546b00",
+          "#729100",
+          "#94b249",
+          "#c0d49b",
+          "#ebf2e0"
         ]
       },
       "project-sage": {
         "role": "neutral",
         "displayName": "Project Sage",
         "canonical": "#14ae5c",
-        "oklch": "oklch(66.0% 0.168 152)",
+        "oklch": "oklch(66.0% 0.1678 152.3)",
         "tonalRamp": [
-          "#001500",
-          "#003400",
-          "#005500",
-          "#007627",
-          "#009b4a",
-          "#37c26e",
-          "#7fe49e",
-          "#baffcd"
+          "#001004",
+          "#002d13",
+          "#005126",
+          "#00743a",
+          "#009d51",
+          "#4fbe76",
+          "#a1dbb0",
+          "#e2f4e6"
         ]
       },
       "project-teal": {
         "role": "neutral",
         "displayName": "Project Teal",
         "canonical": "#0f9fa8",
-        "oklch": "oklch(64.0% 0.107 202)",
+        "oklch": "oklch(64.0% 0.1068 202.1)",
         "tonalRamp": [
-          "#00131d",
-          "#00303a",
-          "#004e58",
-          "#006e77",
-          "#00929b",
-          "#3cb8c1",
-          "#69dfe8",
-          "#95ffff"
+          "#000e10",
+          "#002a2d",
+          "#004c51",
+          "#006e75",
+          "#00959e",
+          "#52b6be",
+          "#a2d5d9",
+          "#e2f2f3"
         ]
       },
       "project-blue": {
         "role": "neutral",
         "displayName": "Project Blue",
         "canonical": "#0c8ce9",
-        "oklch": "oklch(62.7% 0.170 249)",
+        "oklch": "oklch(62.7% 0.1699 249.0)",
         "tonalRamp": [
-          "#000533",
-          "#001f62",
-          "#003c93",
-          "#005eb7",
-          "#0083e0",
-          "#3caaff",
-          "#80d1ff",
-          "#b9f5ff"
+          "#000c1c",
+          "#002545",
+          "#004477",
+          "#0063a9",
+          "#0087e2",
+          "#50aafd",
+          "#a1d0ff",
+          "#e2f0ff"
         ]
       },
       "project-plum": {
         "role": "neutral",
         "displayName": "Project Plum",
         "canonical": "#9747ff",
-        "oklch": "oklch(59.8% 0.254 298)",
+        "oklch": "oklch(59.8% 0.2541 298.0)",
         "tonalRamp": [
-          "#13002f",
-          "#2f025b",
-          "#4e198c",
-          "#7031c0",
-          "#9357ec",
-          "#b388ff",
-          "#d5b6ff",
-          "#f6e0ff"
+          "#110028",
+          "#2f005d",
+          "#55009d",
+          "#7814d9",
+          "#994fff",
+          "#b28aff",
+          "#d1beff",
+          "#f0ebff"
         ]
       },
       "project-rose": {
         "role": "neutral",
         "displayName": "Project Rose",
         "canonical": "#e03e8c",
-        "oklch": "oklch(62.4% 0.208 356)",
+        "oklch": "oklch(62.4% 0.2082 355.7)",
         "tonalRamp": [
-          "#26000d",
-          "#4f0026",
-          "#7c0043",
-          "#ad0062",
-          "#d83585",
-          "#f66fa9",
-          "#ffa3ce",
-          "#ffd2f1"
+          "#1d000c",
+          "#470026",
+          "#7b0045",
+          "#ae0065",
+          "#db3988",
+          "#f96ca9",
+          "#ffb0cd",
+          "#ffe7ef"
         ]
       },
       "sticky-yellow": {
         "role": "neutral",
         "displayName": "Sticky Yellow",
         "canonical": "#ffef9f",
-        "oklch": "oklch(94.7% 0.101 98)",
+        "oklch": "oklch(94.7% 0.1011 98.3)",
         "tonalRamp": [
-          "#170700",
-          "#312200",
-          "#4e3f00",
-          "#6d5d00",
-          "#908131",
-          "#b5a557",
-          "#dccc7d",
-          "#fff0a0"
+          "#0f0b00",
+          "#2b2400",
+          "#4d4200",
+          "#706001",
+          "#938434",
+          "#b3a663",
+          "#d3cca6",
+          "#f1efe3"
         ]
       },
       "sticky-pink": {
         "role": "neutral",
         "displayName": "Sticky Pink",
         "canonical": "#ffc9e0",
-        "oklch": "oklch(89.0% 0.068 351)",
+        "oklch": "oklch(89.0% 0.0677 351.2)",
         "tonalRamp": [
-          "#1e000e",
-          "#3b1428",
-          "#5a3044",
-          "#7b4d62",
-          "#a07085",
-          "#c694aa",
-          "#eeb9d0",
-          "#ffddf4"
+          "#12070c",
+          "#321c26",
+          "#5a3546",
+          "#7e5065",
+          "#a37388",
+          "#c396a9",
+          "#ddc2cd",
+          "#f5ecef"
         ]
       },
       "sticky-green": {
         "role": "neutral",
         "displayName": "Sticky Green",
         "canonical": "#c5f2d4",
-        "oklch": "oklch(92.1% 0.062 156)",
+        "oklch": "oklch(92.1% 0.0616 155.8)",
         "tonalRamp": [
-          "#001202",
-          "#012c17",
-          "#214932",
-          "#40684f",
-          "#628c71",
-          "#86b194",
-          "#abd7ba",
-          "#cefcdd"
+          "#050e08",
+          "#15291d",
+          "#2a4b37",
+          "#426b52",
+          "#658f74",
+          "#8aaf97",
+          "#bbd1c2",
+          "#eaf0ec"
         ]
       },
       "sticky-blue": {
         "role": "neutral",
         "displayName": "Sticky Blue",
         "canonical": "#c7e4ff",
-        "oklch": "oklch(90.6% 0.048 246)",
+        "oklch": "oklch(90.6% 0.0482 246.4)",
         "tonalRamp": [
-          "#000c1e",
-          "#0e263a",
-          "#2a4258",
-          "#476178",
-          "#69839c",
-          "#8da8c2",
-          "#b2cee9",
-          "#d5f2ff"
+          "#060c12",
+          "#192531",
+          "#304557",
+          "#4a637b",
+          "#6c869f",
+          "#90a8be",
+          "#beccda",
+          "#ebeff3"
         ]
       },
       "scrim-light": {
         "role": "neutral",
         "displayName": "Scrim Light",
-        "canonical": "rgba(0, 0, 0, .32)"
+        "canonical": "rgba(0, 0, 0, .32)",
+        "oklch": "oklch(0.0% 0.0000 0.0 / .32)",
+        "tonalRamp": [
+          "rgba(11, 11, 11, .32)",
+          "rgba(36, 36, 36, .32)",
+          "rgba(66, 66, 66, .32)",
+          "rgba(96, 96, 96, .32)",
+          "rgba(131, 131, 131, .32)",
+          "rgba(164, 164, 164, .32)",
+          "rgba(202, 202, 202, .32)",
+          "rgba(238, 238, 238, .32)"
+        ]
       },
       "scrim": {
         "role": "neutral",
         "displayName": "Scrim",
-        "canonical": "rgba(0, 0, 0, .5)"
-      },
-      "notice": {
-        "role": "secondary",
-        "displayName": "Notice Amber",
-        "canonical": "#f08c00",
-        "oklch": "oklch(73.1% 0.167 63)",
+        "canonical": "rgba(0, 0, 0, .5)",
+        "oklch": "oklch(0.0% 0.0000 0.0 / .5)",
         "tonalRamp": [
-          "#250000",
-          "#4d0000",
-          "#781900",
-          "#9b3e00",
-          "#c36300",
-          "#ec8800",
-          "#ffb565",
-          "#ffe0a7"
+          "rgba(11, 11, 11, .5)",
+          "rgba(36, 36, 36, .5)",
+          "rgba(66, 66, 66, .5)",
+          "rgba(96, 96, 96, .5)",
+          "rgba(131, 131, 131, .5)",
+          "rgba(164, 164, 164, .5)",
+          "rgba(202, 202, 202, .5)",
+          "rgba(238, 238, 238, .5)"
         ]
       },
-      "notice-text": {
-        "role": "secondary",
-        "displayName": "Notice Text",
-        "canonical": "#9a5b00",
-        "oklch": "oklch(53.1% 0.119 65)",
+      "sky": {
+        "role": "neutral",
+        "displayName": "Ivory Sky",
+        "canonical": "#fdfbf4",
+        "oklch": "oklch(98.8% 0.0095 93.6)",
         "tonalRamp": [
-          "#240000",
-          "#470c00",
-          "#682d00",
-          "#8a4c00",
-          "#b06f24",
-          "#d8944d",
-          "#ffba74",
-          "#ffe1a5"
+          "#0c0b0a",
+          "#252421",
+          "#44423e",
+          "#62605a",
+          "#85837d",
+          "#a6a59f",
+          "#cbcac7",
+          "#efeeed"
         ]
       },
-      "notice-line": {
-        "role": "secondary",
-        "displayName": "Notice Line",
-        "canonical": "#f7d6a6",
-        "oklch": "oklch(89.2% 0.072 77)",
+      "night": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#171a24",
+        "oklch": "oklch(21.9% 0.0202 271.7)",
         "tonalRamp": [
-          "#1b0400",
-          "#371e00",
-          "#553a08",
-          "#75582b",
-          "#997b4d",
-          "#be9f71",
-          "#e6c596",
-          "#ffe9b8"
+          "#0a0b0e",
+          "#22242a",
+          "#3f424c",
+          "#5c606c",
+          "#7f8390",
+          "#a0a4b0",
+          "#c8cad1",
+          "#eeeef1"
         ]
       },
-      "notice-tint": {
-        "role": "secondary",
-        "displayName": "Notice Tint",
-        "canonical": "#fff6e8",
-        "oklch": "oklch(97.6% 0.021 79)",
+      "ultramarine": {
+        "role": "primary",
+        "displayName": "Ultramarine",
+        "canonical": "#244adf",
+        "oklch": "oklch(49.0% 0.2288 266.1)",
         "tonalRamp": [
-          "#100a03",
-          "#292319",
-          "#463f33",
-          "#645c51",
-          "#877f73",
-          "#aca396",
-          "#d2c9bc",
-          "#f6eddf"
+          "#01052a",
+          "#071762",
+          "#132ea7",
+          "#244adf",
+          "#4776ff",
+          "#7aa0ff",
+          "#b3caff",
+          "#e7efff"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Page headings outside a project (--fs-display)."
+        "purpose": "Workspace page titles, including the project collection and project setup."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Panel headings inside a project tab (--fs-title-l)."
+        "purpose": "Document titles in Question, Research, Evidence, Insights, Report and the library."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Project title and section headings (--fs-title); --fs-title-s for project names."
+        "purpose": "Section headings within a research document."
       },
       "claim": {
         "displayName": "Claim",
-        "purpose": "Hub guesses, inspector heading, card questions (--fs-claim)."
+        "purpose": "Prominent findings and working hypotheses on the idea map."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Interface copy and canvas card text (--fs-body)."
+        "purpose": "Reading text, source excerpts and editable paragraphs."
       },
       "body-ui": {
         "displayName": "Body UI",
-        "purpose": "Navigation and panel intros at a 68ch measure (--fs-ui)."
+        "purpose": "Navigation labels and supporting interface text."
       },
       "control": {
         "displayName": "Control",
-        "purpose": "Buttons, tabs, legend rows, breadcrumbs, field labels (--fs-small)."
+        "purpose": "Compact actions in the workspace header and map controls."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Metadata; the 12px floor of the scale (--fs-label)."
+        "purpose": "Source metadata, keyboard shortcuts, labels and counts."
       },
       "mono": {
         "displayName": "Mono",
-        "purpose": "Codes, counts, dates, zoom level, keycaps only."
+        "purpose": "Code samples, preformatted text and keyboard notation."
       },
       "landing-hero": {
         "displayName": "Landing hero",
-        "purpose": "The landing page's single hero headline."
+        "purpose": "Inter sets the public headline. Newsreader italic at weight 435 in ultramarine marks the outcome."
       }
-    },
-    "fontScale": {
-      "fs-label": "12px",
-      "fs-small": "13px",
-      "fs-body": "14px",
-      "fs-ui": "15px",
-      "fs-lead": "16px",
-      "fs-claim": "18px",
-      "fs-title-s": "20px",
-      "fs-title": "24px",
-      "fs-title-l": "28px",
-      "fs-heading": "32px",
-      "fs-headline": "34px",
-      "fs-display": "44px",
-      "fs-display-xl": "56px"
     },
     "shadows": [
       {
         "name": "shadow-rest",
         "value": "0 1px 2px rgba(0, 0, 0, .05)",
-        "purpose": "Barely-there lift for small static items."
+        "purpose": "Subtle separation for the research search field."
       },
       {
         "name": "shadow-card",
         "value": "0 1px 3px rgba(0, 0, 0, .08), 0 0 0 .5px rgba(0, 0, 0, .05)",
-        "purpose": "Canvas cards, Insights cards, help card, docked chrome."
+        "purpose": "Small raised surfaces, including the progress indicator on phones."
       },
       {
         "name": "shadow-lift",
         "value": "0 6px 16px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .06)",
-        "purpose": "Hover on canvas and project cards."
+        "purpose": "Hover feedback for draggable evidence and hypothesis cards."
       },
       {
         "name": "shadow-control",
         "value": "0 2px 8px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .1)",
-        "purpose": "Active segment of the tab control."
+        "purpose": "The active option in the Cards and Nodes switch."
       },
       {
         "name": "shadow-float",
         "value": "0 4px 14px rgba(0, 0, 0, .14), 0 0 0 .5px rgba(0, 0, 0, .08)",
-        "purpose": "Floating canvas chrome, sticky notes, import queue."
+        "purpose": "Sticky notes on the map and the import queue."
       },
       {
         "name": "shadow-hub",
         "value": "0 10px 28px rgba(0, 0, 0, .28)",
-        "purpose": "The dark hypothesis hub card only."
+        "purpose": "Base shadow for a hypothesis card. The idea map applies its own softer shadow in card view."
       },
       {
         "name": "shadow-overlay",
         "value": "0 18px 48px rgba(0, 0, 0, .22), 0 0 0 .5px rgba(0, 0, 0, .08)",
-        "purpose": "Review deck card and dialogs."
+        "purpose": "Confirmation dialogs and guided tour overlays."
       },
       {
         "name": "shadow-drawer",
         "value": "-8px 0 28px rgba(0, 0, 0, .14)",
-        "purpose": "Right-hand drawers."
+        "purpose": "Base shadow at the left edge of a right-hand drawer."
       },
       {
         "name": "shadow-sidebar",
         "value": "8px 0 28px rgba(0, 0, 0, .14)",
-        "purpose": "The hover-reveal sidebar."
+        "purpose": "The side menu and the connection editor."
       },
       {
         "name": "shadow-toast",
         "value": "0 8px 24px rgba(0, 0, 0, .22)",
-        "purpose": "The toast."
+        "purpose": "Temporary status messages below the top bar."
+      },
+      {
+        "name": "map-elevation",
+        "value": "0 1px 3px #1720390b,0 5px 16px #1720390a",
+        "purpose": "Layers, the map toolbar, view options and zoom controls."
       }
     ],
     "motion": [
       {
         "name": "control",
         "value": ".12s ease",
-        "purpose": "Button and input background, border and ring changes."
+        "purpose": "Primary and secondary button backgrounds and borders."
       },
       {
         "name": "card-hover",
         "value": ".15s ease",
-        "purpose": "Shadow lift on canvas and Insights cards."
+        "purpose": "Lift a map card on hover."
       },
       {
-        "name": "landing-shot",
-        "value": ".9s cubic-bezier(.16,1,.3,1)",
-        "purpose": "The landing product shot rising into place; removed under prefers-reduced-motion."
+        "name": "enter-sheet",
+        "value": "180ms cubic-bezier(.22,.85,.25,1)",
+        "purpose": "Reveal a reading view with a short fade and 4px rise when motion is enabled."
+      },
+      {
+        "name": "sidebar",
+        "value": "235ms cubic-bezier(.22,.85,.25,1)",
+        "purpose": "Resize the desktop sidebar, content and top bar together when motion is enabled."
+      },
+      {
+        "name": "show-menu",
+        "value": "210ms cubic-bezier(.22,.85,.25,1)",
+        "purpose": "Slide in the compact workspace menu when motion is enabled."
+      },
+      {
+        "name": "write-line",
+        "value": "850ms cubic-bezier(.18,.8,.23,1) 120ms",
+        "purpose": "Reveal the public headline’s italic phrase when motion is enabled."
+      },
+      {
+        "name": "flight",
+        "value": "1590ms cubic-bezier(.2,.45,.34,1)",
+        "purpose": "The paper plane follows its dashed path once. With reduced motion it starts in its final position."
+      },
+      {
+        "name": "highlight",
+        "value": "680ms cubic-bezier(.18,.8,.23,1) 170ms",
+        "purpose": "Reveal the highlighted source passage in the sample study when motion is enabled."
+      },
+      {
+        "name": "open-connection",
+        "value": "200ms cubic-bezier(.22,.85,.25,1)",
+        "purpose": "Bring the connection editor into focus with a 6px rise and fade when motion is enabled."
       }
     ],
     "breakpoints": [
       {
-        "name": "tabs-in-topbar",
-        "value": "1100px",
-        "note": "min-width: project tabs and actions move into the 48px top bar."
+        "name": "sidebar-fixed",
+        "value": "1024px",
+        "note": "At this width and above, the desktop sidebar is 224px wide and collapses to a 62px icon rail. The top bar is 56px high."
       },
       {
-        "name": "canvas-docked",
+        "name": "compact-workspace",
+        "value": "1023px",
+        "note": "At this width and below, show global navigation on demand and place the six project views in a horizontal row. The offline preview also uses that row."
+      },
+      {
+        "name": "map-toolbar",
         "value": "900px",
-        "note": "max-width: floating canvas chrome docks into a column above a 62vh canvas."
+        "note": "At this width and below, place the map toolbar in the page flow and reduce the inset for Layers and zoom controls."
       },
       {
-        "name": "sidebar-menu",
+        "name": "compact-actions",
         "value": "850px",
-        "note": "max-width: hover sidebar replaced by a menu button."
+        "note": "At this width and below, show Add evidence as an icon in the top bar."
       },
       {
-        "name": "stacked",
-        "value": "650px",
-        "note": "max-width: headers and forms stack."
+        "name": "public-menu",
+        "value": "800px",
+        "note": "At this width and below, move public navigation into a menu and stack the example and privacy sections."
       },
       {
-        "name": "narrow",
-        "value": "520px",
-        "note": "max-width: smallest phone adjustments."
+        "name": "workspace-phone",
+        "value": "680px",
+        "note": "At this width and below, use a 54px top bar and a 60px row of six project icons with labels below."
+      },
+      {
+        "name": "public-phone",
+        "value": "570px",
+        "note": "At this width and below, recompose the panorama beneath the actions and scale the headline to the available width."
+      },
+      {
+        "name": "stack-actions",
+        "value": "359px",
+        "note": "At this width and below, stack the two public actions."
       }
     ]
   },
@@ -1310,145 +1415,136 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one blue action per view (Add evidence, Accept, Extract cards).",
-      "html": "<button class=\"ds-btn-primary\"><svg class=\"ds-icon\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 3.5v9M3.5 8h9\"/></svg>Add evidence</button>",
-      "css": ".ds-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none} .ds-btn-primary{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent-strong);border-radius:var(--radius-sm);background:var(--accent-strong);color:var(--on-accent);padding:8px 14px;font:600 var(--fs-small)/1.2 var(--font-ui);cursor:pointer;transition:background .12s ease,border-color .12s ease} .ds-btn-primary:hover{background:var(--accent-rust);border-color:var(--accent-rust)} .ds-btn-primary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+      "description": "Start a project from the project collection.",
+      "html": "<button type=\"button\" class=\"ds-new\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 2.5v11M2.5 8h11\"/></svg>New project</button>",
+      "css": ".ds-new{display:inline-flex;align-items:center;font:500 14px/1.5 var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif);cursor:pointer;transition:background .12s ease,border-color .12s ease;justify-content:center;gap:7px;min-height:38px;padding:8px 14px;border:1px solid var(--accent-strong,#304fdd);border-radius:var(--radius-md,8px);color:var(--on-accent,#ffffff);background:var(--accent-strong,#304fdd)} .ds-new svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:none;width:16px;height:16px;stroke-width:1.6} .ds-new:hover:not(:disabled){background:var(--accent-rust,#203bb7);border-color:var(--accent-rust,#203bb7)} .ds-new:focus-visible{outline:2px solid var(--accent,#3b58e4);outline-offset:3px} .ds-new:disabled{opacity:.45;cursor:not-allowed}"
     },
     {
       "name": "Ghost Button",
       "kind": "button",
       "refersTo": "button-ghost",
-      "description": "Secondary actions: white field, hairline outline, ink label.",
-      "html": "<button class=\"ds-btn-ghost\"><svg class=\"ds-icon\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10\"/></svg>Export Markdown</button>",
-      "css": ".ds-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none} .ds-btn-ghost{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--field);color:var(--ink-soft);padding:7px 12px;font:500 var(--fs-small)/1.2 var(--font-ui);cursor:pointer;transition:background .12s ease,border-color .12s ease} .ds-btn-ghost:hover{border-color:var(--line-bold);background:var(--raised);color:var(--ink)} .ds-btn-ghost:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+      "description": "Cancel setup or choose another secondary action.",
+      "html": "<button class=\"ds-ghost\" type=\"button\">Cancel</button>",
+      "css": ".ds-ghost{display:inline-flex;align-items:center;font:500 14px/1.5 var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif);cursor:pointer;transition:background .12s ease,border-color .12s ease;gap:6px;padding:7px 12px;border:1px solid var(--line-strong,#d3d5dc);border-radius:var(--radius-sm,6px);color:var(--ink-soft,#31333c);background:var(--field,#ffffff)} .ds-ghost:hover{border-color:var(--line-bold,#a1a4ae);background:var(--raised,#f7f8fa);color:var(--ink,#1c1e24)} .ds-ghost:focus-visible{outline:2px solid var(--accent,#3b58e4);outline-offset:3px}"
     },
     {
-      "name": "Text Field",
+      "name": "Research Question",
       "kind": "input",
       "refersTo": "input",
-      "description": "Hairline field; focus turns the border blue with a 1px ring.",
-      "html": "<label class=\"ds-field\"><span>Research question</span><input placeholder=\"Why does bottled juice lose vitamin C?\"></label>",
-      "css": ".ds-field{display:grid;gap:6px;width:320px;font-family:var(--font-ui)} .ds-field span{color:var(--ink-soft);font:600 var(--fs-small) var(--font-ui)} .ds-field input{border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--field);color:var(--ink);padding:8px 10px;font:400 var(--fs-body) var(--font-ui);transition:border-color .12s ease,box-shadow .12s ease} .ds-field input::placeholder{color:var(--muted)} .ds-field input:hover{border-color:var(--line-bold)} .ds-field input:focus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);outline:0}"
+      "description": "Start each project with a blank question. Keep the label visible while the author types.",
+      "html": "<label class=\"ds-question\">Research question<textarea rows=\"2\" placeholder=\"What do you want to find out?\"></textarea></label>",
+      "css": ".ds-question{display:grid;gap:7px;width:min(100%,360px);color:var(--ink-soft,#31333c);font:600 14px/1.5 var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif)} .ds-question textarea{min-width:0;padding:11px 13px;border:1px solid var(--line-strong,#d3d5dc);border-radius:var(--radius-md,8px);background:var(--field,#ffffff);color:var(--ink,#1c1e24);font:400 14px/1.5 var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif);resize:vertical;caret-color:var(--accent-strong,#304fdd)} .ds-question textarea::placeholder{color:var(--muted,#666974);opacity:1} .ds-question textarea:hover{border-color:var(--line-bold,#a1a4ae)} .ds-question textarea:focus-visible{outline:1px solid var(--accent-strong,#304fdd);outline-offset:0;box-shadow:0 0 0 3px var(--accent-tint,#f2f4ff)}"
     },
     {
-      "name": "Segmented Tabs",
+      "name": "Project Navigation",
       "kind": "nav",
-      "refersTo": "tabs-segmented",
-      "description": "Project tabs as a segmented control in the 48px top bar.",
-      "html": "<nav class=\"ds-tabs\"><button class=\"on\">Web</button><button>Cards</button><button>Sources</button><button>Question &amp; history</button><button>Insights</button></nav>",
-      "css": ".ds-tabs{display:inline-flex;gap:2px;padding:3px;border-radius:var(--radius-md);background:var(--sunken)} .ds-tabs button{border:0;border-radius:var(--radius-sm);background:transparent;color:var(--muted-strong);padding:6px 12px;font:600 var(--fs-small) var(--font-ui);cursor:pointer} .ds-tabs button:hover:not(.on){background:rgba(255,255,255,.6);color:var(--ink)} .ds-tabs button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow-control)} .ds-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+      "refersTo": "sidebar",
+      "description": "Keep the six project views in order across the sidebar, the collapsed rail and the compact row. Number keys select a view.",
+      "html": "<nav class=\"ds-project\" aria-label=\"Project views\"><span>Project</span><button type=\"button\" aria-keyshortcuts=\"1\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3 2.5h10v8H8l-3.5 3v-3H3z M6.6 5a1.5 1.5 0 1 1 2 1.5c-.4.2-.6.4-.6.8M8 8.7v.1\"/></svg>Question</button><button type=\"button\" aria-keyshortcuts=\"2\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM10.5 10.5l3 3\"/></svg>Research</button><button type=\"button\" aria-keyshortcuts=\"3\" aria-current=\"page\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M2.5 3.5h4l1.5 2h5.5v7.2h-11Z M5 8h6M5 10.3h4\"/></svg>Evidence</button><button type=\"button\" aria-keyshortcuts=\"4\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M6 4a1.6 1.6 0 1 1-3.2 0A1.6 1.6 0 0 1 6 4ZM14 7a1.6 1.6 0 1 1-3.2 0A1.6 1.6 0 0 1 14 7ZM7.3 12a1.6 1.6 0 1 1-3.2 0A1.6 1.6 0 0 1 7.3 12ZM6 4.5l4.8 2M5 5.7l.6 4.5M7.2 11l4-3\"/></svg>Idea map</button><button type=\"button\" aria-keyshortcuts=\"5\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M2 13.5h12M4 11V8M8 11V3M12 11V6\"/></svg>Insights</button><button type=\"button\" aria-keyshortcuts=\"6\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3.5 1.5h6l3 3v10h-9z M9 2v3h3M6 8h4M6 11h4\"/></svg>Report</button></nav>",
+      "css": ".ds-project{display:grid;gap:2px;width:200px;max-width:100%;padding:12px;background:var(--sidebar-paper,#f8f8f9);font-family:var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif)} .ds-project span{margin:0 10px 5px;color:var(--muted,#666974);font-size:12px;font-weight:540} .ds-project button{display:flex;align-items:center;gap:10px;min-height:36px;padding:7px 10px;border:0;border-radius:7px;background:transparent;color:var(--ink-body,#454852);font:500 14px/1.5 var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif);cursor:pointer;transition:background .14s,color .14s} .ds-project svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:none;stroke-width:1.35;width:18px;height:18px} .ds-project button::after{content:attr(aria-keyshortcuts);margin-left:auto;font-size:12px;color:var(--muted,#666974);font-variant-numeric:tabular-nums} .ds-project button:hover{color:var(--ink,#1c1e24);background:var(--rail-hover,#eeeff2)} .ds-project button[aria-current],.ds-project button[aria-current]::after{color:var(--accent-rust,#203bb7);background:var(--selected,#e9edff)} .ds-project button:focus-visible{outline:2px solid var(--accent,#3b58e4);outline-offset:3px}"
     },
     {
-      "name": "Legend Panel",
-      "kind": "custom",
-      "refersTo": "floating-panel",
-      "description": "Floating layer-list legend: colour in dots and line samples, words in ink, counts in mono.",
-      "html": "<div class=\"ds-legend\"><button style=\"--c:var(--origin-external)\"><i></i>External source<small>4</small></button><button style=\"--c:var(--origin-experiment)\"><i></i>My experiment<small>2</small></button><button style=\"--c:var(--origin-hypothesis)\"><i></i>My hypothesis<small>3</small></button><hr><button style=\"--c:var(--relation-supports)\"><b></b>Supports<small>3</small></button><button class=\"dash\" style=\"--c:var(--relation-contradicts)\"><b></b>Contradicts<small>3</small></button></div>",
-      "css": ".ds-legend{width:248px;padding:10px;border-radius:var(--radius-lg);background:var(--card);box-shadow:var(--shadow-float);font-family:var(--font-ui)} .ds-legend hr{border:0;border-top:1px solid var(--line-soft);margin:8px 0} .ds-legend button{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:var(--radius-sm);background:transparent;padding:6px 8px;color:var(--ink-soft);font:500 var(--fs-small) var(--font-ui);cursor:pointer} .ds-legend button:hover{background:var(--sunken)} .ds-legend button:focus-visible{outline:2px solid var(--accent);outline-offset:0} .ds-legend i{width:10px;height:10px;border-radius:50%;background:var(--c)} .ds-legend b{width:14px;border-top:2px solid var(--c)} .ds-legend .dash b{border-top-style:dashed} .ds-legend small{margin-left:auto;color:var(--muted);font:500 var(--fs-label) var(--font-mono)}"
+      "name": "Map Layers",
+      "kind": "chip",
+      "refersTo": "legend-chip",
+      "description": "Use the Layers menu to filter by origin or relationship. Shapes, line styles and readable labels reinforce each colour.",
+      "html": "<div class=\"ds-layers\" role=\"group\" aria-label=\"Map layers\"><button type=\"button\" aria-pressed=\"true\"><i class=\"ds-source\" aria-hidden=\"true\"></i>External source<small>3</small></button><button type=\"button\" aria-pressed=\"true\"><i class=\"ds-experiment\" aria-hidden=\"true\"></i>My experiment<small>2</small></button><button type=\"button\" aria-pressed=\"true\"><i class=\"ds-guess\" aria-hidden=\"true\"></i>My hypothesis<small>2</small></button><hr><button type=\"button\" aria-pressed=\"true\"><svg viewBox=\"0 0 26 10\" aria-hidden=\"true\"><line class=\"ds-supports\" x1=\"1\" y1=\"5\" x2=\"25\" y2=\"5\" stroke-width=\"2\" stroke-linecap=\"round\" /></svg>Supports<small>2</small></button><button type=\"button\" aria-pressed=\"true\"><svg viewBox=\"0 0 26 10\" aria-hidden=\"true\"><line class=\"ds-contradicts\" x1=\"1\" y1=\"5\" x2=\"25\" y2=\"5\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-dasharray=\"5 4.5\" /></svg>Contradicts<small>1</small></button></div>",
+      "css": ".ds-layers{width:206px;padding:7px;border:1px solid var(--line,#e4e5e9);border-radius:11px;background:var(--card,#ffffff);box-shadow:var(--map-elevation,0 1px 3px #1720390b,0 5px 16px #1720390a)} .ds-layers button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;border:0;border-radius:var(--radius-sm,6px);background:transparent;color:var(--ink-soft,#31333c);font:500 14px/1.5 var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif);cursor:pointer} .ds-layers small{margin-left:auto;color:var(--muted,#666974);font:400 12px/1.5 var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif);font-variant-numeric:tabular-nums} .ds-layers hr{border:0;border-top:1px solid var(--line,#e4e5e9);margin:5px 0} .ds-layers i{width:12px;height:12px;margin-right:2px} .ds-layers .ds-source{border-radius:50%;background:var(--origin-external,#6e56cf)} .ds-layers .ds-experiment{border-radius:2px;background:var(--origin-experiment,#14ae5c)} .ds-layers .ds-guess{width:6px;height:6px;margin:1px 3px 1px 1px;transform:rotate(45deg);border:2px solid var(--origin-hypothesis,#e03e8c);border-radius:2px;background:var(--hub-ink,#202332)} .ds-layers svg{width:16px;height:12px} .ds-layers .ds-supports{stroke:var(--relation-supports,#14ae5c)} .ds-layers .ds-contradicts{stroke:var(--relation-contradicts,#f24822)} .ds-layers button:hover{background:var(--sunken,#eff0f3)} .ds-layers button:focus-visible{outline:2px solid var(--accent,#3b58e4);outline-offset:3px} .ds-layers button[aria-pressed=false]{color:var(--muted,#666974);text-decoration:line-through} .ds-layers button[aria-pressed=false] :is(i,svg){opacity:.35}"
     },
     {
-      "name": "Canvas Toolbar and Zoom",
+      "name": "Map Zoom",
       "kind": "custom",
       "refersTo": "zoom-button",
-      "description": "Floating bottom chrome: drawn icons, transparent buttons, mono zoom level.",
-      "html": "<div class=\"ds-hud\"><button><svg class=\"ds-icon\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3 2.5h10v8l-3 3H3ZM10 13.5v-3h3\"/></svg>Sticky note</button><button><svg class=\"ds-icon\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10\"/></svg>Fit to view</button><span class=\"sep\"></span><button class=\"sq\" aria-label=\"Zoom out\"><svg class=\"ds-icon\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3.5 8h9\"/></svg></button><output>86%</output><button class=\"sq\" aria-label=\"Zoom in\"><svg class=\"ds-icon\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 3.5v9M3.5 8h9\"/></svg></button></div>",
-      "css": ".ds-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none} .ds-hud{display:inline-flex;align-items:center;gap:4px;padding:6px;border-radius:var(--radius-lg);background:var(--card);box-shadow:var(--shadow-float)} .ds-hud button{display:inline-flex;align-items:center;gap:6px;height:32px;border:0;border-radius:var(--radius-sm);background:transparent;padding:0 10px;color:var(--ink-soft);font:500 var(--fs-small) var(--font-ui);cursor:pointer} .ds-hud button.sq{width:32px;padding:0;justify-content:center} .ds-hud button:hover{background:var(--sunken)} .ds-hud button:focus-visible{outline:2px solid var(--accent);outline-offset:0} .ds-hud .sep{width:1px;height:20px;background:var(--line);margin:0 4px} .ds-hud output{min-width:48px;text-align:center;color:var(--ink-soft);font:500 var(--fs-small) var(--font-mono)}"
+      "description": "The zoom controls sit at the lower right of the map, separate from search and view options.",
+      "html": "<div class=\"ds-zoom\" role=\"group\" aria-label=\"Zoom\"><button type=\"button\" aria-label=\"Zoom out\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3.5 8h9\"/></svg></button><output>100%</output><button type=\"button\" aria-label=\"Zoom in\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3.5 8h9M8 3.5v9\"/></svg></button></div>",
+      "css": ".ds-zoom{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:11px;border:1px solid var(--line,#e4e5e9);background:var(--card,#ffffff);box-shadow:var(--map-elevation,0 1px 3px #1720390b,0 5px 16px #1720390a);color:var(--ink-soft,#31333c)} .ds-zoom button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:7px;background:transparent;color:inherit;cursor:pointer} .ds-zoom button:hover{background:var(--sunken,#eff0f3)} .ds-zoom button:focus-visible{outline:2px solid var(--accent,#3b58e4);outline-offset:3px} .ds-zoom svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:none;width:16px;height:16px;stroke-width:1.6} .ds-zoom output{min-width:48px;text-align:center;font:500 13px/1.5 var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif);font-variant-numeric:tabular-nums}"
     },
     {
       "name": "Evidence Card",
       "kind": "card",
       "refersTo": "web-card",
-      "description": "Canvas card: origin dot and citation over the claim; blue outline when selected.",
-      "html": "<article class=\"ds-wc\" tabindex=\"0\"><p><i></i>Source · Haddad 2021</p><h4>Open containers lose far more than sealed ones</h4></article>",
-      "css": ".ds-wc{width:210px;padding:9px 11px 10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card);box-shadow:var(--shadow-card);transition:box-shadow .15s ease;cursor:pointer} .ds-wc:hover{box-shadow:var(--shadow-lift)} .ds-wc:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .ds-wc p{display:flex;align-items:center;gap:6px;margin:0 0 4px;color:var(--ink-soft);font:500 var(--fs-label) var(--font-ui)} .ds-wc i{width:7px;height:7px;border-radius:50%;background:var(--origin-external)} .ds-wc h4{margin:0;color:var(--ink);font:500 var(--fs-body)/1.38 var(--font-ui)}"
+      "description": "An idea map card pairs an origin marker with a finding from the fictional bean study.",
+      "html": "<article class=\"ds-evidence\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\"><small>Source · Fictional study</small><p>Full-sun beans grew 40% taller in four weeks</p></article>",
+      "css": ".ds-evidence{width:240px;padding:12px 14px;background:var(--card,#ffffff);color:var(--ink,#1c1e24);border:1px solid var(--line-strong,#d3d5dc);box-shadow:0 1px 2px #1018320b,0 4px 12px #10183208} .ds-evidence{max-width:100%;box-sizing:border-box;border-radius:var(--radius-lg,12px);cursor:pointer;transition:box-shadow .15s ease;font:400 16px/1.5 var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif);overflow-wrap:anywhere} .ds-evidence:hover{box-shadow:var(--shadow-lift,0 6px 16px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .06))} .ds-evidence:focus-visible{outline:3px solid var(--accent,#3b58e4);outline-offset:4px} .ds-evidence[aria-pressed=true]{outline:2px solid var(--accent,#3b58e4);outline-offset:3px} .ds-evidence p{margin:0;letter-spacing:-.012em} .ds-evidence small{display:flex;align-items:center;gap:6px;margin:0 0 4px;font:400 12px/1.5 var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif)} .ds-evidence small{color:var(--ink-soft,#31333c)} .ds-evidence small::before{content:\"\";width:8px;height:8px;border-radius:50%;background:var(--origin-external,#6e56cf)}"
     },
     {
-      "name": "Hypothesis Hub Card",
+      "name": "Hypothesis Card",
       "kind": "card",
       "refersTo": "web-card-hub",
-      "description": "The one dark object on the canvas: charcoal, magenta outline, white guess.",
-      "html": "<article class=\"ds-hub\" tabindex=\"0\"><p>My hypothesis</p><h4>Oxygen exposure is the main driver of vitamin C loss.</h4><footer><span class=\"f\">2 for</span><span class=\"a\">1 against</span></footer></article>",
-      "css": ".ds-hub{width:300px;padding:16px 18px;border:2px solid var(--origin-hypothesis);border-radius:var(--radius-xl);background:var(--hub-ink);box-shadow:var(--shadow-hub);cursor:pointer} .ds-hub:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .ds-hub p{margin:0 0 6px;color:rgba(255,255,255,.72);font:500 var(--fs-label) var(--font-ui)} .ds-hub h4{margin:0;color:var(--on-dark);font:600 var(--fs-claim)/1.3 var(--font-ui);letter-spacing:-.01em} .ds-hub footer{display:flex;gap:12px;margin-top:10px;font:500 var(--fs-label) var(--font-mono)} .ds-hub .f{color:var(--on-dark-for)} .ds-hub .a{color:var(--on-dark-against)}"
+      "description": "The working hypothesis uses charcoal, a diamond marker and labelled counts for supporting and contradicting evidence.",
+      "html": "<article class=\"ds-hypothesis\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\"><small>My hypothesis · Sample project</small><p>Bean plants grow taller with more sunlight.</p><footer><span>2 for</span><span>1 against</span></footer></article>",
+      "css": ".ds-hypothesis{width:300px;padding:14px 16px;background:var(--hub-ink,#202332);color:var(--on-dark,#ffffff);border:1px solid var(--hub-ink,#202332);box-shadow:0 3px 4px #0b10261a,0 8px 20px #0b102617} .ds-hypothesis{max-width:100%;box-sizing:border-box;border-radius:var(--radius-lg,12px);cursor:pointer;transition:box-shadow .15s ease;font:400 16px/1.5 var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif);overflow-wrap:anywhere} .ds-hypothesis:hover{box-shadow:var(--shadow-lift,0 6px 16px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .06))} .ds-hypothesis:focus-visible{outline:3px solid var(--accent,#3b58e4);outline-offset:4px} .ds-hypothesis[aria-pressed=true]{outline:2px solid var(--accent,#3b58e4);outline-offset:3px} .ds-hypothesis p{margin:0;letter-spacing:-.012em} .ds-hypothesis small{display:flex;align-items:center;gap:6px;margin:0 0 4px;font:400 12px/1.5 var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif)} .ds-hypothesis small{color:var(--on-dark-accent,#ff9ccb)} .ds-hypothesis small::before{content:\"\";width:8px;height:8px;margin-inline:2px;transform:rotate(45deg);background:currentColor} .ds-hypothesis footer{display:flex;gap:14px;margin-top:10px;color:var(--on-dark-for,#6fdc9a);font:400 12px/1.5 var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif)} .ds-hypothesis footer span:last-child{color:var(--on-dark-against,#ff8f78)}"
     },
     {
       "name": "Toast",
       "kind": "custom",
       "refersTo": "toast",
-      "description": "Charcoal notice dropping in below the top bar.",
-      "html": "<div class=\"ds-toast\" role=\"status\">1 card still waiting for review.</div>",
-      "css": ".ds-toast{display:inline-block;padding:10px 16px;border-radius:var(--radius-md);background:var(--hub-ink);color:var(--on-dark);font:500 var(--fs-small) var(--font-ui);box-shadow:var(--shadow-toast)}"
+      "description": "A short status message appears below the workspace header.",
+      "html": "<div class=\"ds-toast\" role=\"status\">Connection saved.</div>",
+      "css": ".ds-toast{display:inline-flex;align-items:center;gap:14px;padding:12px 16px;border-radius:var(--radius-md,8px);background:var(--hub-ink,#202332);color:var(--on-dark,#ffffff);font:500 14px/1.5 var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif);box-shadow:var(--shadow-toast,0 8px 24px rgba(0, 0, 0, .22))}"
+    },
+    {
+      "name": "Public Headline",
+      "kind": "custom",
+      "description": "Inter introduces the research journey. Newsreader italic marks the outcome in ultramarine against the ivory sky.",
+      "html": "<div class=\"ds-headline\">From first paper<br>to <em>final report.</em></div>",
+      "css": ".ds-headline{padding:24px 12px;text-align:center;background:var(--sky,#fdfbf4);color:var(--night,#171a24);font:590 clamp(36px,6.9vw,96px)/1.04 var(--font-ui,\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif);letter-spacing:-.051em} .ds-headline em{color:var(--ultramarine,#244adf);font:italic 435 1.087em/.92 Newsreader,Georgia,serif;letter-spacing:-.032em} @media(max-width:800px){.ds-headline{font-size:clamp(42px,8vw,64px)}} @media(max-width:570px){.ds-headline{font-size:clamp(36px,11.5vw,61px);line-height:1.1}}"
+    },
+    {
+      "name": "Connect ideas",
+      "kind": "card",
+      "refersTo": "connection-dialog",
+      "description": "Compare two full claims in reading order. Origin labels and shapes identify their sources. The relationship selector sits between them.",
+      "html": "<div class=\"ds-connect\"><h2>Connect ideas</h2><div><small>External source · Rivera &amp; Chen 2020</small><p>In the fictional study, bean plants in full sun grew 40% taller on average than plants in partial shade.</p><select aria-label=\"Relationship\"><option>Supports</option><option>Contradicts</option><option>Refines</option><option>Same claim as</option><option>Explains</option></select><small>My hypothesis</small><p>Bean plants grow taller with more sunlight.</p></div></div>",
+      "css": ".ds-connect{width:534px;max-width:100%;color:var(--ink,#1c1e24);background:var(--paper,#fff);border:1px solid var(--line,#e4e5e9);border-radius:16px;font:400 14px/1.55 Inter,system-ui,sans-serif}.ds-connect h2{font-size:18px;font-weight:640;padding:16px 24px;border-bottom:1px solid var(--line-soft,#edeef1);margin:0}.ds-connect>div{padding:20px 24px}.ds-connect small{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted-strong,#565a65)}.ds-connect small::before{content:\"\";width:9px;height:9px;background:var(--origin-external,#6e56cf);border-radius:50%}.ds-connect small:last-of-type::before{background:var(--origin-hypothesis,#e03e8c);border-radius:1px;transform:rotate(45deg)}.ds-connect p{margin:4px 0 0 19px;overflow-wrap:anywhere}.ds-connect select{margin:16px 19px;font:inherit;border:1px solid var(--line-strong,#d3d5dc);color:inherit;border-radius:8px;padding:6px 12px;background:var(--paper,#fff)}.ds-connect select:hover{background:var(--raised,#f7f8fa)}.ds-connect select:focus-visible{outline:2px solid var(--accent,#3b58e4);outline-offset:2px}"
     }
   ],
   "narrative": {
-    "northStar": "The Research Canvas",
-    "overview": "Lattice is the category standard for canvas-first tools, executed at the craft level of Figma, Miro and Obsidian's graph view. The idea web is a full-bleed, dotted, infinite canvas; everything that operates on it floats above it as white panels with 12px corners and a soft two-layer shadow. Every other tab (Cards, Sources, Question & history, Insights) is a calm, dense white panel in the same chrome. Conventions are embraced, not themed: a 48px top bar, a segmented tab control, a layer-list legend, a bottom-centre toolbar, zoom controls bottom-right, an inspector on the right.\n\nThe chrome is neutral and cool so that colour can carry meaning. One blue is reserved for selection, focus and primary actions. Saturated origin and relation colours only ever say where an idea came from or how two ideas relate, and they live in dots and lines, never in the words beside them. The hypothesis is the one dark object on the canvas: a charcoal hub card outlined in hypothesis magenta, which the eye finds first even from the back of a room.\n\nAll values live in `tokens.css` as CSS custom properties with the same names as the frontmatter keys (`--ink`, `--paper`, `--accent-strong`, `--origin-external`, `--fs-body`, `--radius-lg`, `--shadow-float`). The landing page (`landing.html`, `landing.css`) runs on the same tokens. The look must never feel playful and must read well projected, which is why the type scale bottoms out at 12px and text colours down to `--muted` pass WCAG AA on every surface. This world replaces the warm-paper, serif, terracotta \"academic notebook\" look; none of that vocabulary carries forward.",
+    "northStar": "From first paper to final report.",
+    "overview": "Lattice follows one research question from the first paper to a report. Show readers what they can do with a source, then give them room to read it. Use the original navy mark with linked nodes, clear language and blue actions on the public page and in the workspace.\n\nThe opening scene frames two lines of large type above a blue mountain valley. Keep the river and distant horizon visible below the actions. The paper plane follows its dashed path once. With reduced motion it starts in its final position. The headline, navigation, controls, birds and plane are live text or vectors. Only the landscape is a raster.\n\nUse a white reading surface, a soft grey sidebar, fine dividers and charcoal text. Reserve cobalt for selected views, interactive links, the focus ring and primary actions. The project welcome screen echoes the landing illustration. Reading and editing screens keep the background clear.",
     "keyCharacteristics": [
-      "Full-bleed dotted canvas (`--paper` with a 24px dot grid in `--line-bold`) under floating white chrome.",
-      "One UI typeface (Inter) at projector-friendly sizes; JetBrains Mono only for codes, counts and dates.",
-      "One blue, for selection, focus and primary actions only.",
-      "Origin and relation colours as dots and lines; words stay ink.",
-      "Flat panels at rest; floating chrome and canvas cards carry soft two-layer shadows.",
-      "A single dark object per canvas: the hypothesis hub."
+      "Use warm ivory for the sky, deep ink for the headline and ultramarine for the italic phrase. Inter carries the headline and controls. Newsreader italic marks the outcome in each major heading. Keep this pairing on the public page. At phone widths, recompose the illustration under the actions and tuck the secondary navigation into the menu.",
+      "At 1024px and above, a 224px sidebar groups global destinations, six project views with their keyboard shortcuts, recent work and account settings. Collapse it to a 62px icon rail. Keep the project links in place across views and store the preference on the device.",
+      "The 56px top bar holds project context, project actions and the account menu. Compact layouts move the same six controls to a horizontal row and show the global menu on demand. The offline preview also uses that row.",
+      "Use Inter at 28px for page titles, 16px for sections and prominent findings, 14px for body text and 12px for metadata. Use medium weight for controls and semibold headings. Keep paragraphs regular and let claims and source titles wrap.",
+      "Space related controls by 4–8px, rows by 8–16px and sections by 24–32px. Use compact rounded rectangles for actions. Reserve elevation for controls floating above the map, cards that can move and open overlays.",
+      "Keep keyboard focus visible. Preserve the number shortcuts, Escape dismissal and native input behaviour. The map supports pointer, keyboard and touch interaction.",
+      "The idea map uses a dotted surface and charcoal hypothesis cards. White evidence cards are linked by labelled relationships. Pair origin colours with shapes and relation colours with line patterns. Preserve users’ project and note colours. A quote, its source and its relationship to the question should remain available together.",
+      "Use **Question** for the current working hypothesis and its previous versions. **Research** connects project gaps to papers. **Evidence** groups findings by source. **Idea map** shows relationships. **Insights** highlights disagreements and missing evidence. **Report** brings reviewed findings together with their citations, leaving methods and conclusions to the author."
     ],
     "rules": [
       {
-        "name": "The One Blue Rule",
-        "body": "`accent` and `accent-strong` mean selection, focus, or the primary action, and nothing else. A screen has one blue button; status, decoration and headings are never blue.",
+        "name": "Workspace colour",
+        "body": "Reserve cobalt for selected views, interactive links, the focus ring and primary actions.",
         "section": "colors"
       },
       {
-        "name": "The Colour Lives In Dots And Lines Rule",
-        "body": "Origin and relation colours only mean origin or relation, and they appear as dots, line strokes, meters and outlines. The words beside them stay in `ink-soft` or `ink`, so they pass AA at any size.",
+        "name": "Evidence and provenance",
+        "body": "Pair origin colours with shapes and relation colours with line patterns. Preserve users’ project and note colours.",
         "section": "colors"
       },
       {
-        "name": "The One Dark Object Rule",
-        "body": "The charcoal hub card with its magenta outline is the only dark object on the canvas. Outside the canvas, charcoal is used only for the toast and the landing page's closing CTA band and footer.",
-        "section": "colors"
-      },
-      {
-        "name": "The Twelve Pixel Floor Rule",
-        "body": "Nothing is set below `--fs-label` (12px). The app is judged on a projector.",
+        "name": "Public headings",
+        "body": "Inter carries the headline and controls. Newsreader italic marks the outcome in each major heading. Keep this pairing on the public page.",
         "section": "typography"
       },
       {
-        "name": "The Mono Means Numbers Rule",
-        "body": "JetBrains Mono is only for codes, counts, dates, the zoom percentage and keycaps (with tabular figures). Prose, labels and citations are set in Inter.",
-        "section": "typography"
-      },
-      {
-        "name": "The Sentence Case Rule",
-        "body": "Labels, tabs, buttons and headings are sentence case at normal tracking. No uppercase tracked labels.",
-        "section": "typography"
-      },
-      {
-        "name": "The Float Means Chrome Rule",
-        "body": "`--shadow-float` belongs to tool chrome hovering over the canvas. Panels in the page flow stay flat with a `--line` border.",
+        "name": "Elevation",
+        "body": "Reserve elevation for controls floating above the map, cards that can move and open overlays.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do take every value from `tokens.css` custom properties; styles carry no raw colours, and the JS colour maps are kept in step by `test/tokens.test.js`.",
-      "Do use blue (`--accent` / `--accent-strong`) only for selection, focus and primary actions, with one primary button per view.",
-      "Do put origin and relation colour in dots, line strokes and meters, and keep the words beside them in ink.",
-      "Do pair every relation colour with its line style (solid, dashed, doubled).",
-      "Do float canvas chrome: legend panel top-left, toolbar bottom-centre, zoom HUD bottom-right, inspector on the right, all white with 12px corners and `--shadow-float`.",
-      "Do keep the project tabs and project actions in the 48px top bar on wide screens.",
-      "Do write labels, tabs and buttons in sentence case.",
-      "Do draw icons from the one set in `src/icons.js` (16px, 1.6 stroke, round caps).",
-      "Do keep panels in the page flow flat with a 1px `--line` border."
+      "Keep the river and distant horizon visible below the actions.",
+      "Allow a direct path to setup.",
+      "Always start real projects with a blank question and fresh consent.",
+      "Label fictional material where it appears.",
+      "Keep keyboard focus visible.",
+      "Preserve the number shortcuts, Escape dismissal and native input behaviour.",
+      "Keep paragraphs regular and let claims and source titles wrap.",
+      "A quote, its source and its relationship to the question should remain available together.",
+      "Keep origin, relation, project and sticky-note colours in sync with the JavaScript renderers through `test/tokens.test.js`."
     ],
-    "donts": [
-      "Don't set any text below `--fs-label` (12px).",
-      "Don't use blue for status, decoration, headings or a second button.",
-      "Don't colour words with origin or relation hues.",
-      "Don't add a second dark object to the canvas; charcoal belongs to the hypothesis hub, the toast and the landing CTA band and footer.",
-      "Don't put kickers or eyebrows above headings.",
-      "Don't use mono for prose, labels or citations; it is for codes, counts and dates.",
-      "Don't use Unicode glyphs (arrows, stars, check marks, bullets) as icons; draw them or take them from `src/icons.js`.",
-      "Don't put thick coloured side borders on cards.",
-      "Don't use `--ornament` for words; it is for decorative strokes only.",
-      "Don't bring back the replaced world's warm paper, serif display face or terracotta accent."
-    ]
+    "donts": []
   }
 }

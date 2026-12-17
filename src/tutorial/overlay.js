@@ -316,8 +316,8 @@ export function createOverlay({ onNext, onAlt, onSkip, onExit }) {
         plant.setAttribute("aria-disabled", "true");
         plant.querySelector("b").textContent = ` · ${plant.dataset.height} cm`;
       }
-      const response = option.dataset.height === "24" ? "You got it." : "A surprise!";
-      type(`${response} The cupboard bean grew taller, but its leaves were pale. Does taller mean healthier?`);
+      const response = option.dataset.height === "24" ? "Your prediction matched the observation." : "The result differed from your prediction.";
+      type(`${response} The taller seedling had paler leaves. Is height a good measure of health?`);
       live.textContent = `Windowsill 18 cm. Cupboard 24 cm. ${typed.textContent}`;
       next.focus({ preventScroll: true });
     });

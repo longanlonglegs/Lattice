@@ -3,12 +3,14 @@
 import { $, escapeHtml, plural, toast, confirmDialog } from "../util.js";
 import { currentProject, persist } from "../state.js";
 import { origins, originOf } from "../origins.js";
-import { connectIdeas, graphLoaded, pipelineStatus, projectEdges, webCards } from "../pipeline.js";
+import { graphLoaded, pipelineStatus, projectEdges, webCards } from "../pipeline.js";
 import { relationTypes, dashArray, describeRelation, edgeEnds, shortText, visibleEdges } from "../relations.js";
 import { shortCitation, usableQuotes } from "../records.js";
 import { renderAttention, setAttentionOpen } from "./attention.js";
 import { pendingCards, requestReview } from "../review.js";
 import { icon } from "../icons.js";
+import { openConnection } from "./connection-dialog.js";
+import { ideaText } from "./idea-text.js";
 
 const d3 = window.d3;
 const SIZE = { hub: [300, 140], card: [240, 110] }; // fallback sizes until a card has been measured
@@ -454,11 +456,11 @@ function cardHtml(node) {
       else if (link.edge.relation === "supports" || link.edge.relation === "same") tally.for += 1;
     });
     return `<p class="wc-kicker">My hypothesis · ${escapeHtml(card.quotes?.[0]?.location?.replace(/^Hypothesis /, "") || "")}${noteIcon(card)}</p>
-      <p class="wc-text">${escapeHtml(shortText(card.short?.trim() || card.claim, 80))}</p>
+      <p class="wc-text">${escapeHtml(shortText(ideaText(card.short?.trim() || card.claim), 80))}</p>
       <p class="wc-tally"><span class="for">${tally.for} for</span><span class="against">${tally.against} against</span></p>`;
   }
   return `<p class="wc-kicker"><span class="wc-dot"></span>${escapeHtml(originOf(card.origin).short)}${noteIcon(card)}</p>
-    <p class="wc-text">${escapeHtml(shortText(card.short?.trim() || card.claim, 72))}</p>`;
+    <p class="wc-text">${escapeHtml(shortText(ideaText(card.short?.trim() || card.claim), 72))}</p>`;
 }
 
 // How much an idea matters to the web: the confidence-weighted count of its connections (all of them, not only the
@@ -491,7 +493,7 @@ function drawCards() {
     .attr("role", "button")
     .attr("tabindex", 0)
     .attr("aria-controls", "web-side")
-    .attr("aria-label", node => `${shortText(node.card.short?.trim() || node.card.claim, 80)}. Read full idea`)
+    .attr("aria-label", node => `${shortText(ideaText(node.card.short?.trim() || node.card.claim), 80)}. Read full idea`)
     .attr("title", "Click to read full idea")
     .each(function (node) {
       const html = cardHtml(node);
@@ -746,13 +748,13 @@ function renderSide() {
     .map(edge => {
       const { label, otherId } = describeRelation(edge, card.id);
       const other = web.nodes.get(otherId)?.card;
-      return other ? `<li class="${drawn.has(edge.id) ? "" : "undrawn"}"><button type="button" data-web-goto="${escapeHtml(otherId)}"><span class="rel-dot" style="--rel:${relationTypes[edge.relation].colour}"></span><span class="connection-copy"><span class="connection-heading"><b>${escapeHtml(label)}</b><small>${escapeHtml(originOf(other.origin).label)}${drawn.has(edge.id) ? "" : ' · <span class="connection-undrawn">not drawn</span>'}</small></span><span class="connection-preview">${escapeHtml(shortText(other.short || other.claim, 100))}</span></span></button>${edge.manual ? '<small class="manual-origin">Linked by you</small>' : `<details class="idea-disclosure connection-explanation"><summary>Why linked?</summary><p>${escapeHtml(edge.rationale)}</p><label class="relation-confidence">AI confidence <meter min="0" max="100" value="${Math.round(edge.confidence * 100)}"></meter><small>${Math.round(edge.confidence * 100)}%</small></label></details>`}</li>` : "";
+      return other ? `<li class="${drawn.has(edge.id) ? "" : "undrawn"}"><button type="button" data-web-goto="${escapeHtml(otherId)}"><span class="rel-dot" style="--rel:${relationTypes[edge.relation].colour}"></span><span class="connection-copy"><span class="connection-heading"><b>${escapeHtml(label)}</b><small>${escapeHtml(originOf(other.origin).label)}${drawn.has(edge.id) ? "" : ' · <span class="connection-undrawn">not drawn</span>'}</small></span><span class="connection-preview">${escapeHtml(shortText(ideaText(other.short || other.claim), 100))}</span></span></button>${edge.manual ? '<small class="manual-origin">Linked by you</small>' : `<details class="idea-disclosure connection-explanation"><summary>Why linked?</summary><p>${escapeHtml(edge.rationale)}</p><label class="relation-confidence">AI confidence <meter min="0" max="100" value="${Math.round(edge.confidence * 100)}"></meter><small>${Math.round(edge.confidence * 100)}%</small></label></details>`}</li>` : "";
     }).join("");
   side.innerHTML = `
     <button class="drawer-close web-side-close" type="button" aria-label="Close" data-web-close>${icon("close")}</button>
     <div class="web-side-meta"><span class="origin-badge" style="--origin:${originOf(card.origin).colour}">${escapeHtml(originOf(card.origin).label)}</span>${citation ? `<span class="card-cite">${escapeHtml(citation)}</span>` : ""}</div>
-    <h3>${escapeHtml(shortText(card.short?.trim() || card.claim, 110))}</h3>
-    ${(card.short?.trim() || card.claim) !== card.claim || card.claim.length > 110 ? `<details class="idea-disclosure" open><summary>Full idea</summary><p>${escapeHtml(card.claim)}</p></details>` : ""}
+    <h3>${escapeHtml(shortText(ideaText(card.short?.trim() || card.claim), 110))}</h3>
+    ${(card.short?.trim() || card.claim) !== card.claim || card.claim.length > 110 ? `<details class="idea-disclosure" open><summary>Full idea</summary><p>${ideaText(card.claim, true)}</p></details>` : ""}
     <div class="idea-stats" aria-label="Connection counts">${Object.entries(relationTypes).map(([key, type]) => {
       const ofType = connected.filter(edge => edge.relation === key);
       const count = ofType.length;
@@ -775,54 +777,6 @@ function renderSide() {
     toggle.checked = true;
     toggle.dispatchEvent(new Event("change"));
   });
-}
-
-// The dialog is independent of the map panel, which can redraw as analysis finishes.
-function openConnection(project, card) {
-  const dialog = document.createElement("dialog");
-  dialog.className = "connection-dialog";
-  dialog.setAttribute("aria-labelledby", "connection-title");
-  const choices = webCards(project).filter(item => item.id !== card.id);
-  const options = choices.map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(originOf(item.origin).short)} · ${escapeHtml(item.short || item.claim)}</option>`).join("");
-  const other = `<label>Choose another idea<select id="connection-choice">${options}</select></label><p id="connection-preview"></p>`;
-  const selected = `<p>${escapeHtml(card.claim)}</p>`;
-  const hypothesis = card.origin === "hypothesis";
-  dialog.innerHTML = `<form><h2 id="connection-title">Connect ideas</h2>
-    ${hypothesis ? other : selected}
-    <label class="sr-only" for="connection-type">Relationship</label>
-    <select id="connection-type">${Object.entries(relationTypes).map(([value, type]) => `<option value="${value}">${type.from}</option>`).join("")}</select>
-    ${hypothesis ? selected : other}
-    <div class="connection-actions"><button class="ins-link" data-remove type="button">Remove link</button><button class="ghost-button" type="button" data-cancel>Cancel</button><button class="primary" type="submit">Save link</button></div></form>`;
-  document.body.append(dialog);
-  const choice = dialog.querySelector("#connection-choice");
-  const relation = dialog.querySelector("#connection-type");
-  const remove = dialog.querySelector("[data-remove]");
-  const ids = () => hypothesis ? [Number(choice.value), card.id] : [card.id, Number(choice.value)];
-  function preview() {
-    const [a, b] = ids();
-    const edge = projectEdges(project).find(item => (item.a === a && item.b === b) || (item.a === b && item.b === a));
-    const linked = choices.find(item => item.id === Number(choice.value));
-    dialog.querySelector("#connection-preview").textContent = linked.claim;
-    relation.value = edge?.relation || "supports";
-    remove.hidden = !edge?.manual;
-  }
-  function save(type) {
-    if (currentProject() !== project || !connectIdeas(project, ...ids(), type)) {
-      dialog.close();
-      toast("The evidence changed. Open the idea again to link it.");
-      return;
-    }
-    persist();
-    dialog.close();
-    toast(type ? "Connection saved." : "Your link was removed.");
-  }
-  choice.addEventListener("change", preview);
-  dialog.querySelector("form").addEventListener("submit", event => { event.preventDefault(); save(relation.value); });
-  dialog.querySelector("[data-cancel]").addEventListener("click", () => dialog.close());
-  remove.addEventListener("click", () => save(null));
-  dialog.addEventListener("close", () => dialog.remove(), { once: true });
-  preview();
-  dialog.showModal();
 }
 
 const lineSwatch = type => `<svg viewBox="0 0 26 10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="${type.colour}" stroke-width="${type.double ? 4 : 2}" stroke-linecap="round"${dashArray(type, 2) ? ` stroke-dasharray="${dashArray(type, 2)}"` : ""}/>${type.double ? `<line x1="1" y1="5" x2="25" y2="5" stroke="#ffffff" stroke-width="1.2"/>` : ""}</svg>`;

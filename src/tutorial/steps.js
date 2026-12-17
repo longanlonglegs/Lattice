@@ -30,20 +30,20 @@ const acceptAll = ctx => ctx.click("#review-deck .deck-all");
 const cardsIn = count => ctx => { if (!ctx.mem.arrived && ctx.pending() >= count && ctx.deckOpen() && ctx.importsIdle()) ctx.mem.arrived = true; return Boolean(ctx.mem.arrived); };
 const cardsAccepted = ctx => Boolean(ctx.mem.arrived) && deckDone(ctx);
 
-export const chapters = ["Welcome", "Set up a project", "Review cards", "Add evidence", "Explore the idea map", "Insights and the AI read", "Update your hypothesis", "Find more", "You’re ready"];
+export const chapters = ["Welcome", "Set up a project", "Review cards", "Add evidence", "Idea map", "Insights", "Revise the hypothesis", "Research", "Report"];
 
 export const steps = [
   // ---------- Welcome ----------
   {
     chapter: 0,
     prepare: () => showView("projects"),
-    title: "Which bean grew taller?",
-    text: "Two seedlings, the same water and three weeks to grow. Pick one to see the result.",
+    title: "Which seedling grew taller?",
+    text: "Two bean seedlings received the same amount of water for three weeks. Choose a light condition to see the measured heights.",
     prediction: true,
     nextLabel: "Follow the evidence",
     altLabel: "Skip to setup",
     skipLabel: false,
-    keys: "3-minute practice project · Fictional data and AI responses"
+    keys: "3-minute demo · Fictional data and simulated AI responses"
   },
 
   // ---------- Set up a project ----------
@@ -52,8 +52,8 @@ export const steps = [
     prepare: async ctx => { if (!shown("#onboarding-view")) { showView("projects"); ctx.click(".new-project-cta"); await ctx.wait(300); } },
     target: '[data-ob-section="2"]',
     pointing: false,
-    title: "Start with a question",
-    text: "We’ll test whether sunlight makes bean plants taller. A working hypothesis records what we expect to find.",
+    title: "Define the research question",
+    text: "This project tests whether more sunlight increases seedling height. Record your working hypothesis so you can compare it with the evidence.",
     enter: async ctx => {
       await ctx.type("#ob-name", practice.name);
       ctx.click(`#ob-colours [data-colour="${practice.colour}"]`);
@@ -66,8 +66,8 @@ export const steps = [
     prepare: () => { $('[data-ob-section="3"]').open = true; },
     target: '[data-ob-section="3"]',
     pointing: false,
-    title: "Bring your own results",
-    text: "Here we compare a bean on a sunny windowsill with one in a cupboard. Lab notes and published papers stay distinct throughout the project.",
+    title: "Add your lab observations",
+    text: "The lab notes compare seedlings grown on a windowsill and in darkness. Lattice keeps your observations separate from published findings.",
     enter: async ctx => {
       await ctx.type("#ob-work-label", practice.experiment.label);
       await ctx.type("#ob-work-text", practice.experiment.text);
@@ -79,8 +79,8 @@ export const steps = [
     target: '[data-ob-section="4"]',
     pointing: false,
     allow: [".ob-footer"],
-    title: "See where your data goes, then create",
-    text: "Lattice spells out what stays on your device and what is sent to the AI before anything is created. Tick the box once you’ve read it, then create the project. In this practice run, nothing is sent.",
+    title: "Review how Lattice uses your data",
+    text: "Check what stays on your device and what Lattice sends to OpenAI. Select the checkbox and create the project. This demo sends no data to OpenAI.",
     action: ctx => { if (!$("#ob-ack").checked) ctx.click("#ob-ack"); ctx.click("#ob-submit"); },
     until: () => shown("#workspace") && !shown("#onboarding-view")
   },
@@ -89,11 +89,11 @@ export const steps = [
   {
     chapter: 2,
     ...deck,
-    title: "Check each card",
-    text: "Lattice splits your hypothesis into guesses you can test one at a time, and pulls the findings from your notes. Each card is one claim with its quote, checked word for word against the source. Nothing joins your project until you accept it. Accept them all for now.",
-    keys: "In the deck: <kbd>→</kbd> accept, <kbd>←</kbd> reject.",
+    title: "Verify the claims",
+    text: "Review the two predictions and two observations. Lattice checks each quoted passage word for word against the source. Accept all four cards for this demo.",
+    keys: "<kbd>→</kbd> Accept card · <kbd>←</kbd> Reject card",
     wait: true,
-    busy: "Reading your notes and splitting your hypothesis…",
+    busy: "Preparing predictions and observations…",
     ready: cardsIn(4),
     action: acceptAll,
     until: cardsAccepted
@@ -104,8 +104,8 @@ export const steps = [
     chapter: 3,
     prepare: () => { if (!shown("#evidence-drawer")) openDrawer(); },
     target: "#link-panel",
-    title: "Add outside evidence",
-    text: "Add evidence (top of the project) brings in what others have found. Paste a link or a DOI and Lattice reads the page or PDF for you. This made-up study grew 60 bean seedlings in different amounts of light.",
+    title: "Import a study",
+    text: "In Add evidence, enter a link or DOI. This fictional study compares 60 bean seedlings grown under three light levels for four weeks.",
     enter: ctx => ctx.type("#source-input", practice.link),
     action: ctx => ctx.click("#analyze-button"),
     until: () => !shown("#evidence-drawer")
@@ -115,8 +115,8 @@ export const steps = [
     prepare: ctx => { if (!shown("#evidence-drawer")) openDrawer(); ctx.click('.source-tab[data-tab="text"]'); },
     target: "#evidence-drawer .drawer-panel",
     pointing: false,
-    title: "Or paste text",
-    text: "You can also upload a file or paste text, and say whether it’s an outside source or your own experiment. Here’s a short reading on why seedlings stretch in the dark. Browsing in Chrome? The Lattice extension saves any passage you select.",
+    title: "Add a source passage",
+    text: "Paste text or upload a file and identify it as an external source or your own experiment. This fictional reading explains why seedlings stretch in darkness.",
     enter: async ctx => { $("#evidence-origin").value = "external"; await ctx.type("#source-text", practice.reading.text); },
     action: ctx => ctx.click("#text-button"),
     until: () => !shown("#evidence-drawer")
@@ -124,8 +124,8 @@ export const steps = [
   {
     chapter: 3,
     ...deck,
-    title: "Accept the new cards",
-    text: "Both sources are read one after the other while you keep working, and every card links back to where it came from. Five new cards: three from the study and two from the reading. Accept them all.",
+    title: "Review the imported findings",
+    text: "Each card links to its source. Review and accept all five findings, three from the study and two from the reading.",
     wait: true,
     busy: "Extracting cards…",
     ready: ctx => {
@@ -143,8 +143,8 @@ export const steps = [
     prepare: () => showTab("web"),
     target: "#web-canvas",
     pointing: false,
-    title: "Lattice connects your ideas",
-    text: "Dark cards show your hypotheses. The lines show how the AI thinks each finding relates to them and to other findings. Open Layers to see what each line means or hide a type of connection.",
+    title: "Map the evidence",
+    text: "Dark cards show the predictions in your hypothesis. Lines show how the AI links each finding to a prediction or another finding. Open Layers to inspect or filter those links.",
     wait: true,
     busy: "Connecting your ideas…",
     until: ctx => ctx.settled("evidence")
@@ -153,8 +153,8 @@ export const steps = [
     chapter: 4,
     prepare: async ctx => { ctx.click("#web-fit"); await ctx.wait(500); },
     target: () => webCard(claims.e1),
-    title: "Every card shows where it came from",
-    text: "A green dot is your own experiment and a violet dot is an outside source. This is your cupboard bean. Click a card to read its quote and see why each line was drawn. Drag to pan and scroll to zoom.",
+    title: "Trace a finding to its source",
+    text: "Green marks your experiments and violet marks external sources. Open this observation to check the original passage and the reasoning behind each connection.",
     action: () => { const card = webCard(claims.e1); if (card) select(card.__data__.id, true); },
     until: () => shown("#web-side")
   },
@@ -163,8 +163,8 @@ export const steps = [
     prepare: () => { select(null); setAttentionOpen(true); },
     target: "#web-attention",
     pointing: false,
-    title: "Disagreements are where you learn",
-    text: "Attention collects what needs a closer look. Your cupboard bean grew taller than the windowsill bean, which disagrees with the study. And nothing tests the pot colour guess yet."
+    title: "Identify conflicts and gaps",
+    text: "Attention flags a discrepancy. The seedling in darkness grew taller in the lab, while the study found greater height in full sun. Neither source tested pot colour."
   },
 
   // ---------- Insights and the AI read ----------
@@ -172,8 +172,8 @@ export const steps = [
     chapter: 5,
     prepare: () => { setAttentionOpen(false); select(null); showTab("insights"); },
     target: "#ai-open",
-    title: "Insights, and an AI read",
-    text: "Insights lays out the evidence for and against each guess, where sources clash, and what’s missing, from your cards alone. For a written summary, ask for an AI read.",
+    title: "Compare the evidence",
+    text: "Insights groups supporting and conflicting findings for each prediction and flags gaps. Select Run AI read for a summary with citations.",
     action: ctx => ctx.click("#ai-open"),
     until: () => $("#ai-dialog").open
   },
@@ -183,8 +183,8 @@ export const steps = [
     anchor: "#ai-dialog",
     side: "right",
     allow: ["#ai-dialog"],
-    title: "It asks first",
-    text: "The read uses only your cards and the connections Lattice found, and it always asks before sending anything. Tick the box and run it. Here the read is written in advance.",
+    title: "Review the data request",
+    text: "Check which project details the AI read uses, then confirm and run it. This demo uses a prewritten response and sends nothing to OpenAI.",
     action: ctx => { if (!$("#ai-consent").checked) ctx.click("#ai-consent"); ctx.click("#ai-analyze-button"); },
     until: ctx => shown("#ins-loading") || Boolean(ctx.project().aiAnalysis?.overview)
   },
@@ -193,18 +193,18 @@ export const steps = [
     target: "#ai-dialog",
     pointing: false,
     allow: ["#ai-dialog"],
-    title: "The AI reads your web",
-    text: "It looks at each guess, the evidence for and against it, and the connections between them. A real read can take a minute; this one is quicker.",
+    title: "Assess each prediction",
+    text: "The AI read compares each prediction with the evidence and identifies conflicting findings. A live analysis can take about a minute.",
     wait: true,
-    busy: "Reading your web…",
+    busy: "Comparing findings…",
     until: ctx => Boolean(ctx.project().aiAnalysis?.overview) && !shown("#ins-loading")
   },
   {
     chapter: 5,
     target: "#ins-guesses",
     pointing: false,
-    title: "Read the AI’s verdict",
-    text: "Each guess now has a verdict that cites its cards, with next steps. The first is mixed: plants in the dark do grow taller, but pale and weak. Below, it explains why sources clash and lists what’s untested."
+    title: "Check the cited evidence",
+    text: "The evidence on height is mixed. The seedling in darkness grew taller but had a weak stem. Check the citations and suggested measurements before revising the hypothesis."
   },
 
   // ---------- Update your hypothesis ----------
@@ -214,14 +214,14 @@ export const steps = [
     target: "#workspace .brief-panel",
     pointing: false,
     allow: ["#record-version"],
-    title: "Change your mind, on the record",
-    text: "Height alone was the wrong measure, so let’s update the hypothesis: more sun means healthier, sturdier plants. Recording keeps a dated version with your note, and Lattice splits the new hypothesis into fresh guesses.",
+    title: "Record a revised hypothesis",
+    text: "The revised hypothesis separates early height gain from plant health. Record a dated version with a note explaining why the measures changed.",
     enter: async ctx => {
       await ctx.type("#working-hypothesis", practice.revised, { replace: true });
       $(".record-context").open = true;
       await ctx.type("#version-note", practice.revisionNote);
     },
-    busy: "Splitting your hypothesis…",
+    busy: "Identifying testable predictions…",
     nextLabel: "Record this version",
     action: ctx => ctx.click("#record-version"),
     until: ctx => ctx.deckOpen() && ctx.pending() >= 3
@@ -229,8 +229,8 @@ export const steps = [
   {
     chapter: 6,
     ...deck,
-    title: "Review the new guesses",
-    text: "Three guesses this time. The old ones stay in your version history, which shows what changed word by word, but they leave the map. Accept the new ones.",
+    title: "Review the revised predictions",
+    text: "Accept the three new predictions. The map uses the latest version, and the version history preserves the original wording and shows each change.",
     action: acceptAll,
     until: deckDone
   },
@@ -239,8 +239,8 @@ export const steps = [
     prepare: () => showTab("web"),
     target: "#web-canvas",
     pointing: false,
-    title: "The map updates itself",
-    text: "Lattice checks your evidence against the new guesses. Before, the cupboard bean fought your hypothesis. Now it supports one of its guesses: the disagreement turned into a better idea.",
+    title: "Reassess the same observation",
+    text: "The taller seedling in darkness challenged the original prediction. It supports the revised prediction that seedlings stretch early in low light.",
     wait: true,
     busy: "Connecting your ideas…",
     ready: ctx => ctx.settled("revision")
@@ -253,8 +253,8 @@ export const steps = [
     target: "#research-results",
     pointing: false,
     allow: ["#research-view"],
-    title: "Find what to read next",
-    text: "Research suggests papers from your hypothesis and sources, and turns your gaps into topics to search. The + button brings a paper into the project. These practice papers are made up.",
+    title: "Find relevant papers",
+    text: "Research suggests papers and search topics based on your hypothesis, sources and gaps. Use + to add a paper to the project. All papers here are fictional.",
     wait: true,
     busy: "Finding papers…",
     ready: () => Boolean($("#research-results .research-paper"))
@@ -266,14 +266,14 @@ export const steps = [
     prepare: () => showView("report"),
     target: "#report-view",
     pointing: false,
-    title: "Take your findings into a report",
-    text: "Check which findings have references. Write your own methods and conclusion, then print or download the report. All sources in this tour are fictional."
+    title: "Prepare a cited report",
+    text: "Check the references for each finding, write your methods and conclusion, then print or download the report. All sources in this demo are fictional."
   },
   {
     chapter: 8,
     final: true,
     title: "Ready for your own question?",
-    text: "You followed a question from two seedlings to a cited report. Start fresh with your own question and choose a paper or bring your notes. The practice data stays here.",
+    text: "Start a new project with a research question, then add a paper or your lab notes. The fictional demo data stays separate from your work.",
     nextLabel: "Start my own project",
     altLabel: "Keep exploring",
     skipLabel: false

@@ -42,7 +42,7 @@ export function renderProjectsGrid() {
   }).join("") : !projects.length ? `<div class="project-welcome">
     <div class="welcome-content">
       <strong>What would you like to investigate?</strong>
-      <p>Start with a question, or explore a sample project from the first paper to the final report.</p>
+      <p>Start with a research question or explore a sample study with linked sources and a cited report.</p>
       <div class="empty-links">
         <button class="primary" type="button" data-new-project>${icon("plus")} Start a project</button>
         <a href="/?tutorial=1&amp;sample=1#workspace/web">${icon("folder")} Explore sample</a>

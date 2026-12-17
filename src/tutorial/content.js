@@ -3,7 +3,7 @@
 // mock server (mock-api.js) hands them back with realistic delays so the real app runs its real progress screens.
 
 export const practice = {
-  name: "Sunlight and bean plants",
+  name: "Light exposure and seedling growth",
   colour: "sage",
   question: "Do bean plants grow taller when they get more sunlight?",
   hypothesis: "Bean plants grow taller with more sunlight. The colour of the pot makes no difference.",
@@ -95,24 +95,24 @@ export const splits = [
 
 // How pairs of ideas relate: [from, to, relation, confidence, rationale]. Pairs not listed are judged "none".
 export const relations = [
-  [C.s1a, C.g1, "supports", 0.93, "The study's full-sun beans grew taller than shaded ones, as the guess predicts."],
-  [C.s1b, C.g1, "supports", 0.7, "Thicker stems and more leaves point to more growth in full sun."],
-  [C.s1c, C.g1, "explains", 0.84, "Photosynthesis gives a reason why more light could mean more growth."],
-  [C.e1, C.g1, "contradicts", 0.88, "In your experiment, the plant with almost no light grew taller."],
-  [C.s2a, C.g1, "refines", 0.82, "Adds a condition: plants with very little light can grow tall too, by stretching thin."],
-  [C.e2, C.g1, "refines", 0.74, "Suggests sunlight changes how healthy a plant is, not only how tall it gets."],
-  [C.e1, C.s1a, "contradicts", 0.87, "Your cupboard bean grew taller with less light; the study found full-sun beans grew taller."],
-  [C.s2a, C.e1, "explains", 0.9, "Etiolation explains why the cupboard bean grew taller but thin."],
-  [C.s2b, C.e1, "explains", 0.81, "Auxin building up in the dark explains the cupboard bean's extra height."],
-  [C.e2, C.s1b, "same", 0.86, "Both say plants with more light grow sturdier, with more leaves."],
-  [C.s1b, C.g3, "supports", 0.91, "Thicker stems and more leaves in full sun are signs of sturdier plants."],
-  [C.e2, C.g3, "supports", 0.9, "Your windowsill bean was the greener, sturdier plant."],
-  [C.s1c, C.g3, "explains", 0.83, "Photosynthesis explains why more light builds more stem and leaf."],
-  [C.s1a, C.g3, "supports", 0.72, "Full-sun plants also grew more over four weeks."],
-  [C.s2a, C.g4, "supports", 0.93, "Seedlings in darkness grow unusually tall as they search for light."],
-  [C.e1, C.g4, "supports", 0.9, "Your cupboard bean grew taller than the windowsill bean."],
-  [C.s2b, C.g4, "explains", 0.86, "Auxin building up in the dark explains the stretching."],
-  [C.s1a, C.g4, "refines", 0.7, "Over four weeks, plants with more light ended up taller, so the stretch may not last."]
+  [C.s1a, C.g1, "supports", 0.93, "The study found greater mean height in full sun than in partial shade, as predicted."],
+  [C.s1b, C.g1, "supports", 0.7, "The full-sun group had thicker stems and more leaves, two additional measures of growth."],
+  [C.s1c, C.g1, "explains", 0.84, "Photosynthesis offers a mechanism for greater growth with more light."],
+  [C.e1, C.g1, "contradicts", 0.88, "In the lab, the seedling in darkness grew taller than the one on the windowsill."],
+  [C.s2a, C.g1, "refines", 0.82, "Etiolation can increase early stem length in low light."],
+  [C.e2, C.g1, "refines", 0.74, "Leaf colour and stem strength provide additional measures of plant health."],
+  [C.e1, C.s1a, "contradicts", 0.87, "The lab recorded greater height in darkness. The study found greater mean height in full sun than in partial shade."],
+  [C.s2a, C.e1, "explains", 0.9, "Etiolation could explain the taller, weaker stem observed in darkness."],
+  [C.s2b, C.e1, "explains", 0.81, "The reading links auxin accumulation in darkness to rapid stem elongation."],
+  [C.e2, C.s1b, "same", 0.86, "Both sources associate greater light exposure with sturdier plants and more leaves."],
+  [C.s1b, C.g3, "supports", 0.91, "The study found thicker stems and more leaves in full sun."],
+  [C.e2, C.g3, "supports", 0.9, "The seedling on the windowsill had greener leaves and a stronger stem."],
+  [C.s1c, C.g3, "explains", 0.83, "Photosynthesis supplies energy for stem and leaf growth."],
+  [C.s1a, C.g3, "supports", 0.72, "The full-sun group also grew taller over four weeks."],
+  [C.s2a, C.g4, "supports", 0.93, "The reading describes rapid stem elongation in seedlings grown in darkness."],
+  [C.e1, C.g4, "supports", 0.9, "After three weeks, the seedling in darkness was taller than the one on the windowsill."],
+  [C.s2b, C.g4, "explains", 0.86, "The reading identifies auxin accumulation as a possible mechanism for stem elongation."],
+  [C.s1a, C.g4, "refines", 0.7, "After four weeks, seedlings in full sun were taller than those in partial shade. The timing of measurements may affect the comparison."]
 ];
 
 // Pairs of evidence that should be compared with each other share a "topic" in the fake embeddings, so the real
@@ -123,14 +123,14 @@ export const topics = [[C.e1, C.s1a], [C.s2a, C.e1], [C.s2b, C.e1], [C.e2, C.s1b
 export const guessReads = {
   [C.g1]: {
     verdict: "mixed",
-    agreement: "The study found full-sun beans grew about 40% taller over four weeks, with thicker stems and more leaves, and photosynthesis explains why light helps.",
+    agreement: "After four weeks, seedlings in full sun were about 40% taller on average than those in partial shade. They also had thicker stems and more leaves.",
     agree: [C.s1a, C.s1b, C.s1c],
-    disagreement: "Your cupboard bean grew taller in the dark, and the reading on etiolation says seedlings in darkness stretch tall and thin.",
+    disagreement: "The seedling in darkness grew taller in the lab. The reading describes how etiolation can cause stems to elongate in darkness.",
     disagree: [C.e1, C.s2a],
     revision: "Bean plants grow healthier and sturdier with more sunlight, even though plants in the dark can stretch taller at first.",
     suggestions: [
-      { action: "Measure leaves and stem thickness as well as height", reason: "Height alone can't tell a strong plant from a stretched one.", priority: "now" },
-      { action: "Keep the experiment going for longer than three weeks", reason: "The study ran for four weeks; stretching in the dark may not last.", priority: "next" }
+      { action: "Record leaf count and stem thickness alongside height", reason: "A taller stem can also be a sign of etiolation.", priority: "now" },
+      { action: "Extend the observation period beyond three weeks", reason: "The study ran for four weeks. Matching its duration would help assess whether early elongation persists.", priority: "next" }
     ]
   },
   [C.g2]: {
@@ -140,43 +140,43 @@ export const guessReads = {
     disagreement: "",
     disagree: [],
     revision: "",
-    suggestions: [{ action: "Grow two beans in a dark pot and a light pot, with the same light and water", reason: "No card says anything about pot colour yet.", priority: "later" }]
+    suggestions: [{ action: "Grow two seedlings, one in a dark pot and one in a light pot, under equal light and water conditions", reason: "No source tests the effect of pot colour.", priority: "later" }]
   },
   [C.g3]: {
     verdict: "supported",
-    agreement: "Your windowsill bean and the study's full-sun beans were both sturdier, with more leaves, and photosynthesis explains why.",
+    agreement: "The windowsill seedling had six strong green leaves. The study also found thicker stems and more leaves in full sun.",
     agree: [C.e2, C.s1b, C.s1c, C.s1a],
     disagreement: "",
     disagree: [],
     revision: "",
-    suggestions: [{ action: "Repeat the experiment with five plants in each spot", reason: "One plant per spot could be down to chance.", priority: "next" }]
+    suggestions: [{ action: "Repeat the experiment with five plants per condition", reason: "One plant per condition leaves individual variation unaccounted for.", priority: "next" }]
   },
   [C.g4]: {
     verdict: "supported",
-    agreement: "Your cupboard bean stretched taller, as etiolation predicts, and auxin building up in the dark explains it.",
+    agreement: "The seedling in darkness grew taller. The reading links this pattern to etiolation and auxin accumulation.",
     agree: [C.e1, C.s2a, C.s2b],
-    disagreement: "Over four weeks the study's full-sun beans ended up taller, so the stretch may not last.",
+    disagreement: "The four-week study compared full sun with partial shade. The lab compared a sunny windowsill with darkness over three weeks.",
     disagree: [C.s1a],
     revision: "",
-    suggestions: [{ action: "Measure both plants every few days", reason: "That shows when the plant in the light catches up.", priority: "now" }]
+    suggestions: [{ action: "Measure both plants every few days", reason: "Repeated measurements can show whether the height difference narrows over time.", priority: "now" }]
   }
 };
 
 export const overviews = {
-  first: "Sources agree that beans with more light grow sturdier, with thicker stems and more leaves. They disagree on height: the study found full-sun beans grew about 40% taller, while your cupboard bean grew taller in the dark. The reading on etiolation suggests why: seedlings in darkness stretch tall and thin. Nothing tests the pot colour yet.",
-  revised: "With the updated hypothesis, the evidence lines up. More light gave greener, sturdier plants in both the study and your experiment, and the bean in the dark stretched taller at first, which etiolation explains. The pot colour is still untested, and one plant per spot is a small sample."
+  first: "The study found that seedlings in full sun were about 40% taller on average than those in partial shade after four weeks. In the lab, the seedling in darkness was taller after three weeks, yet its stem was weak. Etiolation may explain the difference. Neither comparison tests pot colour.",
+  revised: "Both the lab notes and the study associate greater light exposure with sturdier plants. The early height gain in darkness is consistent with etiolation. The lab used only one seedling per condition, and the effect of pot colour remains untested."
 };
 
 export const contradiction = {
   pair: [C.e1, C.s1a],
-  title: "Does more light mean taller?",
-  explanation: "Your cupboard bean grew taller with almost no light, but the study's full-sun beans grew about 40% taller than shaded ones.",
-  resolve: "The cupboard bean was pale and floppy, which matches etiolation: stretching, not healthy growth. Compare plants over a longer time, and measure leaves and stem thickness as well as height."
+  title: "How does light exposure affect height?",
+  explanation: "In the lab, the seedling in darkness was taller after three weeks. In the study, seedlings in full sun were about 40% taller than those in partial shade after four weeks.",
+  resolve: "The weak stem and pale leaves are consistent with etiolation. Compare the same light conditions over a longer period and record leaf count, stem thickness and height."
 };
 
 export const gaps = [
-  { title: "Pot colour is untested", explanation: "No source or experiment says anything about pot colour.", research: "Grow two identical beans side by side, one in a dark pot and one in a light pot.", related: [C.g2] },
-  { title: "Only one plant per spot", explanation: "Your experiment used one bean in each spot, so chance could explain the difference.", research: "Repeat with five or more plants in each spot.", related: [C.e1, C.e2] }
+  { title: "Effect of pot colour", explanation: "The available evidence does not test whether pot colour affects growth.", research: "Grow two comparable seedlings side by side, one in a dark pot and one in a light pot.", related: [C.g2] },
+  { title: "One seedling per condition", explanation: "The lab used one seedling per condition. Individual variation could explain the difference.", research: "Repeat with five or more plants per condition.", related: [C.e1, C.e2] }
 ];
 
 // Paper suggestions for the Research view. All fictional; 10.5555 is Crossref's prefix reserved for tests.

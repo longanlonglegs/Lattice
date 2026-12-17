@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Students and members of the general public who are new to research or entering an unfamiliar field. They need help understanding papers, organising sources and experiments, and relating evidence to a question and working hypothesis. School users include students preparing research projects or ARP. The aim is to make rigorous research practices more approachable; do not promise professional equivalence or guaranteed research outcomes.
+The primary audience is research labs and universities. Researchers, postgraduate students and supervisors need to trace claims to source passages, compare published studies with lab results and review the evidence behind a report. Keep the workflow approachable for independent and first-time researchers.
 
 The intended minimum age is 13. Users under 18 are asked to have a parent or guardian’s permission. This is currently a self-declaration, not verified age assurance or a complete parental-consent system.
 
@@ -18,9 +18,9 @@ Laptop and desktop use is primary; phones are secondary. Clear language matters 
 
 Lattice is a local-first research workspace that helps people understand how their reading and their own findings fit together. It turns papers, PDFs, pasted text, browser captures and experiment notes into evidence cards, proposes connections around the user’s hypothesis, and records how the question and hypothesis change over time.
 
-The primary focus, confirmed on 6 December 2026, is ongoing public and school use. Success means a newcomer can organise evidence, examine disagreements, identify what they need to investigate next, and return to the sources behind a claim. Competition and showcase demos remain useful examples rather than the primary product goal.
+The focus is institutional use in research labs and universities. Success means a researcher can revisit the evidence behind a finding, distinguish published results from lab observations and identify limitations before sharing a draft.
 
-One-liner: identify, organise and connect ideas to make research easier to follow.
+Lattice helps researchers track evidence from the literature review to a cited report.
 
 ## Positioning
 
@@ -36,7 +36,7 @@ Do not make unsupported competitor comparisons, novelty claims, privacy guarante
 
 The core workflow is: create a project and question → add a working hypothesis if available → import sources or experiment notes → review and edit the evidence cards → explore their connections in the idea map → examine disagreements and gaps in Insights → find relevant papers in Research → revise and record the hypothesis → export or back up the research record.
 
-Current project views are **Idea map**, **Evidence** (sources and cards together), **Question**, **Insights** and **Research**. Shared navigation also includes Projects, Settings, Privacy & data and How it works. Keep product names aligned with the visible interface rather than historical tab names.
+Current project views are **Question**, **Research**, **Evidence**, **Idea map**, **Insights** and **Report**. Shared navigation includes Projects, Library, Settings, Privacy & data and How it works.
 
 Sources may be added through a link, DOI, PDF, pasted text or the optional Chrome capture extension. The capture extension supports the hosted app and localhost. It sends the selected passage, page title, URL and source-origin choice to Lattice; it does not imply unrestricted rights to reuse the material.
 
@@ -64,7 +64,7 @@ A guided tour at `/?tutorial=1` uses a separate practice database and prepared s
 - Name: **Lattice**.
 - Voice: clear, specific and calm. Explain technical ideas and what happens to the user’s data. Keep titles meaningful, summaries concise and longer evidence available when requested. Avoid hype and unnecessary subtitles.
 - Preserve the established interface: the user confirmed on 6 December 2026 that most UI design is already fixed and good. Init records context; it is not permission for a redesign. The incumbent visual system is documented in `DESIGN.md`, `tokens.css` and `typography.css`.
-- A professional research tool suitable for students and the general public. It must not feel childish; it should remain legible in longer reading sessions and demonstrations.
+- Write for research labs and universities. Keep public copy focused on source attribution, research workflows and data choices. Eligibility requirements remain in the responsible-use guidance, linked from each confirmation.
 - Privacy transparency and clear source attribution are part of the identity. Do not fabricate approvals, proof of reliability or exclusivity.
 
 ## Evidence on Hand
