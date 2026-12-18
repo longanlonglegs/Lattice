@@ -25,11 +25,12 @@ const isHub = node => node.card.origin === "hypothesis";
 
 // Counter-zoom: 1 at 100% and closer, rising to 3× when zoomed far out, so things stay legible with the whole web in
 // view. In both views, lines are drawn this much thicker (with their dashes and arrowheads), so they keep a steady
-// weight on screen. In the nodes view, shapes and labels are enlarged by it too, and lines end at the enlarged shapes.
+// weight on screen. Limit the larger symbols and their labels to 2× so they leave room for neighbours.
 const counterZoom = k => Math.min(3, Math.max(1, (1 / k) ** 0.7));
-const zoomFactor = () => counterZoom(d3.zoomTransform($("#web-canvas")).k);
-const lineScale = () => web ? zoomFactor() : 1;
-const shapeScale = () => web?.mode === "nodes" ? zoomFactor() : 1;
+const symbolZoom = k => Math.min(2, counterZoom(k));
+const zoomLevel = () => d3.zoomTransform($("#web-canvas")).k;
+const lineScale = () => web ? counterZoom(zoomLevel()) : 1;
+const shapeScale = () => web?.mode === "nodes" ? symbolZoom(zoomLevel()) : 1;
 let drawnLineScale = 1;
 let lineFrame = 0;
 // Zoom events can fire several times a frame; reweigh the lines at most once per frame, and only when the factor moved.
@@ -67,10 +68,13 @@ function createWeb(project) {
     .on("zoom", event => {
       if (event.sourceEvent) web.fitted = true;
       const { x, y, k } = event.transform;
+      const width = canvas.node().clientWidth;
       $("#web-world").style.transform = `translate(${x}px, ${y}px) scale(${k})`;
       $("#web-zoom-level").textContent = `${Math.round(k * 100)}%`;
-      // Nodes view: shapes and labels partly counter the zoom, so they stay legible when the whole web is in view.
-      $("#web-canvas").style.setProperty("--zoom-inv", counterZoom(k).toFixed(3));
+      // Keep captions inside the viewport. Store the two limits in map coordinates once per zoom/pan.
+      canvas.style("--zoom-inv", symbolZoom(k).toFixed(3))
+        .style("--label-left", `${event.transform.invertX(8)}px`)
+        .style("--label-right", `${event.transform.invertX(width - 8)}px`);
       rescaleLines();
     });
   canvas.call(zoom).on("dblclick.zoom", null);
@@ -446,8 +450,17 @@ export function renderWeb() {
 
 const noteIcon = card => card.note?.trim() ? `<span class="wc-note" title="${escapeHtml(card.note)}">${icon("edit")}</span>` : "";
 
+// One shape per origin, shared by cards, nodes and the Layers key.
+function originMark(origin) {
+  return `<span class="wc-mark" data-shape="${originOf(origin).shape}" aria-hidden="true"></span>`;
+}
+
 function cardHtml(node) {
   const card = node.card;
+  const label = isHub(node)
+    ? ["My hypothesis", card.quotes?.[0]?.location?.replace(/^Hypothesis /, "")].filter(Boolean).join(" · ")
+    : originOf(card.origin).short;
+  const header = `<p class="wc-kicker">${originMark(card.origin)}<span class="wc-name">${escapeHtml(label)}</span>${noteIcon(card)}</p>`;
   if (isHub(node)) {
     const tally = { for: 0, against: 0 };
     web.links.forEach(link => {
@@ -455,16 +468,16 @@ function cardHtml(node) {
       if (link.edge.relation === "contradicts") tally.against += 1;
       else if (link.edge.relation === "supports" || link.edge.relation === "same") tally.for += 1;
     });
-    return `<p class="wc-kicker">My hypothesis · ${escapeHtml(card.quotes?.[0]?.location?.replace(/^Hypothesis /, "") || "")}${noteIcon(card)}</p>
+    return `${header}
       <p class="wc-text">${escapeHtml(shortText(ideaText(card.short?.trim() || card.claim), 80))}</p>
       <p class="wc-tally"><span class="for">${tally.for} for</span><span class="against">${tally.against} against</span></p>`;
   }
-  return `<p class="wc-kicker"><span class="wc-dot"></span>${escapeHtml(originOf(card.origin).short)}${noteIcon(card)}</p>
+  return `${header}
     <p class="wc-text">${escapeHtml(shortText(ideaText(card.short?.trim() || card.claim), 72))}</p>`;
 }
 
 // How much an idea matters to the web: the confidence-weighted count of its connections (all of them, not only the
-// drawn ones). Drives node size and the halo in the nodes view.
+// drawn ones). Drives node size and the extra outline in the nodes view.
 function importance() {
   const score = new Map();
   for (const edge of projectEdges(currentProject())) for (const id of [edge.a, edge.b]) score.set(id, (score.get(id) || 0) + edge.confidence);
@@ -476,10 +489,10 @@ function drawCards() {
   const score = importance();
   const top = Math.max(1, ...score.values());
   const ranked = [...score.values()].sort((a, b) => b - a);
-  const keyLine = ranked[Math.max(0, Math.ceil(ranked.length * 0.2) - 1)] ?? Infinity; // top fifth gets a halo
+  const keyLine = ranked[Math.max(0, Math.ceil(ranked.length * 0.2) - 1)] ?? Infinity;
   const diameter = node => {
     const share = Math.sqrt((score.get(node.id) || 0) / top);
-    return Math.round((isHub(node) ? 64 + share * 44 : 22 + share * 62) * 0.8);
+    return Math.round(isHub(node) ? 64 + share * 36 : 36 + share * 42);
   };
   d3.select("#web-cards").selectAll("div.web-card").data(nodes, node => node.id)
     .join(enter => enter.append("div").attr("class", "web-card").each(function (node) { bindCard(this, node); }))
@@ -493,7 +506,7 @@ function drawCards() {
     .attr("role", "button")
     .attr("tabindex", 0)
     .attr("aria-controls", "web-side")
-    .attr("aria-label", node => `${shortText(ideaText(node.card.short?.trim() || node.card.claim), 80)}. Read full idea`)
+    .attr("aria-label", node => `${originOf(node.card.origin).short}. ${shortText(ideaText(node.card.short?.trim() || node.card.claim), 80)}. Read full idea`)
     .attr("title", "Click to read full idea")
     .each(function (node) {
       const html = cardHtml(node);
@@ -594,6 +607,15 @@ function weighLines(groups = d3.select("#web-svg .web-links").selectAll("g.web-l
 // measured size (nodes view), and the gap before it grows with the line (`line`), so arrowheads stay clear of it.
 function borderPoint(node, x, y, gap, shape = 1, line = 1) {
   const dx = x - node.x, dy = y - node.y;
+  // A diagonal link meets a circle or diamond closer to its centre than a square.
+  if (web.mode === "nodes") {
+    const distance = Math.hypot(dx, dy) || 1;
+    const kind = originOf(node.card.origin).shape;
+    const divisor = kind === "circle" ? distance
+      : kind === "diamond" ? Math.abs(dx) + Math.abs(dy) : Math.max(Math.abs(dx), Math.abs(dy));
+    const ratio = Math.min(node.w * shape / (2 * (divisor || 1)) + gap * line / distance, 1);
+    return [node.x + dx * ratio, node.y + dy * ratio];
+  }
   const ratio = Math.min((node.w / 2 * shape + gap * line) / Math.abs(dx || 1e-6), (node.h / 2 * shape + gap * line) / Math.abs(dy || 1e-6), 1);
   return [node.x + dx * ratio, node.y + dy * ratio];
 }
@@ -613,12 +635,21 @@ function tick() {
       const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, len = Math.hypot(x2 - x1, y2 - y1) || 1;
       // Bow outward, away from the middle of the web, so curves don't cut across the centre.
       const outward = (-(y2 - y1) * mx + (x2 - x1) * my) >= 0 ? 1 : -1;
-      const bend = Math.min(80, len * 0.18) * outward;
+      let bend = Math.min(80, len * 0.18) * outward;
+      // A chord between opposite findings should pass clear of their shared diamond and its caption.
+      const hub = web.mode === "nodes" && source.home === target.home && web.nodes.get(source.home);
+      if (hub && Math.hypot(mx - hub.x, my - hub.y) < hub.w * shape / 2) {
+        const direction = Math.abs(x2 - x1) > Math.abs(y2 - y1) ? Math.sign(x1 - x2) : outward;
+        // The midpoint of a quadratic is displaced by half the bend. Leave space for arrowheads too.
+        bend = direction * Math.min(len * 0.56, (hub.w + 92) * shape);
+      }
       d = `M${x1},${y1}Q${mx - ((y2 - y1) / len) * bend},${my + ((x2 - x1) / len) * bend} ${x2},${y2}`;
     }
     d3.select(this).selectAll("path").attr("d", d);
   });
-  d3.select("#web-cards").selectAll("div.web-card").style("transform", node => `translate(${node.x - node.w / 2}px, ${node.y - node.h / 2}px)`);
+  const cards = d3.select("#web-cards").selectAll("div.web-card");
+  cards.style("transform", node => `translate(${node.x - node.w / 2}px, ${node.y - node.h / 2}px)`);
+  if (web.mode === "nodes") cards.style("--node-x", node => `${node.x}px`);
 }
 
 // While the pipeline re-reads ideas or judges new pairs (after an import or an edited claim), a banner says so
@@ -690,7 +721,7 @@ function fit(animate = true, only = null, overview = false) {
   const y0 = d3.min(boxes, box => box.y - box.h / 2), y1 = d3.max(boxes, box => box.y + box.h / 2);
   // Reserve the bottom tool strip and, on wide screens, the open card inspector.
   const floating = matchMedia("(min-width: 901px)").matches;
-  const left = width > 700 ? 38 : 16;
+  const left = width > 700 ? 38 : web.mode === "nodes" ? 28 : 16;
   const right = only && width > 760 && !$("#web-side").classList.contains("hidden") ? 394 : left;
   const top = floating ? 44 : 20, bottom = floating ? 100 : 70;
   const usableW = width - left - right, usableH = height - top - bottom;
@@ -787,7 +818,7 @@ function renderLegend() {
   const previous = $("#web-legend").contains(document.activeElement) ? document.activeElement.dataset : null;
   const nodes = [...web.nodes.values()];
   $("#web-legend").innerHTML = `
-    <div class="legend-row">${Object.keys(origins).filter(key => hidden.origins.has(key) || nodes.some(node => node.card.origin === key)).map(key => `<button type="button" aria-pressed="${!hidden.origins.has(key)}" class="legend-chip ${hidden.origins.has(key) ? "off" : ""}" data-toggle-origin="${key}"><span class="legend-shape" data-origin="${key}" style="--origin:${origins[key].colour}"></span>${escapeHtml(origins[key].label)} <small>${nodes.filter(node => node.card.origin === key).length}</small></button>`).join("")}</div>
+    <div class="legend-row">${Object.keys(origins).filter(key => hidden.origins.has(key) || nodes.some(node => node.card.origin === key)).map(key => `<button type="button" aria-pressed="${!hidden.origins.has(key)}" class="legend-chip ${hidden.origins.has(key) ? "off" : ""}" data-toggle-origin="${key}" style="--origin:${origins[key].colour}">${originMark(key)}${escapeHtml(origins[key].label)} <small>${nodes.filter(node => node.card.origin === key).length}</small></button>`).join("")}</div>
     <div class="legend-row">${Object.entries(relationTypes).filter(([key]) => hidden.relations.has(key) || web.links.some(link => link.edge.relation === key)).map(([key, type]) => `<button type="button" aria-pressed="${!hidden.relations.has(key)}" class="legend-chip ${hidden.relations.has(key) ? "off" : ""}" data-toggle-relation="${key}">${lineSwatch(type)}${escapeHtml(type.label)} <small>${web.links.filter(link => link.edge.relation === key).length}</small></button>`).join("")}</div>`;
   $("#web-legend").querySelectorAll("[data-toggle-origin]").forEach(button => button.addEventListener("click", () => toggle(hidden.origins, button.dataset.toggleOrigin)));
   $("#web-legend").querySelectorAll("[data-toggle-relation]").forEach(button => button.addEventListener("click", () => toggle(hidden.relations, button.dataset.toggleRelation)));

@@ -19,9 +19,74 @@
 #web-canvas:not(.nodes-mode) .web-card:hover { box-shadow:var(--shadow-lift); }
 #web-canvas:not(.nodes-mode) .web-card.selected { outline:2px solid var(--accent); outline-offset:3px; }
 #web-canvas:not(.nodes-mode) .wc-text { line-height:1.38; letter-spacing:-.012em !important; font-weight:470; }
-#web-canvas:not(.nodes-mode) .wc-kicker { display:flex; align-items:center; gap:6px; font-weight:540; }
-#web-canvas:not(.nodes-mode) .web-card.hub .wc-kicker::before {
-  content:""; display:inline-block; width:8px; height:8px; background:currentColor; transform:rotate(45deg); margin-inline:2px;
+#web-canvas:not(.nodes-mode) .wc-kicker { display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+.wc-name { font-weight:650; overflow:hidden; text-overflow:ellipsis; }
+.web-card[data-origin="external"] .wc-name { color:var(--origin-external); }
+.web-card[data-origin="experiment"] .wc-name { color:var(--sage); }
+
+/* Small origin markers on cards and in Layers, full-size shapes in Nodes. */
+.wc-mark {
+  position:relative; display:inline-block; flex:none; width:12px; height:12px;
+}
+.wc-mark::before {
+  content:""; position:absolute; inset:0; background:var(--origin); border-radius:50%;
+}
+.wc-mark[data-shape="square"]::before { border-radius:12%; }
+.wc-mark[data-shape="diamond"]::before {
+  /* A square with side d/√2 spans exactly the link diameter after rotation. */
+  inset:14.645%; transform:rotate(45deg); border-radius:8%; background:var(--hub-ink); border:2px solid var(--origin);
+}
+#web-canvas:not(.nodes-mode) .hub .wc-mark::before { background:var(--on-dark-accent); border:0; }
+#web-legend .wc-mark { width:14px; height:14px; margin:0 6px; }
+
+/* D3 positions the button. Only its symbol and caption counter-scale as the map zooms out. */
+#web-canvas.nodes-mode .web-card {
+  width:var(--d); height:var(--d); padding:0; border:0; outline:0;
+  background:none; box-shadow:none; border-radius:50%;
+}
+.nodes-mode .wc-kicker { display:contents; }
+.nodes-mode :is(.wc-name,.wc-note,.wc-tally) { display:none; }
+.nodes-mode .wc-mark {
+  width:100%; height:100%; transform:scale(var(--zoom-inv,1));
+  transition:scale .22s cubic-bezier(.16,1,.3,1);
+}
+.nodes-mode .wc-mark::before {
+  border:2px solid var(--card); box-shadow:var(--shadow-control);
+  transition:box-shadow .2s ease;
+}
+.nodes-mode .wc-mark[data-shape="diamond"]::before { border:3px solid var(--origin); }
+.nodes-mode .web-card.key .wc-mark::before {
+  outline:2px solid color-mix(in srgb,var(--origin) 50%,transparent); outline-offset:3px;
+}
+.nodes-mode .web-card.pinned .wc-mark::before { border-style:dashed; }
+.nodes-mode .web-card.match .wc-mark::before { outline:3px solid var(--notice); outline-offset:3px; }
+.nodes-mode .web-card:is(.selected,:focus-visible) .wc-mark::before { outline:3px solid var(--accent); outline-offset:3px; }
+.nodes-mode .web-card:is(:hover,:focus-visible) { z-index:4; }
+.nodes-mode .web-card:is(:hover,:focus-visible) .wc-mark::before { box-shadow:var(--shadow-lift); }
+@media (hover:hover) {
+  .nodes-mode .web-card:hover .wc-mark { scale:1.1; }
+  .nodes-mode .web-card:active .wc-mark { scale:.97; }
+}
+.nodes-mode .web-card .wc-text {
+  /* Centre by default, sliding the caption towards the canvas when close to either edge. */
+  --from-left:calc((var(--label-left) - var(--node-x)) / var(--zoom-inv));
+  --from-right:calc((var(--label-right) - var(--node-x)) / var(--zoom-inv) - 100%);
+  --offset:clamp(-100%,clamp(var(--from-left),-50%,var(--from-right)),0px);
+  position:absolute; left:50%; top:50%; margin:calc((var(--d) / 2 + 11px) * var(--zoom-inv,1)) 0 0;
+  transform:scale(var(--zoom-inv,1)) translateX(var(--offset,-50%)); transform-origin:top left;
+  width:max-content; max-width:180px; padding:6px 10px; text-align:center;
+  border-radius:var(--radius-md); box-shadow:var(--shadow-card); background:var(--card);
+  font-size:var(--fs-small) !important; font-weight:540 !important; line-height:1.4 !important;
+  opacity:0; pointer-events:none; transition:opacity .14s ease; overflow-wrap:anywhere;
+}
+.nodes-mode .web-card.hub .wc-text { max-width:200px; background:var(--hub-ink); color:var(--on-dark); }
+.nodes-mode .web-card.match:not(.hub) .wc-text {
+  max-width:clamp(136px,calc((var(--label-right) - var(--label-left)) / var(--zoom-inv) / 3.2),180px);
+}
+.nodes-mode .web-card:is(.hub,:hover,:focus-visible,.selected,.match) .wc-text { opacity:1; }
+@media (prefers-reduced-motion:reduce) {
+  .nodes-mode .web-card .wc-mark, .nodes-mode .web-card .wc-mark::before, .nodes-mode .web-card .wc-text { transition:none; }
+  .nodes-mode .web-card:hover .wc-mark { scale:1; }
 }
 #web-stage :is(.web-toolbar,.web-zoom,.web-legend,.map-options-panel), #map-layers summary {
   background:var(--card); border:1px solid var(--line); box-shadow:var(--map-elevation); border-radius:11px;
@@ -56,7 +121,7 @@
 #web-legend .legend-row:not(:empty) + .legend-row:not(:empty) { padding-top:5px; margin-top:5px; border-top:1px solid var(--line); }
 #web-legend .legend-chip { width:100%; border-radius:6px; padding:7px 9px; font-size:13px; font-weight:460; gap:10px; }
 #web-legend .legend-chip.off { opacity:1; color:var(--muted); text-decoration:line-through; }
-#web-legend .legend-chip.off :is(svg,.legend-shape) { opacity:.35; }
+#web-legend .legend-chip.off > :is(svg,.wc-mark) { opacity:.35; }
 #web-legend .legend-chip small { margin-left:auto; font-variant-numeric:tabular-nums; }
 #web-stage :is(.web-side,.web-attention) {
   border:1px solid var(--line); box-shadow:0 4px 28px #12172a10; border-radius:14px;

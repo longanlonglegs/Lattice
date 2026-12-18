@@ -337,7 +337,6 @@ body{caret-color:transparent}input,textarea,select,[contenteditable]:not([conten
 .web-card:hover{box-shadow:var(--shadow-lift)}
 .wc-kicker{margin:0 0 4px;overflow:hidden;color:var(--origin);font:600 var(--fs-label) var(--font-ui);letter-spacing:0;text-transform:none;white-space:nowrap;text-overflow:ellipsis}
 .wc-kicker b{color:var(--relation-supports)}
-.wc-dot{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:var(--origin);vertical-align:1px}
 .wc-text{display:-webkit-box;margin:0;overflow:hidden;color:var(--ink);font:var(--fs-body)/1.35 var(--font-ui);-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .web-card.saved{border-color:var(--line-bold)}
 .web-card.pinned{outline:1px dashed var(--line-bold);outline-offset:3px}
@@ -1181,29 +1180,6 @@ kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 
 .web-mode-btn:hover{color:var(--ink)}
 .web-mode-btn[aria-pressed="true"]{background:var(--card);color:var(--accent-strong);box-shadow:var(--shadow-control)}
 
-/* Nodes: each idea is its origin's shape, sized by how connected it is. */
-.nodes-mode .web-card,.nodes-mode .web-card.hub{width:var(--d);height:var(--d);padding:0;border:0;border-radius:50%;background:none;box-shadow:none;outline-offset:4px}
-.nodes-mode .web-card::before{content:"";position:absolute;inset:0;border:2px solid var(--card);border-radius:50%;background:var(--origin);box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .15s ease}
-.nodes-mode .web-card[data-origin="experiment"]::before{border-radius:var(--radius-xs)}
-
-.nodes-mode .web-card.hub::before{inset:12%;border:2.5px solid var(--origin-hypothesis);border-radius:var(--radius-xs);background:var(--hub-ink);transform:rotate(45deg)}
-.nodes-mode .web-card:hover::before{transform:scale(1.12)}
-.nodes-mode .web-card.hub:hover::before{transform:rotate(45deg) scale(1.1)}
-/* The most important ideas carry a soft halo in their own colour. */
-.nodes-mode .web-card.key::after{content:"";position:absolute;inset:-9px;z-index:-1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--origin) 30%,transparent) 0 55%,transparent 72%)}
-.nodes-mode .wc-kicker,.nodes-mode .wc-tally,.nodes-mode .wc-note{display:none}
-/* Labels appear under a node on hover, selection, or a search match; hypothesis labels always show. */
-.nodes-mode .wc-text{position:absolute;top:calc(100% + 6px);left:50%;width:max-content;max-width:180px;margin:0;padding:4px 8px;border-radius:var(--radius-xs);background:rgba(255,255,255,.94);box-shadow:var(--shadow-card);color:var(--ink);font:500 var(--fs-label)/1.35 var(--font-ui);text-align:center;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .12s ease;-webkit-line-clamp:3}
-.nodes-mode .web-card.hub .wc-text{max-width:200px;padding:5px 9px;background:var(--hub-ink);color:var(--on-dark);font:600 var(--fs-small)/1.35 var(--font-ui);opacity:1}
-.nodes-mode .web-card:hover .wc-text,.nodes-mode .web-card.selected .wc-text,.nodes-mode .web-card.match .wc-text,.nodes-mode #web-canvas.focused .web-card.near .wc-text{opacity:1;z-index:5}
-.nodes-mode.focused .web-card.near .wc-text{opacity:1}
-.nodes-mode .web-card.selected,.nodes-mode .web-card.match{outline:none}
-.nodes-mode .web-card.selected::before{box-shadow:0 0 0 3px var(--accent)}
-.nodes-mode .web-card.match::before{box-shadow:0 0 0 3px var(--notice)}
-.nodes-mode .web-card.pinned{outline:none}
-.nodes-mode .web-card.pinned::before{border-style:dashed}
-@media(prefers-reduced-motion:reduce){.nodes-mode .web-card::before,.nodes-mode .wc-text{transition:none}}
-
 /* ---------- Project tabs as a floating island (right edge, vertically centred) ---------- */
 @media(min-width:851px){
   body:has(.workspace:not(.hidden)) main{padding-right:104px}
@@ -1281,23 +1257,6 @@ kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 
 }
 @media(min-width:901px){.web-toolbar{transform:translateX(calc(-50% - 56px))}}
 
-/* ---------- Legend shapes: the same shapes the nodes view draws ---------- */
-.legend-shape{flex:none;display:inline-block;width:12px;height:12px;margin-right:2px;border-radius:50%;background:var(--origin)}
-.legend-shape[data-origin="experiment"]{border-radius:2px}
-
-.legend-shape[data-origin="hypothesis"]{width:10px;height:10px;margin:1px 3px 1px 1px;border:2px solid var(--origin-hypothesis);border-radius:2px;background:var(--hub-ink);transform:rotate(45deg)}
-
-/* Neighbours light up but keep their labels hidden; the side panel on the right carries the detail. */
-.nodes-mode.focused .web-card.near:not(:hover):not(.selected):not(.hub):not(.match) .wc-text{opacity:0}
-
-/* Nodes view: shapes and labels counter-scale with zoom (--zoom-inv, set by the web) so they stay legible zoomed out. */
-.nodes-mode .web-card::before{transform:scale(var(--zoom-inv,1))}
-.nodes-mode .web-card:hover::before{transform:scale(calc(var(--zoom-inv,1) * 1.12))}
-.nodes-mode .web-card.hub::before{transform:rotate(45deg) scale(var(--zoom-inv,1))}
-.nodes-mode .web-card.hub:hover::before{transform:rotate(45deg) scale(calc(var(--zoom-inv,1) * 1.1))}
-.nodes-mode .web-card.key::after{transform:scale(var(--zoom-inv,1))}
-.nodes-mode .wc-text{top:50%;margin-top:calc(var(--d) / 2 * var(--zoom-inv,1) + 6px);transform:translateX(-50%) scale(var(--zoom-inv,1));transform-origin:top center}
-
 /* Settings is for the name, colour, and privacy: the question and hypothesis live in Question & history. */
 .onboarding-view[data-mode="edit"] [data-ob-section="2"]{display:none}
 
@@ -1316,7 +1275,6 @@ kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 
 .web-canvas:not(.nodes-mode) .wc-kicker{margin-bottom:calc(4px * var(--card-scale));font-size:calc(var(--type-caption) * var(--card-scale)) !important}
 .web-canvas:not(.nodes-mode) .wc-text{font-size:calc(var(--type-heading) * var(--card-scale)) !important}
 .web-canvas:not(.nodes-mode) .wc-tally{gap:calc(14px * var(--card-scale));margin-top:calc(10px * var(--card-scale));font-size:calc(var(--type-caption) * var(--card-scale)) !important}
-.web-canvas:not(.nodes-mode) .wc-dot{width:calc(8px * var(--card-scale));height:calc(8px * var(--card-scale))}
 
 /* The workspace must not animate: a transform or opacity animation makes it the containing block / stacking context for the fixed project tabs and actions, pinning them to the centred 1240px column instead of the window on wide screens. */
 @keyframes lattice-fade-in{from{opacity:0}to{opacity:1}}
